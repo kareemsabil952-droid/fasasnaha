@@ -134,16 +134,23 @@ footer{
   <p>منصة تعليمية تجمع المناهج والكورسات والامتحانات في مكان واحد.</p>
 </section>
 
+
 <section id="countries">
   <h2>المناهج التعليمية</h2>
   <div class="country-grid">
-    <div class="country">🇪🇬 مصر</div>
-    <div class="country">🇸🇦 السعودية</div>
-    <div class="country">🇦🇪 الإمارات</div>
-    <div class="country">🇶🇦 قطر</div>
-    <div class="country">🇰🇼 الكويت</div>
+    <div class="country" onclick="loadStages('مصر')">🇪🇬 مصر</div>
+    <div class="country" onclick="loadStages('السعودية')">🇸🇦 السعودية</div>
+    <div class="country" onclick="loadStages('الإمارات')">🇦🇪 الإمارات</div>
+    <div class="country" onclick="loadStages('قطر')">🇶🇦 قطر</div>
+    <div class="country" onclick="loadStages('الكويت')">🇰🇼 الكويت</div>
   </div>
 </section>
+
+<section id="curriculum" style="display:none;">
+  <h2 id="curriculumTitle"></h2>
+  <div id="curriculumContent"></div>
+</section>
+
 
 <section id="account">
   <div id="authBox">
