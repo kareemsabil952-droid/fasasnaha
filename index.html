@@ -294,16 +294,36 @@ async function refreshUser() {
   const { data } = await db.auth.getSession();
   const user = data.session ? data.session.user : null;
 
+  const adminPanel = document.getElementById("adminPanel");
+
+  if (adminPanel) {
+    adminPanel.style.display = "none";
+  }
+
   if (user) {
     document.getElementById("authBox").classList.add("hidden");
     document.getElementById("userBox").classList.remove("hidden");
-    document.getElementById("userEmail").textContent = "البريد الإلكتروني: " + user.email;
+    document.getElementById("userEmail").textContent =
+      "البريد الإلكتروني: " + user.email;
+
+    const { data: roleData, error } = await db
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .eq("role", "admin")
+      .maybeSingle();
+
+    if (!error && roleData && adminPanel) {
+      adminPanel.style.display = "block";
+    }
 
     const savedType = user.user_metadata?.requested_type;
+
     if (savedType) {
       document.getElementById("loggedAccountType").value = savedType;
-      await saveRequest(user,savedType);
+      await saveRequest(user, savedType);
     }
+
   } else {
     document.getElementById("authBox").classList.remove("hidden");
     document.getElementById("userBox").classList.add("hidden");
