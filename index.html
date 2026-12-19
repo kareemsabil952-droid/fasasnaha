@@ -327,5 +327,49 @@ db.auth.onAuthStateChange(() => {
 
 refreshUser();
 </script>
+  <style>
+.admin-panel {
+  display: none;
+  padding: 20px;
+  direction: rtl;
+  text-align: right;
+}
+.admin-panel h2 {
+  color: #12345a;
+}
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.admin-card {
+  background: #fff;
+  border: 1px solid #dce5ee;
+  border-radius: 14px;
+  padding: 18px 10px;
+  text-align: center;
+  color: #12345a;
+}
+.admin-card span {
+  display: block;
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+</style>
+
+<section id="adminPanel" class="admin-panel">
+  <h2>لوحة تحكم المدير العام</h2>
+  <p>بسطناها – كل صعب بسطناه</p>
+
+  <div class="admin-grid">
+    <div class="admin-card"><span>👥</span>طلبات الحسابات</div>
+    <div class="admin-card"><span>👨‍🏫</span>إدارة المدرسين</div>
+    <div class="admin-card"><span>📚</span>المواد والمناهج</div>
+    <div class="admin-card"><span>🎥</span>الكورسات والفيديوهات</div>
+    <div class="admin-card"><span>📡</span>الحصص اللايف</div>
+    <div class="admin-card"><span>📝</span>الامتحانات والنتائج</div>
+    <div class="admin-card"><span>🛡️</span>المديرون المساعدون</div>
+  </div>
+</section>
 </body>
 </html>
