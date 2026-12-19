@@ -311,15 +311,6 @@ async function refreshUser() {
 if (!error && isAdmin === true && adminPanel) {
   adminPanel.style.display = "block";
 }
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id)
-      .eq("role", "admin")
-      .maybeSingle();
-
-    if (!error && roleData && adminPanel) {
-      adminPanel.style.display = "block";
-    }
 
     const savedType = user.user_metadata?.requested_type;
 
