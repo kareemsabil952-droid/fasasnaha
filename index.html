@@ -24,6 +24,7 @@ h2{color:#075b8c}
 select,input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd9e5;border-radius:10px;font-size:16px;background:white}
 .btn{background:#087ca8;color:white;border:0;padding:12px 20px;border-radius:10px;font-size:16px;cursor:pointer;margin:5px}
 .btn.gold{background:#efa929;color:#172d46}
+.btn:disabled{opacity:.6;cursor:not-allowed}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .card{background:#eef8fd;padding:18px;text-align:center;border-radius:14px;font-weight:bold}
 .card span{font-size:30px;display:block;margin-bottom:8px}
@@ -32,6 +33,10 @@ select,input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd9e5;borde
 .question{padding:12px;background:#f2f7fc;border-radius:10px;margin:12px 0}
 footer{text-align:center;padding:25px;background:#082b59;color:white;margin-top:30px}
 .small{font-size:13px;color:#667}
+.auth-message{padding:12px;margin-top:12px;border-radius:10px;background:#eef8fd;line-height:1.8;display:none}
+.auth-message.error{background:#fff0f0;color:#a21d1d}
+.auth-message.success{background:#e8f8ed;color:#176b35}
+#accountBox{background:#eef8fd;padding:15px;border-radius:12px;margin-top:15px;display:none}
 </style>
 </head>
 <body>
@@ -48,6 +53,7 @@ footer{text-align:center;padding:25px;background:#082b59;color:white;margin-top:
  <button onclick="showPage('exams')">الامتحانات</button>
  <button onclick="showPage('parent')">ولي الأمر</button>
  <button onclick="showPage('teacher')">المدرسون</button>
+ <button onclick="showPage('account')">حسابي</button>
 </nav>
 
 <main class="container">
@@ -79,6 +85,39 @@ footer{text-align:center;padding:25px;background:#082b59;color:white;margin-top:
    <div class="card">🇶🇦 قطر</div>
    <div class="card">🇰🇼 الكويت</div>
   </div>
+ </div>
+</div>
+
+<!-- حساب المستخدم -->
+<div id="account" class="page">
+ <div class="section">
+  <h2>👤 حسابك في بسطناها</h2>
+  <p>أنشئ حسابًا جديدًا أو سجّل الدخول لمتابعة رحلتك التعليمية.</p>
+
+  <div id="accountBox">
+   <h3>أهلاً بيك ❤️</h3>
+   <p id="userEmail"></p>
+   <p id="userName"></p>
+   <button class="btn" onclick="logout()">تسجيل الخروج</button>
+  </div>
+
+  <div id="authForms">
+   <h3>إنشاء حساب جديد</h3>
+   <input id="signupName" type="text" placeholder="الاسم بالكامل">
+   <input id="signupEmail" type="email" placeholder="البريد الإلكتروني">
+   <input id="signupPassword" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)">
+   <button class="btn gold" id="signupButton" onclick="signup()">إنشاء الحساب</button>
+
+   <hr style="border:0;border-top:1px solid #ddd;margin:25px 0">
+
+   <h3>لديك حساب بالفعل؟</h3>
+   <input id="loginEmail" type="email" placeholder="البريد الإلكتروني">
+   <input id="loginPassword" type="password" placeholder="كلمة المرور">
+   <button class="btn" id="loginButton" onclick="login()">تسجيل الدخول</button>
+  </div>
+
+  <div id="authMessage" class="auth-message"></div>
+  <p class="small">حسابات المستخدمين تُدار من خلال خدمة Supabase.</p>
  </div>
 </div>
 
@@ -148,7 +187,7 @@ footer{text-align:center;padding:25px;background:#082b59;color:white;margin-top:
   <button class="btn" onclick="addChild()">إضافة ابن أو ابنة</button>
   <h3>الأبناء المضافون</h3>
   <div id="childrenList"></div>
-  <p class="small">هذه نسخة تجريبية؛ البيانات تظهر على الصفحة الحالية فقط ولا تُحفظ في حساب دائم.</p>
+  <p class="small">هذه الإضافة تجريبية حاليًا؛ لم يتم ربط بيانات الأبناء بالحساب بعد.</p>
  </div>
 </div>
 
@@ -174,7 +213,20 @@ footer{text-align:center;padding:25px;background:#082b59;color:white;margin-top:
  <p>Bastatnaha © 2026</p>
 </footer>
 
+<!-- مكتبة Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+// بيانات مشروع Supabase
+const SUPABASE_URL = "https://ldalibjvlxtlqtpstoef.supabase.co";
+const SUPABASE_KEY = "sb_publishable_yCfP17miLmHv1taTOtmrCQ_aW30dYP7";
+
+// إنشاء الاتصال
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
 function showPage(id){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  document.getElementById(id).classList.add('active');
@@ -226,6 +278,138 @@ function addChild(){
  document.getElementById('childName').value='';
  document.getElementById('childGrade').value='';
 }
+
+// عرض الرسائل للمستخدم
+function authMessage(message,type){
+ const box=document.getElementById('authMessage');
+ box.textContent=message;
+ box.className='auth-message '+(type||'');
+ box.style.display='block';
+}
+
+// تحديث واجهة الحساب
+function updateAccount(user){
+ const accountBox=document.getElementById('accountBox');
+ const authForms=document.getElementById('authForms');
+
+ if(user){
+  accountBox.style.display='block';
+  authForms.style.display='none';
+  document.getElementById('userEmail').textContent='البريد الإلكتروني: '+user.email;
+  document.getElementById('userName').textContent='الاسم: '+(user.user_metadata.full_name||'مستخدم بسطناها');
+ }else{
+  accountBox.style.display='none';
+  authForms.style.display='block';
+ }
+}
+
+// إنشاء حساب جديد
+async function signup(){
+ const name=document.getElementById('signupName').value.trim();
+ const email=document.getElementById('signupEmail').value.trim();
+ const password=document.getElementById('signupPassword').value;
+
+ if(!name||!email||!password){
+  authMessage('من فضلك اكتب الاسم والبريد الإلكتروني وكلمة المرور.','error');
+  return;
+ }
+
+ if(password.length<6){
+  authMessage('كلمة المرور يجب ألا تقل عن 6 أحرف.','error');
+  return;
+ }
+
+ const button=document.getElementById('signupButton');
+ button.disabled=true;
+ button.textContent='جارٍ إنشاء الحساب...';
+
+ const {data,error}=await db.auth.signUp({
+  email:email,
+  password:password,
+  options:{
+   data:{full_name:name}
+  }
+ });
+
+ button.disabled=false;
+ button.textContent='إنشاء الحساب';
+
+ if(error){
+  authMessage('تعذر إنشاء الحساب: '+error.message,'error');
+  return;
+ }
+
+ if(data.session){
+  authMessage('تم إنشاء حسابك بنجاح ❤️','success');
+  updateAccount(data.user);
+ }else{
+  authMessage('تم إرسال طلب التسجيل. افتح بريدك الإلكتروني واضغط رابط تأكيد الحساب، ثم ارجع وسجّل الدخول.','success');
+ }
+}
+
+// تسجيل الدخول
+async function login(){
+ const email=document.getElementById('loginEmail').value.trim();
+ const password=document.getElementById('loginPassword').value;
+
+ if(!email||!password){
+  authMessage('اكتب البريد الإلكتروني وكلمة المرور.','error');
+  return;
+ }
+
+ const button=document.getElementById('loginButton');
+ button.disabled=true;
+ button.textContent='جارٍ تسجيل الدخول...';
+
+ const {data,error}=await db.auth.signInWithPassword({
+  email:email,
+  password:password
+ });
+
+ button.disabled=false;
+ button.textContent='تسجيل الدخول';
+
+ if(error){
+  authMessage('تعذر تسجيل الدخول: '+error.message,'error');
+  return;
+ }
+
+ authMessage('أهلاً بيك في بسطناها ❤️','success');
+ updateAccount(data.user);
+}
+
+// تسجيل الخروج
+async function logout(){
+ const {error}=await db.auth.signOut();
+
+ if(error){
+  authMessage('تعذر تسجيل الخروج: '+error.message,'error');
+  return;
+ }
+
+ updateAccount(null);
+ authMessage('تم تسجيل الخروج بنجاح.','success');
+}
+
+// التحقق من حالة تسجيل الدخول عند فتح الموقع
+async function checkCurrentUser(){
+ const {data,error}=await db.auth.getSession();
+
+ if(error){
+  authMessage('تعذر الاتصال بالحساب: '+error.message,'error');
+  return;
+ }
+
+ updateAccount(data.session?.user||null);
+}
+
+// متابعة تغييرات حالة الحساب
+db.auth.onAuthStateChange((event,session)=>{
+ updateAccount(session?.user||null);
+});
+
+checkCurrentUser();
 </script>
+
 </body>
 </html>
