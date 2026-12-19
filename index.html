@@ -316,9 +316,9 @@ if (error) {
   showMessage("requestMessage", "نتيجة التحقق: " + String(isAdmin), true);
 }
 
-    const savedType = user.user_metadata?.requested_type;
+        const savedType = user.user_metadata?.requested_type;
 
-    if (savedType) {
+    if (isAdmin !== true && savedType) {
       document.getElementById("loggedAccountType").value = savedType;
       await saveRequest(user, savedType);
     }
