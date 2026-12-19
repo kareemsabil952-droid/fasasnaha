@@ -308,8 +308,12 @@ async function refreshUser() {
 
     const { data: isAdmin, error } = await db.rpc("is_admin");
 
-if (!error && isAdmin === true && adminPanel) {
+if (error) {
+  showMessage("requestMessage", "خطأ التحقق: " + error.message, true);
+} else if (isAdmin === true && adminPanel) {
   adminPanel.style.display = "block";
+} else {
+  showMessage("requestMessage", "نتيجة التحقق: " + String(isAdmin), true);
 }
 
     const savedType = user.user_metadata?.requested_type;
