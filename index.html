@@ -455,6 +455,32 @@ async function loadGrades(country, stage){
 }
 
   
+async function loadSubjects(country, stage, grade){
+  const content = document.getElementById("curriculumContent");
+
+  content.textContent = "جاري تحميل المواد...";
+
+  const { data, error } = await db
+    .from("subjects")
+    .select("subject_name")
+    .eq("country", country)
+    .eq("stage", stage)
+    .eq("grade", grade);
+
+  if(error){
+    content.textContent = "حدث خطأ: " + error.message;
+    return;
+  }
+
+  content.innerHTML = "";
+
+  data.forEach(item => {
+    const subject = document.createElement("div");
+    subject.textContent = "📘 " + item.subject_name;
+    content.appendChild(subject);
+  });
+}
+
 db.auth.onAuthStateChange((event,session)=>{
   if(event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED"){
     setTimeout(()=>{
