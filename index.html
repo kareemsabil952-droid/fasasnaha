@@ -104,7 +104,8 @@ footer{text-align:center;padding:25px;color:#66758a}
     <p id="userEmail"></p>
     <div id="requestMessage" class="message"></div>
 
-    <h3>طلب نوع الحساب</h3>
+    <div id="accountRequestSection">
+<h3>طلب نوع الحساب</h3>
     <p class="small">اختر نوع الحساب الذي تريد طلبه. سيظل الطلب قيد المراجعة حتى تتم الموافقة عليه.</p>
 
     <label>نوع الحساب المطلوب</label>
@@ -116,7 +117,10 @@ footer{text-align:center;padding:25px;color:#66758a}
     </select>
     <button onclick="sendAccountRequest()">إرسال طلب نوع الحساب</button>
     <br><br>
-    <button onclick="logout()" style="background:#a33">تسجيل الخروج</button>
+    <button onclick="sendAccountRequest()">إرسال طلب نوع الحساب</button>
+<br><br>
+</div>
+<button onclick="logout()" style="background:#a33">تسجيل الخروج</button>
   </div>
 </section>
 
@@ -318,15 +322,22 @@ if (error) {
 
         const savedType = user.user_metadata?.requested_type;
 
-    if (isAdmin !== true && savedType) {
-      document.getElementById("loggedAccountType").value = savedType;
-      await saveRequest(user, savedType);
-    }
+const accountRequestSection = document.getElementById("accountRequestSection");
 
-  } else {
-    document.getElementById("authBox").classList.remove("hidden");
-    document.getElementById("userBox").classList.add("hidden");
-  }
+if (accountRequestSection) {
+  accountRequestSection.style.display =
+    isAdmin === true ? "none" : "block";
+}
+
+if (isAdmin !== true && savedType) {
+  document.getElementById("loggedAccountType").value = savedType;
+  await saveRequest(user, savedType);
+}
+
+} else {
+  document.getElementById("authBox").classList.remove("hidden");
+  document.getElementById("userBox").classList.add("hidden");
+}
 }
 
 async function logout() {
