@@ -409,6 +409,34 @@ async function loadStages(country){
     return;
   }
 
+async function loadGrades(country, stage){
+  const content = document.getElementById("curriculumContent");
+
+  content.textContent = "جاري تحميل الصفوف...";
+
+  const { data, error } = await db
+    .from("subjects")
+    .select("grade")
+    .eq("country", country)
+    .eq("stage", stage);
+
+  if(error){
+    content.textContent = "حدث خطأ: " + error.message;
+    return;
+  }
+
+  const grades = [...new Set(data.map(item => item.grade))];
+
+  content.innerHTML = "";
+
+  grades.forEach(grade => {
+    const button = document.createElement("button");
+    button.textContent = grade;
+    button.onclick = () => loadSubjects(country, stage, grade);
+    content.appendChild(button);
+  });
+}
+
   const stages = [...new Set(data.map(item => item.stage))];
 
   if(stages.length === 0){
