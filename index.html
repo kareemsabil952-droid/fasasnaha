@@ -4,427 +4,315 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>بسطناها | كل صعب هنخليه بسيط</title>
-
+<title>بسطناها | Bastatnaha</title>
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: Tahoma, Arial, sans-serif;
-  background: #f5f7fc;
-  color: #172b4d;
-}
-
-header {
-  background: #101e3d;
-  color: white;
-  padding: 18px 7%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 15px;
-}
-
-.logo {
-  font-size: 25px;
-  font-weight: bold;
-  color: #fff;
-}
-
-.logo span {
-  color: #23d5c5;
-}
-
-nav {
-  display: flex;
-  gap: 22px;
-  align-items: center;
-}
-
-nav a {
-  color: white;
-  text-decoration: none;
-  font-size: 14px;
-}
-
-.login {
-  background: #f6b83f;
-  color: #102044;
-  padding: 10px 20px;
-  border-radius: 25px;
-  font-weight: bold;
-}
-
-.hero {
-  background: linear-gradient(135deg, #101e3d, #193b70);
-  color: white;
-  padding: 65px 7%;
-  overflow: hidden;
-}
-
-.hero-content {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 35px;
-  max-width: 1150px;
-  margin: auto;
-}
-
-.hero-text {
-  flex: 1;
-}
-
-.hero-text .tag {
-  color: #23d5c5;
-  font-size: 16px;
-  margin-bottom: 18px;
-}
-
-.hero h1 {
-  font-size: 46px;
-  line-height: 1.5;
-  margin-bottom: 15px;
-}
-
-.hero h1 span {
-  color: #f6b83f;
-}
-
-.hero p {
-  color: #d5deee;
-  font-size: 17px;
-  line-height: 2;
-  margin-bottom: 25px;
-}
-
-.main-btn {
-  display: inline-block;
-  background: #f6b83f;
-  color: #142546;
-  padding: 15px 30px;
-  border-radius: 30px;
-  text-decoration: none;
-  font-weight: bold;
-}
-
-.hero-image {
-  flex: 0 0 310px;
-  height: 310px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #23d5c5, #f6b83f);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 125px;
-  box-shadow: 0 15px 45px #0004;
-}
-
-.subjects {
-  padding: 55px 7%;
-  text-align: center;
-}
-
-.section-title {
-  font-size: 30px;
-  color: #142546;
-  margin-bottom: 12px;
-}
-
-.section-desc {
-  color: #78849a;
-  margin-bottom: 30px;
-  line-height: 1.8;
-}
-
-.subject-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  max-width: 1100px;
-  margin: auto;
-}
-
-.subject-card {
-  background: white;
-  padding: 25px 15px;
-  border-radius: 18px;
-  box-shadow: 0 5px 22px #182c4d10;
-  border-bottom: 4px solid #23cabb;
-  transition: 0.3s;
-}
-
-.subject-card:hover {
-  transform: translateY(-6px);
-}
-
-.subject-card .emoji {
-  font-size: 42px;
-  margin-bottom: 12px;
-}
-
-.subject-card h3 {
-  color: #142546;
-  margin-bottom: 8px;
-}
-
-.subject-card p {
-  color: #8490a3;
-  font-size: 14px;
-}
-
-.features {
-  background: #eaf0fa;
-  padding: 55px 7%;
-  text-align: center;
-}
-
-.feature-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  max-width: 1100px;
-  margin: 30px auto 0;
-}
-
-.feature {
-  background: white;
-  padding: 25px;
-  border-radius: 18px;
-}
-
-.feature .emoji {
-  font-size: 35px;
-  margin-bottom: 12px;
-}
-
-.feature h3 {
-  margin-bottom: 10px;
-}
-
-.feature p {
-  color: #78849a;
-  line-height: 1.8;
-  font-size: 14px;
-}
-
-.cta {
-  background: #142546;
-  color: white;
-  text-align: center;
-  padding: 55px 20px;
-}
-
-.cta h2 {
-  font-size: 28px;
-  margin-bottom: 15px;
-}
-
-.cta p {
-  color: #d5deee;
-  margin-bottom: 25px;
-  line-height: 1.8;
-}
-
-footer {
-  background: #0c1831;
-  color: #bdc8db;
-  text-align: center;
-  padding: 22px;
-  font-size: 13px;
-}
-
-@media (max-width: 700px) {
-  header {
-    justify-content: center;
-    text-align: center;
-  }
-
-  nav {
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 14px;
-  }
-
-  .hero {
-    padding: 45px 6%;
-  }
-
-  .hero-content {
-    flex-direction: column-reverse;
-    text-align: center;
-  }
-
-  .hero h1 {
-    font-size: 32px;
-  }
-
-  .hero-image {
-    flex: none;
-    width: 210px;
-    height: 210px;
-    font-size: 85px;
-  }
-
-  .subject-grid,
-  .feature-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 420px) {
-  .subject-grid,
-  .feature-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .hero h1 {
-    font-size: 28px;
-  }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tahoma,Arial;background:#f4f7fc;color:#172747}
+header{background:#101e3d;color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.logo{font-size:24px;font-weight:bold}
+.logo span{color:#24d5c5}
+nav{display:flex;gap:14px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:13px}
+.hero{background:linear-gradient(135deg,#101e3d,#1c467c);color:white;text-align:center;padding:48px 18px}
+.hero .book{font-size:60px}
+.hero h1{font-size:39px;color:#f7bd4b;margin:12px}
+.hero p{line-height:2;color:#e1eafa}
+.btn{display:inline-block;background:#f7bd4b;color:#142546;text-decoration:none;padding:12px 23px;border-radius:25px;font-weight:bold;border:0;cursor:pointer;margin-top:15px}
+.section{padding:42px 5%;text-align:center}
+.section h2{font-size:27px;margin-bottom:12px;color:#142546}
+.desc{color:#78849a;line-height:1.8;margin-bottom:24px}
+.country-grid,.stage-grid,.grade-grid,.subject-grid,.feature-grid,.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:14px;max-width:1000px;margin:auto}
+.country,.choice,.subject,.feature,.panel,.child-card{background:white;border-radius:15px;padding:19px 12px;box-shadow:0 4px 18px #17274710}
+.country{border:2px solid transparent;cursor:pointer}
+.country.active,.choice.active{border:2px solid #20bfb3;background:#e5faf7}
+.country .flag{font-size:38px;margin-bottom:8px}
+.selection{display:none;background:white;border-radius:17px;padding:22px;margin:22px auto;max-width:950px;box-shadow:0 4px 18px #17274710}
+.selection.show{display:block}
+.choice{border:2px solid transparent;cursor:pointer;color:#17365e;font-weight:bold}
+.choice:hover,.country:hover{border-color:#20bfb3}
+.subject{color:#17365e;font-weight:bold}
+.features{background:#eaf0fa}
+.feature div{font-size:35px;margin-bottom:10px}
+.feature p,.panel p{color:#78849a;line-height:1.8;font-size:14px;margin-top:8px}
+.tools{background:#f4f7fc}
+.tool-card{background:white;border-radius:17px;padding:23px;box-shadow:0 4px 18px #17274710;text-align:center}
+.tool-card .emoji{font-size:38px}
+.tool-card h3{margin:12px 0}
+.tool-card p{color:#78849a;line-height:1.8;font-size:14px}
+.panel{max-width:850px;margin:20px auto;text-align:right;padding:24px}
+.panel h3{color:#17365e;margin-bottom:14px}
+.panel input,.panel select{width:100%;padding:12px;border:1px solid #d6dfed;border-radius:9px;margin:7px 0 14px;font:inherit}
+.panel button{background:#173c6b;color:white;border:0;border-radius:9px;padding:12px 18px;font:inherit;cursor:pointer}
+.child-card{margin:10px 0;text-align:right}
+.child-card strong{display:block;margin-bottom:8px}
+.result{background:#e5faf7;padding:14px;border-radius:10px;margin-top:14px;display:none;line-height:1.8}
+.result.show{display:block}
+.quiz-question{margin:15px 0;padding:15px;background:#f1f5fb;border-radius:12px}
+.quiz-question label{display:block;padding:9px;cursor:pointer}
+.quiz-question input{width:auto;margin-left:7px}
+.notice{font-size:13px;color:#78849a;line-height:1.8;margin-top:15px}
+footer{background:#0c1831;color:#bdc8db;text-align:center;padding:24px}
+@media(max-width:600px){
+header{justify-content:center;text-align:center}
+nav{justify-content:center}
+.hero h1{font-size:31px}
+.section{padding:32px 14px}
 }
 </style>
 </head>
-
 <body>
 
 <header>
-  <div class="logo">📖 بسطناها<span>.</span></div>
-
-  <nav>
-    <a href="#home">الرئيسية</a>
-    <a href="#subjects">المواد</a>
-    <a href="#features">مميزاتنا</a>
-    <a href="#contact">تواصل معنا</a>
-    <a class="login" href="#contact">دخول الطلاب</a>
-  </nav>
+<div class="logo">📖 بسطناها<span>.</span></div>
+<nav>
+<a href="#home">الرئيسية</a>
+<a href="#countries">الدول والمناهج</a>
+<a href="#exams">الامتحانات</a>
+<a href="#parents">ولي الأمر</a>
+<a href="#teachers">المدرسين</a>
+</nav>
 </header>
 
 <section class="hero" id="home">
-  <div class="hero-content">
-
-    <div class="hero-text">
-      <div class="tag">✨ رحلتك التعليمية تبدأ من هنا</div>
-
-      <h1>
-        كل صعب...
-        <br>
-        <span>هنخليه بسيط!</span>
-      </h1>
-
-      <p>
-        مع بسطناها، هتفهم دروسك بطريقة أسهل،
-        وتتعلم مع أفضل المدرسين،
-        وتحقق أحلامك خطوة بخطوة.
-      </p>
-
-      <a class="main-btn" href="#subjects">
-        ابدأ رحلتك التعليمية ←
-      </a>
-    </div>
-
-    <div class="hero-image">🎓</div>
-
-  </div>
+<div class="book">📚</div>
+<h1>بسطناها</h1>
+<h2>كل صعب.. هنخليه بسيط</h2>
+<p>منصة تعليمية عربية تجمع الطالب والمدرس وولي الأمر.</p>
+<p>اختار دولتك وابدأ رحلتك التعليمية!</p>
+<a class="btn" href="#countries">ابدأ الآن</a>
 </section>
 
-<section class="subjects" id="subjects">
+<section class="section" id="countries">
+<h2>🌍 اختار دولتك</h2>
+<p class="desc">اختار الدولة ثم المرحلة والصف الدراسي.</p>
 
-  <h2 class="section-title">اختار مادتك وابدأ</h2>
+<div class="country-grid">
+<div class="country" onclick="chooseCountry('مصر',this)"><div class="flag">🇪🇬</div><b>مصر</b></div>
+<div class="country" onclick="chooseCountry('السعودية',this)"><div class="flag">🇸🇦</div><b>السعودية</b></div>
+<div class="country" onclick="chooseCountry('الإمارات',this)"><div class="flag">🇦🇪</div><b>الإمارات</b></div>
+<div class="country" onclick="chooseCountry('قطر',this)"><div class="flag">🇶🇦</div><b>قطر</b></div>
+<div class="country" onclick="chooseCountry('الكويت',this)"><div class="flag">🇰🇼</div><b>الكويت</b></div>
+</div>
 
-  <p class="section-desc">
-    كل المواد اللي محتاجها في مكان واحد
-  </p>
+<div class="selection" id="stageBox">
+<h3 id="stageTitle">اختار المرحلة</h3>
+<div class="stage-grid" id="stageGrid"></div>
+</div>
 
-  <div class="subject-grid">
+<div class="selection" id="gradeBox">
+<h3 id="gradeTitle">اختار الصف</h3>
+<div class="grade-grid" id="gradeGrid"></div>
+</div>
 
-    <div class="subject-card">
-      <div class="emoji">📐</div>
-      <h3>الرياضيات</h3>
-      <p>افهم المسائل خطوة بخطوة</p>
-    </div>
-
-    <div class="subject-card">
-      <div class="emoji">🔬</div>
-      <h3>العلوم</h3>
-      <p>اكتشف العالم بطريقة بسيطة</p>
-    </div>
-
-    <div class="subject-card">
-      <div class="emoji">📚</div>
-      <h3>اللغة العربية</h3>
-      <p>خلي العربي أسهل معانا</p>
-    </div>
-
-    <div class="subject-card">
-      <div class="emoji">🌍</div>
-      <h3>الدراسات</h3>
-      <p>اتعلم وافهم التاريخ والجغرافيا</p>
-    </div>
-
-    <div class="subject-card">
-      <div class="emoji">🧪</div>
-      <h3>الكيمياء</h3>
-      <p>بسّط أصعب المعادلات</p>
-    </div>
-
-    <div class="subject-card">
-      <div class="emoji">💻</div>
-      <h3>اللغة الإنجليزية</h3>
-      <p>طور مستواك وثقافتك</p>
-    </div>
-
-  </div>
+<div class="selection" id="subjectBox">
+<h3 id="subjectTitle">المواد الدراسية</h3>
+<div class="subject-grid" id="subjectGrid"></div>
+<p class="notice">اختيار المواد هنا تجريبي، وسيتم ضبطها لاحقًا حسب المنهج الرسمي لكل دولة وصف.</p>
+</div>
 </section>
 
-<section class="features" id="features">
-
-  <h2 class="section-title">ليه تختار بسطناها؟</h2>
-
-  <p class="section-desc">
-    بنخلي تجربة التعلم أسهل وأمتع
-  </p>
-
-  <div class="feature-grid">
-
-    <div class="feature">
-      <div class="emoji">👨‍🏫</div>
-      <h3>أفضل المدرسين</h3>
-      <p>اتعلم مع مدرسين متميزين وخبراء في تخصصاتهم.</p>
-    </div>
-
-    <div class="feature">
-      <div class="emoji">🎥</div>
-      <h3>شرح مبسط</h3>
-      <p>فيديوهات تعليمية تساعدك تفهم المعلومة بسهولة.</p>
-    </div>
-
-    <div class="feature">
-      <div class="emoji">🏆</div>
-      <h3>حقق هدفك</h3>
-      <p>تابع تقدمك وطور مستواك مع كل درس جديد.</p>
-    </div>
-
-  </div>
+<section class="section tools" id="exams">
+<h2>📝 مركز الامتحانات</h2>
+<p class="desc">اختبر مستواك وجرب امتحانًا قصيرًا.</p>
+<div class="tool-card" style="max-width:700px;margin:auto">
+<div class="emoji">📋</div>
+<h3>امتحان تجريبي في المعلومات العامة</h3>
+<p>جاوب عن الأسئلة التالية وشوف نتيجتك فورًا.</p>
+<button class="btn" onclick="startExam()">ابدأ الامتحان</button>
+<div id="quiz" style="display:none;text-align:right;margin-top:20px">
+<form id="quizForm">
+<div class="quiz-question">
+<b>1. ما عاصمة مصر؟</b>
+<label><input type="radio" name="q1" value="0"> الإسكندرية</label>
+<label><input type="radio" name="q1" value="1"> القاهرة</label>
+<label><input type="radio" name="q1" value="0"> أسوان</label>
+</div>
+<div class="quiz-question">
+<b>2. كم عدد أيام الأسبوع؟</b>
+<label><input type="radio" name="q2" value="1"> سبعة أيام</label>
+<label><input type="radio" name="q2" value="0"> خمسة أيام</label>
+<label><input type="radio" name="q2" value="0"> عشرة أيام</label>
+</div>
+<div class="quiz-question">
+<b>3. ما ناتج 5 × 4؟</b>
+<label><input type="radio" name="q3" value="0"> 15</label>
+<label><input type="radio" name="q3" value="1"> 20</label>
+<label><input type="radio" name="q3" value="0"> 25</label>
+</div>
+<button type="button" onclick="gradeExam()">اعرض النتيجة</button>
+</form>
+<div class="result" id="examResult"></div>
+</div>
+</div>
+<p class="notice">هذا امتحان تجريبي عام فقط، ولا تُحفظ النتائج في حساب طالب حاليًا.</p>
 </section>
 
-<section class="cta" id="contact">
-  <h2>مستقبلك يبدأ بخطوة!</h2>
-  <p>
-    انضم لعائلة بسطناها وخلي التعلم أسهل.
-    <br>
-    كل صعب.. هنخليه بسيط.
-  </p>
-  <a class="main-btn" href="#home">ابدأ دلوقتي</a>
+<section class="section" id="parents">
+<h2>👨‍👩‍👧 لوحة ولي الأمر</h2>
+<p class="desc">تابع أبناءك واطّلع على مستواهم الدراسي من مكان واحد.</p>
+<div class="dashboard-grid">
+<div class="tool-card"><div class="emoji">👨‍👩‍👧‍👦</div><h3>متابعة الأبناء</h3><p>إمكانية إضافة أكثر من ابن في حساب واحد.</p></div>
+<div class="tool-card"><div class="emoji">📊</div><h3>تقارير الدرجات</h3><p>متابعة نتائج الامتحانات ومستوى التقدم.</p></div>
+<div class="tool-card"><div class="emoji">🔔</div><h3>التنبيهات</h3><p>إشعارات بالنتائج والتحديثات المهمة.</p></div>
+</div>
+
+<div class="panel">
+<h3>نموذج تجريبي لإضافة ابن</h3>
+<label>اسم الابن أو الابنة</label>
+<input id="childName" placeholder="اكتب الاسم">
+<label>الدولة</label>
+<select id="childCountry">
+<option>مصر</option><option>السعودية</option><option>الإمارات</option><option>قطر</option><option>الكويت</option>
+</select>
+<label>الصف الدراسي</label>
+<input id="childGrade" placeholder="مثال: الصف السادس">
+<button onclick="addChild()">إضافة الابن</button>
+<div id="childrenList"></div>
+<p class="notice">الإضافة هنا للتجربة على نفس الصفحة فقط، وليست حسابًا حقيقيًا أو بيانات محفوظة.</p>
+</div>
+</section>
+
+<section class="section tools" id="teachers">
+<h2>👨‍🏫 مساحة المدرسين</h2>
+<p class="desc">مساحة مخصصة لإدارة المحتوى التعليمي والامتحانات.</p>
+<div class="dashboard-grid">
+<div class="tool-card"><div class="emoji">🎥</div><h3>إضافة الدروس</h3><p>إعداد الدروس والكورسات التعليمية.</p></div>
+<div class="tool-card"><div class="emoji">📝</div><h3>إعداد الامتحانات</h3><p>إنشاء الاختبارات وتحديد الأسئلة.</p></div>
+<div class="tool-card"><div class="emoji">📈</div><h3>متابعة الطلاب</h3><p>مراجعة أداء الطلاب ونتائجهم.</p></div>
+</div>
+</section>
+
+<section class="section features">
+<h2>ليه بسطناها؟</h2>
+<p class="desc">تعليم أسهل لكل طالب عربي.</p>
+<div class="feature-grid">
+<div class="feature"><div>👨‍🏫</div><h3>مدرسون متميزون</h3><p>تعلم مع مدرسين متخصصين.</p></div>
+<div class="feature"><div>🎥</div><h3>شرح مبسط</h3><p>دروس تساعدك تفهم خطوة بخطوة.</p></div>
+<div class="feature"><div>🌍</div><h3>مناهج متعددة</h3><p>اختار دولتك ونظامك التعليمي.</p></div>
+</div>
 </section>
 
 <footer>
-  © 2026 بسطناها | Bastatnaha - جميع الحقوق محفوظة
+<strong>بسطناها | Bastatnaha</strong>
+<p>كل صعب.. هنخليه بسيط</p>
+<p>© 2026 جميع الحقوق محفوظة</p>
 </footer>
 
+<script>
+const systems={
+"مصر":{
+"رياض الأطفال":["المستوى الأول","المستوى الثاني"],
+"الابتدائية":["الأول الابتدائي","الثاني الابتدائي","الثالث الابتدائي","الرابع الابتدائي","الخامس الابتدائي","السادس الابتدائي"],
+"الإعدادية":["الأول الإعدادي","الثاني الإعدادي","الثالث الإعدادي"],
+"الثانوية":["الأول الثانوي","الثاني الثانوي","الثالث الثانوي"]},
+"السعودية":{
+"رياض الأطفال":["المستوى الأول","المستوى الثاني","المستوى الثالث"],
+"الابتدائية":["الأول الابتدائي","الثاني الابتدائي","الثالث الابتدائي","الرابع الابتدائي","الخامس الابتدائي","السادس الابتدائي"],
+"المتوسطة":["الأول المتوسط","الثاني المتوسط","الثالث المتوسط"],
+"الثانوية":["الأول الثانوي","الثاني الثانوي","الثالث الثانوي"]},
+"الإمارات":{
+"رياض الأطفال":["رياض الأطفال 1","رياض الأطفال 2"],
+"الحلقة الأولى":["الصف الأول","الصف الثاني","الصف الثالث","الصف الرابع"],
+"الحلقة الثانية":["الصف الخامس","الصف السادس","الصف السابع","الصف الثامن"],
+"الحلقة الثالثة":["الصف التاسع","الصف العاشر","الصف الحادي عشر","الصف الثاني عشر"]},
+"قطر":{
+"رياض الأطفال":["المستوى الأول","المستوى الثاني"],
+"الابتدائية":["الأول الابتدائي","الثاني الابتدائي","الثالث الابتدائي","الرابع الابتدائي","الخامس الابتدائي","السادس الابتدائي"],
+"الإعدادية":["الأول الإعدادي","الثاني الإعدادي","الثالث الإعدادي"],
+"الثانوية":["الأول الثانوي","الثاني الثانوي","الثالث الثانوي"]},
+"الكويت":{
+"رياض الأطفال":["المستوى الأول","المستوى الثاني"],
+"الابتدائية":["الأول الابتدائي","الثاني الابتدائي","الثالث الابتدائي","الرابع الابتدائي","الخامس الابتدائي"],
+"المتوسطة":["السادس","السابع","الثامن","التاسع"],
+"الثانوية":["العاشر","الحادي عشر","الثاني عشر"]}
+};
+
+const subjects=["اللغة العربية","اللغة الإنجليزية","الرياضيات","العلوم","الدراسات الاجتماعية","التربية الإسلامية","الفيزياء","الكيمياء","الأحياء","التاريخ","الجغرافيا","اللغة الفرنسية","اللغة الألمانية","الحاسوب","الإحصاء"];
+
+function chooseCountry(country,element){
+document.querySelectorAll(".country").forEach(x=>x.classList.remove("active"));
+element.classList.add("active");
+document.getElementById("stageBox").classList.add("show");
+document.getElementById("gradeBox").classList.remove("show");
+document.getElementById("subjectBox").classList.remove("show");
+document.getElementById("stageTitle").textContent="اختار المرحلة التعليمية في "+country;
+const grid=document.getElementById("stageGrid");
+grid.innerHTML="";
+Object.keys(systems[country]).forEach(stage=>{
+const b=document.createElement("button");
+b.className="choice";b.textContent=stage;
+b.onclick=()=>chooseStage(country,stage,b);
+grid.appendChild(b);
+});
+document.getElementById("stageBox").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function chooseStage(country,stage,element){
+document.querySelectorAll("#stageGrid .choice").forEach(x=>x.classList.remove("active"));
+element.classList.add("active");
+document.getElementById("gradeBox").classList.add("show");
+document.getElementById("subjectBox").classList.remove("show");
+document.getElementById("gradeTitle").textContent="اختار الصف في "+stage;
+const grid=document.getElementById("gradeGrid");
+grid.innerHTML="";
+systems[country][stage].forEach(grade=>{
+const b=document.createElement("button");
+b.className="choice";b.textContent=grade;
+b.onclick=()=>chooseGrade(country,stage,grade,b);
+grid.appendChild(b);
+});
+document.getElementById("gradeBox").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function chooseGrade(country,stage,grade,element){
+document.querySelectorAll("#gradeGrid .choice").forEach(x=>x.classList.remove("active"));
+element.classList.add("active");
+document.getElementById("subjectBox").classList.add("show");
+document.getElementById("subjectTitle").textContent="مواد "+country+" - "+grade;
+const grid=document.getElementById("subjectGrid");
+grid.innerHTML="";
+subjects.forEach(s=>{
+const d=document.createElement("div");
+d.className="subject";d.textContent=s;grid.appendChild(d);
+});
+document.getElementById("subjectBox").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function startExam(){
+document.getElementById("quiz").style.display="block";
+document.getElementById("quiz").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function gradeExam(){
+const form=document.getElementById("quizForm");
+let score=0;
+for(let i=1;i<=3;i++){
+const answer=form.querySelector('input[name="q'+i+'"]:checked');
+if(!answer){alert("جاوب عن كل الأسئلة الأول.");return;}
+score+=Number(answer.value);
+}
+const result=document.getElementById("examResult");
+result.innerHTML="نتيجتك: "+score+" من 3<br>النسبة: "+Math.round(score/3*100)+"%";
+result.classList.add("show");
+}
+
+function addChild(){
+const name=document.getElementById("childName").value.trim();
+const country=document.getElementById("childCountry").value;
+const grade=document.getElementById("childGrade").value.trim();
+if(!name||!grade){alert("اكتب اسم الابن والصف الدراسي.");return;}
+const card=document.createElement("div");
+card.className="child-card";
+const title=document.createElement("strong");
+title.textContent="👦 "+name;
+const details=document.createElement("p");
+details.textContent=country+" - "+grade;
+card.appendChild(title);
+card.appendChild(details);
+document.getElementById("childrenList").appendChild(card);
+document.getElementById("childName").value="";
+document.getElementById("childGrade").value="";
+}
+</script>
 </body>
 </html>
