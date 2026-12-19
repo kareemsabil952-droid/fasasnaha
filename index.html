@@ -5,411 +5,326 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>بسطناها | كل صعب بسطناه</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f3f7fc;color:#183153}
-header{background:linear-gradient(135deg,#082b59,#087ca8);color:white;padding:24px 16px;text-align:center}
-.logo{font-size:34px;font-weight:bold;color:#ffd45c}
-header p{font-size:18px;margin:10px 0}
-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;padding:14px;background:white;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0001}
-nav button{border:0;background:#e9f4fb;color:#07527e;padding:10px 14px;border-radius:20px;font-weight:bold;cursor:pointer}
-nav button:hover{background:#087ca8;color:white}
-.hero{padding:45px 18px;text-align:center;background:linear-gradient(135deg,#e0f4ff,#fff)}
-.hero h1{font-size:30px;color:#073b70}
-.hero h2{color:#e99a16}
-.hero p{font-size:17px;line-height:1.9}
-.container{max-width:1000px;margin:auto;padding:20px}
-.section{background:white;padding:22px;margin:18px 0;border-radius:18px;box-shadow:0 4px 15px #1231}
-h2{color:#075b8c}
-select,input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd9e5;border-radius:10px;font-size:16px;background:white}
-.btn{background:#087ca8;color:white;border:0;padding:12px 20px;border-radius:10px;font-size:16px;cursor:pointer;margin:5px}
-.btn.gold{background:#efa929;color:#172d46}
-.btn:disabled{opacity:.6;cursor:not-allowed}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.card{background:#eef8fd;padding:18px;text-align:center;border-radius:14px;font-weight:bold}
-.card span{font-size:30px;display:block;margin-bottom:8px}
-.page{display:none}
-.page.active{display:block}
-.question{padding:12px;background:#f2f7fc;border-radius:10px;margin:12px 0}
-footer{text-align:center;padding:25px;background:#082b59;color:white;margin-top:30px}
-.small{font-size:13px;color:#667}
-.auth-message{padding:12px;margin-top:12px;border-radius:10px;background:#eef8fd;line-height:1.8;display:none}
-.auth-message.error{background:#fff0f0;color:#a21d1d}
-.auth-message.success{background:#e8f8ed;color:#176b35}
-#accountBox{background:#eef8fd;padding:15px;border-radius:12px;margin-top:15px;display:none}
+body{margin:0;font-family:Tahoma,Arial;background:#f3f7fc;color:#172b4d}
+header{background:linear-gradient(135deg,#102c54,#087e9b);color:white;padding:28px 16px;text-align:center}
+.logo{font-size:34px;font-weight:bold}
+header p{margin:8px 0 0;color:#d9f6ff}
+nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;background:white;padding:12px;box-shadow:0 2px 8px #0001}
+button,.navbtn{border:0;border-radius:10px;padding:12px 18px;background:#087e9b;color:white;font-size:15px;cursor:pointer}
+button:hover,.navbtn:hover{background:#075e79}
+main{max-width:950px;margin:25px auto;padding:0 14px}
+.card{background:white;border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 4px 18px #102c5412}
+h2{color:#12375e;margin-top:0}
+h3{color:#087e9b}
+input,select{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ccd7e5;border-radius:9px;font-size:16px;background:white}
+label{font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.tile{background:#f0f8fc;border:1px solid #d7eaf1;border-radius:13px;padding:18px;text-align:center}
+.tile strong{display:block;color:#087e9b;font-size:18px;margin-bottom:8px}
+.small{font-size:13px;color:#66758a;line-height:1.8}
+.message{padding:12px;border-radius:9px;margin:12px 0;display:none;line-height:1.8}
+.success{background:#e5f7ec;color:#176b3a}
+.error{background:#fff0ef;color:#a32b24}
+.hidden{display:none!important}
+footer{text-align:center;padding:25px;color:#66758a}
 </style>
 </head>
 <body>
 
 <header>
- <div class="logo">🎓 بسطناها</div>
- <h2 style="color:#ffd45c">كل صعب بسطناه</h2>
- <p>منصتك التعليمية لكل طالب في الوطن العربي</p>
+  <div class="logo">بسطناها</div>
+  <p>كل صعب بسطناه</p>
+  <p>منصتك التعليمية لجميع المراحل والدول العربية</p>
 </header>
 
 <nav>
- <button onclick="showPage('home')">الرئيسية</button>
- <button onclick="showPage('courses')">المناهج والمواد</button>
- <button onclick="showPage('exams')">الامتحانات</button>
- <button onclick="showPage('parent')">ولي الأمر</button>
- <button onclick="showPage('teacher')">المدرسون</button>
- <button onclick="showPage('account')">حسابي</button>
+  <button onclick="showPage('home')">الرئيسية</button>
+  <button onclick="showPage('account')">حسابي</button>
+  <button onclick="showPage('countries')">المناهج الدراسية</button>
 </nav>
 
-<main class="container">
+<main>
 
-<div id="home" class="page active">
- <div class="hero">
-  <h1>أهلاً بيك في بسطناها ❤️</h1>
-  <h2>كل صعب بسطناه</h2>
-  <p>اتعلم بسهولة، اختبر نفسك، وتابع مستواك الدراسي في مكان واحد.</p>
-  <button class="btn gold" onclick="showPage('courses')">ابدأ رحلتك التعليمية</button>
- </div>
- <div class="section">
-  <h2>ماذا تقدم بسطناها؟</h2>
-  <div class="cards">
-   <div class="card"><span>📚</span>مناهج تعليمية</div>
-   <div class="card"><span>📝</span>امتحانات وتقييمات</div>
-   <div class="card"><span>👨‍👩‍👧</span>متابعة ولي الأمر</div>
-   <div class="card"><span>👨‍🏫</span>مساحة للمدرسين</div>
-   <div class="card"><span>🎥</span>دروس تعليمية</div>
-   <div class="card"><span>🏆</span>متابعة التقدم</div>
+<section id="home">
+  <div class="card">
+    <h2>أهلاً بك في بسطناها ❤️</h2>
+    <p>نتعلم معًا بطريقة أسهل وأبسط.</p>
+    <div class="grid">
+      <div class="tile"><strong>🎓 الطالب</strong>تعلم وتابع دروسك</div>
+      <div class="tile"><strong>👨‍👩‍👧 ولي الأمر</strong>تابع مستوى أبنائك</div>
+      <div class="tile"><strong>👨‍🏫 المدرس</strong>قدّم دروسك لطلابك</div>
+    </div>
+    <br>
+    <button onclick="showPage('account')">إنشاء حساب أو تسجيل الدخول</button>
   </div>
- </div>
- <div class="section">
-  <h2>مناهج من دول عربية مختلفة</h2>
-  <div class="cards">
-   <div class="card">🇪🇬 مصر</div>
-   <div class="card">🇸🇦 السعودية</div>
-   <div class="card">🇦🇪 الإمارات</div>
-   <div class="card">🇶🇦 قطر</div>
-   <div class="card">🇰🇼 الكويت</div>
-  </div>
- </div>
-</div>
+</section>
 
-<!-- حساب المستخدم -->
-<div id="account" class="page">
- <div class="section">
-  <h2>👤 حسابك في بسطناها</h2>
-  <p>أنشئ حسابًا جديدًا أو سجّل الدخول لمتابعة رحلتك التعليمية.</p>
+<section id="account" class="hidden">
+  <div class="card" id="authBox">
+    <h2>حسابك في بسطناها</h2>
+    <div id="authMessage" class="message"></div>
 
-  <div id="accountBox">
-   <h3>أهلاً بيك ❤️</h3>
-   <p id="userEmail"></p>
-   <p id="userName"></p>
-   <button class="btn" onclick="logout()">تسجيل الخروج</button>
-  </div>
+    <h3>إنشاء حساب جديد</h3>
+    <label>الاسم بالكامل</label>
+    <input id="signupName" type="text" placeholder="اكتب اسمك بالكامل">
 
-  <div id="authForms">
-   <h3>إنشاء حساب جديد</h3>
-   <input id="signupName" type="text" placeholder="الاسم بالكامل">
-   <input id="signupEmail" type="email" placeholder="البريد الإلكتروني">
-   <input id="signupPassword" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)">
-   <button class="btn gold" id="signupButton" onclick="signup()">إنشاء الحساب</button>
+    <label>البريد الإلكتروني</label>
+    <input id="signupEmail" type="email" placeholder="name@example.com">
 
-   <hr style="border:0;border-top:1px solid #ddd;margin:25px 0">
+    <label>كلمة المرور</label>
+    <input id="signupPassword" type="password" placeholder="كلمة المرور">
 
-   <h3>لديك حساب بالفعل؟</h3>
-   <input id="loginEmail" type="email" placeholder="البريد الإلكتروني">
-   <input id="loginPassword" type="password" placeholder="كلمة المرور">
-   <button class="btn" id="loginButton" onclick="login()">تسجيل الدخول</button>
+    <label>نوع الحساب</label>
+    <select id="accountType">
+      <option value="">اختر نوع الحساب</option>
+      <option value="student">طالب</option>
+      <option value="parent">ولي أمر</option>
+      <option value="teacher">مدرس</option>
+    </select>
+
+    <button onclick="signup()">إنشاء حساب جديد</button>
+
+    <hr style="border:0;border-top:1px solid #eee;margin:25px 0">
+
+    <h3>تسجيل الدخول</h3>
+    <label>البريد الإلكتروني</label>
+    <input id="loginEmail" type="email" placeholder="البريد الإلكتروني">
+
+    <label>كلمة المرور</label>
+    <input id="loginPassword" type="password" placeholder="كلمة المرور">
+
+    <button onclick="login()">تسجيل الدخول</button>
   </div>
 
-  <div id="authMessage" class="auth-message"></div>
-  <p class="small">حسابات المستخدمين تُدار من خلال خدمة Supabase.</p>
- </div>
-</div>
+  <div class="card hidden" id="userBox">
+    <h2>مرحبًا بك في حسابك ❤️</h2>
+    <p id="userEmail"></p>
+    <div id="requestMessage" class="message"></div>
 
-<div id="courses" class="page">
- <div class="section">
-  <h2>📚 اختر منهجك الدراسي</h2>
-  <label>الدولة</label>
-  <select id="country">
-   <option value="">اختر الدولة</option>
-   <option>مصر</option>
-   <option>السعودية</option>
-   <option>الإمارات</option>
-   <option>قطر</option>
-   <option>الكويت</option>
-  </select>
-  <label>المرحلة التعليمية</label>
-  <select id="stage" onchange="updateGrades()">
-   <option value="">اختر المرحلة</option>
-   <option value="ابتدائية">المرحلة الابتدائية</option>
-   <option value="إعدادية">المرحلة الإعدادية</option>
-   <option value="ثانوية">المرحلة الثانوية</option>
-  </select>
-  <label>الصف الدراسي</label>
-  <select id="grade">
-   <option>اختر الصف</option>
-  </select>
-  <button class="btn" onclick="showSubjects()">عرض المواد</button>
-  <div id="subjects"></div>
- </div>
-</div>
+    <h3>طلب نوع الحساب</h3>
+    <p class="small">اختر نوع الحساب الذي تريد طلبه. سيظل الطلب قيد المراجعة حتى تتم الموافقة عليه.</p>
 
-<div id="exams" class="page">
- <div class="section">
-  <h2>📝 اختبر معلوماتك</h2>
-  <p>امتحان تجريبي بسيط للتعرف على طريقة الاختبارات.</p>
-  <div id="quiz">
-   <div class="question">
-    <p>1- ما عاصمة مصر؟</p>
-    <label><input type="radio" name="q1" value="0"> الإسكندرية</label>
-    <label><input type="radio" name="q1" value="1"> القاهرة</label>
-    <label><input type="radio" name="q1" value="0"> أسوان</label>
-   </div>
-   <div class="question">
-    <p>2- كم عدد أيام الأسبوع؟</p>
-    <label><input type="radio" name="q2" value="1"> 7 أيام</label>
-    <label><input type="radio" name="q2" value="0"> 5 أيام</label>
-    <label><input type="radio" name="q2" value="0"> 10 أيام</label>
-   </div>
-   <div class="question">
-    <p>3- ناتج 5 × 5 يساوي؟</p>
-    <label><input type="radio" name="q3" value="0"> 20</label>
-    <label><input type="radio" name="q3" value="1"> 25</label>
-    <label><input type="radio" name="q3" value="0"> 30</label>
-   </div>
-   <button class="btn gold" onclick="checkExam()">اعرف نتيجتك</button>
-   <h3 id="result"></h3>
+    <label>نوع الحساب المطلوب</label>
+    <select id="loggedAccountType">
+      <option value="">اختر نوع الحساب</option>
+      <option value="student">طالب</option>
+      <option value="parent">ولي أمر</option>
+      <option value="teacher">مدرس</option>
+    </select>
+    <button onclick="sendAccountRequest()">إرسال طلب نوع الحساب</button>
+    <br><br>
+    <button onclick="logout()" style="background:#a33">تسجيل الخروج</button>
   </div>
- </div>
-</div>
+</section>
 
-<div id="parent" class="page">
- <div class="section">
-  <h2>👨‍👩‍👧 صفحة ولي الأمر</h2>
-  <p>مساحة مخصصة لمتابعة الأبناء والاطلاع على مستواهم الدراسي.</p>
-  <input id="childName" placeholder="اسم الابن أو الابنة">
-  <input id="childGrade" placeholder="الصف الدراسي">
-  <button class="btn" onclick="addChild()">إضافة ابن أو ابنة</button>
-  <h3>الأبناء المضافون</h3>
-  <div id="childrenList"></div>
-  <p class="small">هذه الإضافة تجريبية حاليًا؛ لم يتم ربط بيانات الأبناء بالحساب بعد.</p>
- </div>
-</div>
-
-<div id="teacher" class="page">
- <div class="section">
-  <h2>👨‍🏫 مساحة المدرسين</h2>
-  <p>نسعى لتوفير أدوات تساعد المدرسين على تقديم المحتوى ومتابعة الطلاب.</p>
-  <div class="cards">
-   <div class="card"><span>📖</span>إضافة الدروس</div>
-   <div class="card"><span>📝</span>إنشاء الامتحانات</div>
-   <div class="card"><span>📊</span>متابعة النتائج</div>
-   <div class="card"><span>👥</span>إدارة الطلاب</div>
+<section id="countries" class="hidden">
+  <div class="card">
+    <h2>اختر الدولة</h2>
+    <div class="grid">
+      <div class="tile"><strong>🇪🇬 مصر</strong>المناهج المصرية</div>
+      <div class="tile"><strong>🇸🇦 السعودية</strong>المناهج السعودية</div>
+      <div class="tile"><strong>🇦🇪 الإمارات</strong>المناهج الإماراتية</div>
+      <div class="tile"><strong>🇶🇦 قطر</strong>المناهج القطرية</div>
+      <div class="tile"><strong>🇰🇼 الكويت</strong>المناهج الكويتية</div>
+    </div>
+    <p class="small">اختيارات الدول هنا واجهة أولية، وسيتم إضافة المراحل والصفوف والمواد وربطها بالمناهج لاحقًا.</p>
   </div>
-  <p class="small">لوحة تعريفية تجريبية وليست حساب مدرس فعليًا حتى الآن.</p>
- </div>
-</div>
+</section>
 
 </main>
 
 <footer>
- <h2 style="color:#ffd45c">بسطناها</h2>
- <p>كل صعب بسطناه ❤️</p>
- <p>Bastatnaha © 2026</p>
+  بسطناها © 2026 — كل صعب بسطناه
 </footer>
 
-<!-- مكتبة Supabase -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-// بيانات مشروع Supabase
 const SUPABASE_URL = "https://ldalibjvlxtlqtpstoef.supabase.co";
+
+
 const SUPABASE_KEY = "sb_publishable_yCfP17miLmHv1taTOtmrCQ_aW30dYP7";
 
-// إنشاء الاتصال
-const db = window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-function showPage(id){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- window.scrollTo(0,0);
+function showPage(page) {
+  ["home","account","countries"].forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+  document.getElementById(page).classList.remove("hidden");
 }
 
-function updateGrades(){
- const stage=document.getElementById('stage').value;
- const grade=document.getElementById('grade');
- grade.innerHTML='<option>اختر الصف</option>';
- let count=stage==='ابتدائية'?6:stage==='إعدادية'?3:stage==='ثانوية'?3:0;
- for(let i=1;i<=count;i++){
-  let o=document.createElement('option');
-  o.textContent='الصف '+i;
-  grade.appendChild(o);
- }
+function showMessage(id, message, isError=false) {
+  const box = document.getElementById(id);
+  box.textContent = message;
+  box.className = "message " + (isError ? "error" : "success");
+  box.style.display = "block";
 }
 
-function showSubjects(){
- const country=document.getElementById('country').value;
- const stage=document.getElementById('stage').value;
- const grade=document.getElementById('grade').value;
- const box=document.getElementById('subjects');
- if(!country||!stage||grade==='اختر الصف'){
-  box.innerHTML='<p style="color:red">من فضلك اختر الدولة والمرحلة والصف.</p>';
-  return;
- }
- const subjects=['اللغة العربية','اللغة الإنجليزية','الرياضيات','العلوم','الدراسات الاجتماعية','التربية الدينية'];
- box.innerHTML='<h3>مواد '+country+' - '+stage+' - '+grade+'</h3><div class="cards">'+subjects.map(s=>'<div class="card">📘 '+s+'</div>').join('')+'</div><p class="small">قائمة مواد تجريبية قابلة للتخصيص حسب المنهج.</p>';
+function hideMessage(id) {
+  document.getElementById(id).style.display = "none";
 }
 
-function checkExam(){
- let score=0;
- for(let i=1;i<=3;i++){
-  const answer=document.querySelector('input[name="q'+i+'"]:checked');
-  if(answer)score+=Number(answer.value);
- }
- document.getElementById('result').textContent='نتيجتك: '+score+' من 3 🎉';
-}
+async function signup() {
+  hideMessage("authMessage");
 
-function addChild(){
- const name=document.getElementById('childName').value.trim();
- const grade=document.getElementById('childGrade').value.trim();
- if(!name||!grade){alert('اكتب اسم الابن والصف الدراسي');return;}
- const item=document.createElement('div');
- item.className='card';
- item.textContent='👦 '+name+' - '+grade;
- document.getElementById('childrenList').appendChild(item);
- document.getElementById('childName').value='';
- document.getElementById('childGrade').value='';
-}
+  const name = document.getElementById("signupName").value.trim();
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+  const type = document.getElementById("accountType").value;
 
-// عرض الرسائل للمستخدم
-function authMessage(message,type){
- const box=document.getElementById('authMessage');
- box.textContent=message;
- box.className='auth-message '+(type||'');
- box.style.display='block';
-}
-
-// تحديث واجهة الحساب
-function updateAccount(user){
- const accountBox=document.getElementById('accountBox');
- const authForms=document.getElementById('authForms');
-
- if(user){
-  accountBox.style.display='block';
-  authForms.style.display='none';
-  document.getElementById('userEmail').textContent='البريد الإلكتروني: '+user.email;
-  document.getElementById('userName').textContent='الاسم: '+(user.user_metadata.full_name||'مستخدم بسطناها');
- }else{
-  accountBox.style.display='none';
-  authForms.style.display='block';
- }
-}
-
-// إنشاء حساب جديد
-async function signup(){
- const name=document.getElementById('signupName').value.trim();
- const email=document.getElementById('signupEmail').value.trim();
- const password=document.getElementById('signupPassword').value;
-
- if(!name||!email||!password){
-  authMessage('من فضلك اكتب الاسم والبريد الإلكتروني وكلمة المرور.','error');
-  return;
- }
-
- if(password.length<6){
-  authMessage('كلمة المرور يجب ألا تقل عن 6 أحرف.','error');
-  return;
- }
-
- const button=document.getElementById('signupButton');
- button.disabled=true;
- button.textContent='جارٍ إنشاء الحساب...';
-
- const {data,error}=await db.auth.signUp({
-  email:email,
-  password:password,
-  options:{
-   data:{full_name:name}
+  if (!name || !email || !password || !type) {
+    showMessage("authMessage","من فضلك املأ جميع البيانات واختر نوع الحساب.",true);
+    return;
   }
- });
 
- button.disabled=false;
- button.textContent='إنشاء الحساب';
+  if (password.length < 6) {
+    showMessage("authMessage","كلمة المرور يجب أن تكون 6 أحرف على الأقل.",true);
+    return;
+  }
 
- if(error){
-  authMessage('تعذر إنشاء الحساب: '+error.message,'error');
-  return;
- }
+  const { data, error } = await db.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        full_name: name,
+        requested_type: type
+      }
+    }
+  });
 
- if(data.session){
-  authMessage('تم إنشاء حسابك بنجاح ❤️','success');
-  updateAccount(data.user);
- }else{
-  authMessage('تم إرسال طلب التسجيل. افتح بريدك الإلكتروني واضغط رابط تأكيد الحساب، ثم ارجع وسجّل الدخول.','success');
- }
+  if (error) {
+    showMessage("authMessage",error.message,true);
+    return;
+  }
+
+  if (data.session) {
+    await saveRequest(data.user,type);
+    showMessage("authMessage","تم إنشاء الحساب وإرسال طلب نوع الحساب للمراجعة.");
+    await refreshUser();
+  } else {
+    showMessage("authMessage","تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول لإرسال طلب نوع الحساب.");
+  }
 }
 
-// تسجيل الدخول
-async function login(){
- const email=document.getElementById('loginEmail').value.trim();
- const password=document.getElementById('loginPassword').value;
+async function login() {
+  hideMessage("authMessage");
 
- if(!email||!password){
-  authMessage('اكتب البريد الإلكتروني وكلمة المرور.','error');
-  return;
- }
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
 
- const button=document.getElementById('loginButton');
- button.disabled=true;
- button.textContent='جارٍ تسجيل الدخول...';
+  if (!email || !password) {
+    showMessage("authMessage","اكتب البريد الإلكتروني وكلمة المرور.",true);
+    return;
+  }
 
- const {data,error}=await db.auth.signInWithPassword({
-  email:email,
-  password:password
- });
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
 
- button.disabled=false;
- button.textContent='تسجيل الدخول';
+  if (error) {
+    showMessage("authMessage",error.message,true);
+    return;
+  }
 
- if(error){
-  authMessage('تعذر تسجيل الدخول: '+error.message,'error');
-  return;
- }
-
- authMessage('أهلاً بيك في بسطناها ❤️','success');
- updateAccount(data.user);
+  await refreshUser();
 }
 
-// تسجيل الخروج
-async function logout(){
- const {error}=await db.auth.signOut();
+async function saveRequest(user,type) {
+  if (!user || !type) return;
 
- if(error){
-  authMessage('تعذر تسجيل الخروج: '+error.message,'error');
-  return;
- }
+  const { data: existing, error: checkError } = await db
+    .from("account_type_requests")
+    .select("id")
+    .eq("user_id",user.id)
+    .eq("requested_type",type)
+    .eq("status","pending")
+    .limit(1);
 
- updateAccount(null);
- authMessage('تم تسجيل الخروج بنجاح.','success');
+  if (checkError) {
+    showMessage("requestMessage","تعذر التحقق من الطلب: " + checkError.message,true);
+    return;
+  }
+
+  if (existing && existing.length > 0) {
+    showMessage("requestMessage","طلبك موجود بالفعل وقيد المراجعة.");
+    return;
+  }
+
+  const { error } = await db
+    .from("account_type_requests")
+    .insert({
+      user_id:user.id,
+      requested_type:type
+    });
+
+  if (error) {
+    showMessage("requestMessage","تعذر إرسال الطلب: " + error.message,true);
+    return;
+  }
+
+  showMessage("requestMessage","تم إرسال طلبك بنجاح. حسابك لم يُفعّل بهذا النوع بعد؛ الطلب قيد المراجعة.");
 }
 
-// التحقق من حالة تسجيل الدخول عند فتح الموقع
-async function checkCurrentUser(){
- const {data,error}=await db.auth.getSession();
+async function sendAccountRequest() {
+  hideMessage("requestMessage");
 
- if(error){
-  authMessage('تعذر الاتصال بالحساب: '+error.message,'error');
-  return;
- }
+  const { data } = await db.auth.getUser();
+  const user = data.user;
+  const type = document.getElementById("loggedAccountType").value;
 
- updateAccount(data.session?.user||null);
+  if (!user) {
+    showMessage("requestMessage","سجّل الدخول أولاً.",true);
+    return;
+  }
+
+  if (!type) {
+    showMessage("requestMessage","اختر نوع الحساب أولاً.",true);
+    return;
+  }
+
+  await saveRequest(user,type);
 }
 
-// متابعة تغييرات حالة الحساب
-db.auth.onAuthStateChange((event,session)=>{
- updateAccount(session?.user||null);
+async function refreshUser() {
+  const { data } = await db.auth.getSession();
+  const user = data.session ? data.session.user : null;
+
+  if (user) {
+    document.getElementById("authBox").classList.add("hidden");
+    document.getElementById("userBox").classList.remove("hidden");
+    document.getElementById("userEmail").textContent = "البريد الإلكتروني: " + user.email;
+
+    const savedType = user.user_metadata?.requested_type;
+    if (savedType) {
+      document.getElementById("loggedAccountType").value = savedType;
+      await saveRequest(user,savedType);
+    }
+  } else {
+    document.getElementById("authBox").classList.remove("hidden");
+    document.getElementById("userBox").classList.add("hidden");
+  }
+}
+
+async function logout() {
+  const { error } = await db.auth.signOut();
+  if (error) {
+    showMessage("requestMessage",error.message,true);
+    return;
+  }
+  hideMessage("authMessage");
+  showPage("account");
+  await refreshUser();
+}
+
+db.auth.onAuthStateChange(() => {
+  refreshUser();
 });
 
-checkCurrentUser();
+refreshUser();
 </script>
-
 </body>
 </html>
