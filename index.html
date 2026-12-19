@@ -5,136 +5,202 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>بسطناها | كل صعب بسطناه</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial;background:#f3f7fc;color:#172b4d}
-header{background:linear-gradient(135deg,#102c54,#087e9b);color:white;padding:28px 16px;text-align:center}
-.logo{font-size:34px;font-weight:bold}
-header p{margin:8px 0 0;color:#d9f6ff}
-nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;background:white;padding:12px;box-shadow:0 2px 8px #0001}
-button,.navbtn{border:0;border-radius:10px;padding:12px 18px;background:#087e9b;color:white;font-size:15px;cursor:pointer}
-button:hover,.navbtn:hover{background:#075e79}
-main{max-width:950px;margin:25px auto;padding:0 14px}
-.card{background:white;border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 4px 18px #102c5412}
-h2{color:#12375e;margin-top:0}
-h3{color:#087e9b}
-input,select{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ccd7e5;border-radius:9px;font-size:16px;background:white}
-label{font-weight:bold}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
-.tile{background:#f0f8fc;border:1px solid #d7eaf1;border-radius:13px;padding:18px;text-align:center}
-.tile strong{display:block;color:#087e9b;font-size:18px;margin-bottom:8px}
-.small{font-size:13px;color:#66758a;line-height:1.8}
-.message{padding:12px;border-radius:9px;margin:12px 0;display:none;line-height:1.8}
-.success{background:#e5f7ec;color:#176b3a}
-.error{background:#fff0ef;color:#a32b24}
+body{
+  margin:0;
+  font-family:Tahoma,Arial,sans-serif;
+  background:#f3f7fc;
+  color:#172b4d;
+}
+header{
+  background:linear-gradient(135deg,#102b50,#087e91);
+  color:white;
+  text-align:center;
+  padding:30px 15px;
+}
+header h1{font-size:34px;margin:0 0 10px}
+header p{margin:0;font-size:17px}
+nav{
+  background:#fff;
+  padding:14px;
+  text-align:center;
+  box-shadow:0 2px 8px #0001;
+}
+nav a{
+  color:#087e91;
+  text-decoration:none;
+  font-weight:bold;
+  margin:0 12px;
+}
+main{max-width:900px;margin:25px auto;padding:15px}
+section,.panel{
+  background:white;
+  padding:22px;
+  margin-bottom:20px;
+  border-radius:15px;
+  box-shadow:0 4px 15px #0000000d;
+}
+h2{color:#087e91;margin-top:0}
+input,select{
+  width:100%;
+  padding:13px;
+  margin:8px 0 14px;
+  border:1px solid #ccd6e2;
+  border-radius:9px;
+  font-size:16px;
+}
+button{
+  background:#087e91;
+  color:white;
+  border:0;
+  padding:13px 20px;
+  border-radius:9px;
+  font-size:16px;
+  cursor:pointer;
+  margin:5px 0;
+}
+button:hover{background:#075e70}
+button.logout{background:#a33}
 .hidden{display:none!important}
-footer{text-align:center;padding:25px;color:#66758a}
+.message{
+  padding:12px;
+  border-radius:8px;
+  margin-top:12px;
+  background:#eef7fa;
+  overflow-wrap:anywhere;
+}
+.admin-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:12px;
+}
+.admin-card{
+  background:#f0f7fa;
+  padding:20px;
+  border-radius:12px;
+  text-align:center;
+  font-weight:bold;
+  border:1px solid #dceaf0;
+}
+.admin-card span{
+  display:block;
+  font-size:30px;
+  margin-bottom:10px;
+}
+.country-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:10px;
+}
+.country{
+  background:#f0f7fa;
+  padding:15px;
+  border-radius:10px;
+  text-align:center;
+  font-weight:bold;
+}
+footer{
+  text-align:center;
+  padding:25px;
+  background:#102b50;
+  color:white;
+  margin-top:30px;
+}
 </style>
 </head>
+
 <body>
 
 <header>
-  <div class="logo">بسطناها</div>
+  <h1>بسطناها</h1>
   <p>كل صعب بسطناه</p>
-  <p>منصتك التعليمية لجميع المراحل والدول العربية</p>
+  <p>منصتك التعليمية لكل المراحل</p>
 </header>
 
 <nav>
-  <button onclick="showPage('home')">الرئيسية</button>
-  <button onclick="showPage('account')">حسابي</button>
-  <button onclick="showPage('countries')">المناهج الدراسية</button>
+  <a href="#home">الرئيسية</a>
+  <a href="#countries">الدول</a>
+  <a href="#account">حسابي</a>
 </nav>
 
 <main>
 
 <section id="home">
-  <div class="card">
-    <h2>أهلاً بك في بسطناها ❤️</h2>
-    <p>نتعلم معًا بطريقة أسهل وأبسط.</p>
-    <div class="grid">
-      <div class="tile"><strong>🎓 الطالب</strong>تعلم وتابع دروسك</div>
-      <div class="tile"><strong>👨‍👩‍👧 ولي الأمر</strong>تابع مستوى أبنائك</div>
-      <div class="tile"><strong>👨‍🏫 المدرس</strong>قدّم دروسك لطلابك</div>
-    </div>
-    <br>
-    <button onclick="showPage('account')">إنشاء حساب أو تسجيل الدخول</button>
+  <h2>أهلاً بك في بسطناها ❤️</h2>
+  <p>منصة تعليمية تجمع المناهج والكورسات والامتحانات في مكان واحد.</p>
+</section>
+
+<section id="countries">
+  <h2>المناهج التعليمية</h2>
+  <div class="country-grid">
+    <div class="country">🇪🇬 مصر</div>
+    <div class="country">🇸🇦 السعودية</div>
+    <div class="country">🇦🇪 الإمارات</div>
+    <div class="country">🇶🇦 قطر</div>
+    <div class="country">🇰🇼 الكويت</div>
   </div>
 </section>
 
-<section id="account" class="hidden">
-  <div class="card" id="authBox">
-    <h2>حسابك في بسطناها</h2>
-    <div id="authMessage" class="message"></div>
-
-    <h3>إنشاء حساب جديد</h3>
-    <label>الاسم بالكامل</label>
-    <input id="signupName" type="text" placeholder="اكتب اسمك بالكامل">
+<section id="account">
+  <div id="authBox">
+    <h2>تسجيل الدخول</h2>
 
     <label>البريد الإلكتروني</label>
-    <input id="signupEmail" type="email" placeholder="name@example.com">
+    <input id="email" type="email" placeholder="أدخل بريدك الإلكتروني">
 
     <label>كلمة المرور</label>
-    <input id="signupPassword" type="password" placeholder="كلمة المرور">
+    <input id="password" type="password" placeholder="أدخل كلمة المرور">
 
-    <label>نوع الحساب</label>
-    <select id="accountType">
-      <option value="">اختر نوع الحساب</option>
-      <option value="student">طالب</option>
-      <option value="parent">ولي أمر</option>
-      <option value="teacher">مدرس</option>
-    </select>
-
+    <button onclick="login()">دخول</button>
     <button onclick="signup()">إنشاء حساب جديد</button>
 
-    <hr style="border:0;border-top:1px solid #eee;margin:25px 0">
-
-    <h3>تسجيل الدخول</h3>
-    <label>البريد الإلكتروني</label>
-    <input id="loginEmail" type="email" placeholder="البريد الإلكتروني">
-
-    <label>كلمة المرور</label>
-    <input id="loginPassword" type="password" placeholder="كلمة المرور">
-
-    <button onclick="login()">تسجيل الدخول</button>
+    <div id="authMessage" class="message hidden"></div>
   </div>
 
-  <div class="card hidden" id="userBox">
+  <div id="userBox" class="hidden">
     <h2>مرحبًا بك في حسابك ❤️</h2>
     <p id="userEmail"></p>
-    <div id="requestMessage" class="message"></div>
 
     <div id="accountRequestSection">
-<h3>طلب نوع الحساب</h3>
-    <p class="small">اختر نوع الحساب الذي تريد طلبه. سيظل الطلب قيد المراجعة حتى تتم الموافقة عليه.</p>
+      <h3>طلب نوع الحساب</h3>
+      <p>اختر نوع الحساب الذي تريد طلبه. سيظل الطلب قيد المراجعة حتى تتم الموافقة عليه.</p>
 
-    <label>نوع الحساب المطلوب</label>
-    <select id="loggedAccountType">
-      <option value="">اختر نوع الحساب</option>
-      <option value="student">طالب</option>
-      <option value="parent">ولي أمر</option>
-      <option value="teacher">مدرس</option>
-    </select>
-    <button onclick="sendAccountRequest()">إرسال طلب نوع الحساب</button>
-    <br><br>
-    <button onclick="sendAccountRequest()">إرسال طلب نوع الحساب</button>
-<br><br>
-</div>
-<button onclick="logout()" style="background:#a33">تسجيل الخروج</button>
+      <label>نوع الحساب المطلوب</label>
+      <select id="accountType">
+        <option value="student">طالب</option>
+        <option value="parent">ولي أمر</option>
+        <option value="teacher">مدرس</option>
+      </select>
+
+      <button onclick="sendAccountRequest()">إرسال طلب نوع الحساب</button>
+      <div id="requestMessage" class="message hidden"></div>
+    </div>
+
+    <button class="logout" onclick="logout()">تسجيل الخروج</button>
   </div>
 </section>
 
-<section id="countries" class="hidden">
-  <div class="card">
-    <h2>اختر الدولة</h2>
-    <div class="grid">
-      <div class="tile"><strong>🇪🇬 مصر</strong>المناهج المصرية</div>
-      <div class="tile"><strong>🇸🇦 السعودية</strong>المناهج السعودية</div>
-      <div class="tile"><strong>🇦🇪 الإمارات</strong>المناهج الإماراتية</div>
-      <div class="tile"><strong>🇶🇦 قطر</strong>المناهج القطرية</div>
-      <div class="tile"><strong>🇰🇼 الكويت</strong>المناهج الكويتية</div>
-    </div>
-    <p class="small">اختيارات الدول هنا واجهة أولية، وسيتم إضافة المراحل والصفوف والمواد وربطها بالمناهج لاحقًا.</p>
+<section id="adminPanel" class="hidden">
+  <h2>لوحة تحكم المدير العام</h2>
+  <p>بسطناها – كل صعب بسطناه</p>
+
+  <div class="admin-grid">
+    <div class="admin-card"><span>👥</span>طلبات الحسابات</div>
+    <div class="admin-card"><span>👨‍🏫</span>إدارة المدرسين</div>
+    <div class="admin-card"><span>📚</span>المواد والمناهج</div>
+    <div class="admin-card"><span>🎥</span>الكورسات والفيديوهات</div>
+    <div class="admin-card"><span>📡</span>الحصص اللايف</div>
+    <div class="admin-card"><span>📝</span>الامتحانات والنتائج</div>
+    <div class="admin-card"><span>👨‍👩‍👧</span>أولياء الأمور والطلاب</div>
+    <div class="admin-card"><span>🛡️</span>المديرون المساعدون</div>
+  </div>
+
+  <div class="message">
+    هذه واجهة أولية للوحة الإدارة. وظائف إدارة المحتوى والطلبات سيتم ربطها لاحقًا بصلاحيات آمنة في قاعدة البيانات.
   </div>
 </section>
 
@@ -147,259 +213,187 @@ footer{text-align:center;padding:25px;color:#66758a}
 <script>
 const SUPABASE_URL = "https://ldalibjvlxtlqtpstoef.supabase.co";
 
+/* ضعsb_publishable_yCfP17miLmHv1taTOtmrCQ_aW30dYP7 */
+const SUPABASE_KEY = "ضع_Publishable_Key_هنا";
 
-const SUPABASE_KEY = "sb_publishable_yCfP17miLmHv1taTOtmrCQ_aW30dYP7";
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-function showPage(page) {
-  ["home","account","countries"].forEach(id => {
-    document.getElementById(id).classList.add("hidden");
-  });
-  document.getElementById(page).classList.remove("hidden");
+function showMessage(id, message, error=false){
+  const el = document.getElementById(id);
+  el.textContent = message;
+  el.classList.remove("hidden");
+  el.style.background = error ? "#ffecec" : "#eef7fa";
+  el.style.color = error ? "#a33" : "#17566b";
 }
 
-function showMessage(id, message, isError=false) {
-  const box = document.getElementById(id);
-  box.textContent = message;
-  box.className = "message " + (isError ? "error" : "success");
-  box.style.display = "block";
-}
+async function signup(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
 
-function hideMessage(id) {
-  document.getElementById(id).style.display = "none";
-}
-
-async function signup() {
-  hideMessage("authMessage");
-
-  const name = document.getElementById("signupName").value.trim();
-  const email = document.getElementById("signupEmail").value.trim();
-  const password = document.getElementById("signupPassword").value;
-  const type = document.getElementById("accountType").value;
-
-  if (!name || !email || !password || !type) {
-    showMessage("authMessage","من فضلك املأ جميع البيانات واختر نوع الحساب.",true);
-    return;
-  }
-
-  if (password.length < 6) {
-    showMessage("authMessage","كلمة المرور يجب أن تكون 6 أحرف على الأقل.",true);
-    return;
-  }
-
-  const { data, error } = await db.auth.signUp({
-    email,
-    password,
-    options: {
-  emailRedirectTo: "https://kareemsabil952-droid.github.io/fasasnaha/",
-  data: {
-    full_name: name,
-    requested_type: type
-  }
-}
-  });
-
-  if (error) {
-    showMessage("authMessage",error.message,true);
-    return;
-  }
-
-  if (data.session) {
-    await saveRequest(data.user,type);
-    showMessage("authMessage","تم إنشاء الحساب وإرسال طلب نوع الحساب للمراجعة.");
-    await refreshUser();
-  } else {
-    showMessage("authMessage","تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول لإرسال طلب نوع الحساب.");
-  }
-}
-
-async function login() {
-  hideMessage("authMessage");
-
-  const email = document.getElementById("loginEmail").value.trim();
-  const password = document.getElementById("loginPassword").value;
-
-  if (!email || !password) {
+  if(!email || !password){
     showMessage("authMessage","اكتب البريد الإلكتروني وكلمة المرور.",true);
     return;
   }
 
-  const { data, error } = await db.auth.signInWithPassword({
+  const {data,error} = await db.auth.signUp({
     email,
-    password
+    password,
+    options:{
+      emailRedirectTo:"https://kareemsabil952-droid.github.io/fasasnaha/"
+    }
   });
 
-  if (error) {
+  if(error){
     showMessage("authMessage",error.message,true);
     return;
   }
 
-  await refreshUser();
+  showMessage(
+    "authMessage",
+    "تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيد الحساب إذا طُلب منك ذلك."
+  );
 }
 
-async function saveRequest(user,type) {
-  if (!user || !type) return;
+async function login(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
 
-  const { data: existing, error: checkError } = await db
-    .from("account_type_requests")
-    .select("id")
-    .eq("user_id",user.id)
-    .eq("requested_type",type)
-    .eq("status","pending")
-    .limit(1);
-
-  if (checkError) {
-    showMessage("requestMessage","تعذر التحقق من الطلب: " + checkError.message,true);
+  if(!email || !password){
+    showMessage("authMessage","اكتب البريد الإلكتروني وكلمة المرور.",true);
     return;
   }
 
-  if (existing && existing.length > 0) {
+  const {error} = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    showMessage("authMessage",error.message,true);
+  }else{
+    await refreshUser();
+  }
+}
+
+async function logout(){
+  const {error} = await db.auth.signOut();
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  await refreshUser(null);
+}
+
+async function sendAccountRequest(){
+  const {data:{user},error:sessionError} = await db.auth.getUser();
+
+  if(sessionError || !user){
+    showMessage("requestMessage","يرجى تسجيل الدخول أولاً.",true);
+    return;
+  }
+
+  const requestedType = document.getElementById("accountType").value;
+
+  const {data:existing,error:checkError} = await db
+    .from("account_type_requests")
+    .select("id,status")
+    .eq("user_id",user.id)
+    .eq("status","pending")
+    .limit(1);
+
+  if(checkError){
+    showMessage("requestMessage",checkError.message,true);
+    return;
+  }
+
+  if(existing && existing.length > 0){
     showMessage("requestMessage","طلبك موجود بالفعل وقيد المراجعة.");
     return;
   }
 
-  const { error } = await db
+  const {error} = await db
     .from("account_type_requests")
     .insert({
       user_id:user.id,
-      requested_type:type
+      requested_type:requestedType
     });
 
-  if (error) {
-    showMessage("requestMessage","تعذر إرسال الطلب: " + error.message,true);
-    return;
-  }
-
-  showMessage("requestMessage","تم إرسال طلبك بنجاح. حسابك لم يُفعّل بهذا النوع بعد؛ الطلب قيد المراجعة.");
-}
-
-async function sendAccountRequest() {
-  hideMessage("requestMessage");
-
-  const { data } = await db.auth.getUser();
-  const user = data.user;
-  const type = document.getElementById("loggedAccountType").value;
-
-  if (!user) {
-    showMessage("requestMessage","سجّل الدخول أولاً.",true);
-    return;
-  }
-
-  if (!type) {
-    showMessage("requestMessage","اختر نوع الحساب أولاً.",true);
-    return;
-  }
-
-  await saveRequest(user,type);
-}
-
-async function refreshUser() {
-  const { data } = await db.auth.getSession();
-  const user = data.session ? data.session.user : null;
-
-  const adminPanel = document.getElementById("adminPanel");
-
-  if (adminPanel) {
-    adminPanel.style.display = "none";
-  }
-
-  if (user) {
-    document.getElementById("authBox").classList.add("hidden");
-    document.getElementById("userBox").classList.remove("hidden");
-    document.getElementById("userEmail").textContent =
-      "البريد الإلكتروني: " + user.email;
-
-    const { data: isAdmin, error } = await db.rpc("is_admin");
-
-if (error) {
-  showMessage("requestMessage", "خطأ التحقق: " + error.message, true);
-} else if (isAdmin === true && adminPanel) {
-  adminPanel.style.display = "block";
-} else {
-  showMessage("requestMessage", "نتيجة التحقق: " + String(isAdmin), true);
-}
-
-        const savedType = user.user_metadata?.requested_type;
-
-const accountRequestSection = document.getElementById("accountRequestSection");
-
-if (accountRequestSection) {
-  accountRequestSection.style.display =
-    isAdmin === true ? "none" : "block";
-}
-
-if (isAdmin !== true && savedType) {
-  document.getElementById("loggedAccountType").value = savedType;
-  await saveRequest(user, savedType);
-}
-
-} else {
-  document.getElementById("authBox").classList.remove("hidden");
-  document.getElementById("userBox").classList.add("hidden");
-}
-}
-
-async function logout() {
-  const { error } = await db.auth.signOut();
-  if (error) {
+  if(error){
     showMessage("requestMessage",error.message,true);
     return;
   }
-  hideMessage("authMessage");
-  showPage("account");
-  await refreshUser();
+
+  showMessage("requestMessage","تم إرسال طلبك بنجاح، وهو الآن قيد المراجعة.");
 }
 
-db.auth.onAuthStateChange(() => {
-  refreshUser();
+async function refreshUser(sessionOverride){
+  let user = null;
+
+  if(sessionOverride === null){
+    user = null;
+  }else if(sessionOverride && sessionOverride.user){
+    user = sessionOverride.user;
+  }else{
+    const {data,error} = await db.auth.getSession();
+
+    if(error){
+      console.error(error);
+    }
+
+    user = data.session ? data.session.user : null;
+  }
+
+  const authBox = document.getElementById("authBox");
+  const userBox = document.getElementById("userBox");
+  const adminPanel = document.getElementById("adminPanel");
+  const accountRequestSection = document.getElementById("accountRequestSection");
+
+  adminPanel.classList.add("hidden");
+
+  if(!user){
+    authBox.classList.remove("hidden");
+    userBox.classList.add("hidden");
+    return;
+  }
+
+  authBox.classList.add("hidden");
+  userBox.classList.remove("hidden");
+
+  document.getElementById("userEmail").textContent =
+    "البريد الإلكتروني: " + user.email;
+
+  const {data:isAdmin,error:adminError} = await db.rpc("is_admin");
+
+  if(adminError){
+    console.error("Admin check error:",adminError.message);
+    accountRequestSection.classList.remove("hidden");
+    showMessage("requestMessage","تعذر التحقق من صلاحيات الإدارة: " + adminError.message,true);
+    return;
+  }
+
+  if(isAdmin === true){
+    adminPanel.classList.remove("hidden");
+    accountRequestSection.classList.add("hidden");
+  }else{
+    accountRequestSection.classList.remove("hidden");
+  }
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED"){
+    setTimeout(()=>{
+      refreshUser(session);
+    },0);
+  }
 });
 
 refreshUser();
 </script>
-  <style>
-.admin-panel {
-  display: none;
-  padding: 20px;
-  direction: rtl;
-  text-align: right;
-}
-.admin-panel h2 {
-  color: #12345a;
-}
-.admin-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-}
-.admin-card {
-  background: #fff;
-  border: 1px solid #dce5ee;
-  border-radius: 14px;
-  padding: 18px 10px;
-  text-align: center;
-  color: #12345a;
-}
-.admin-card span {
-  display: block;
-  font-size: 25px;
-  margin-bottom: 8px;
-}
-</style>
 
-<section id="adminPanel" class="admin-panel">
-  <h2>لوحة تحكم المدير العام</h2>
-  <p>بسطناها – كل صعب بسطناه</p>
-
-  <div class="admin-grid">
-    <div class="admin-card"><span>👥</span>طلبات الحسابات</div>
-    <div class="admin-card"><span>👨‍🏫</span>إدارة المدرسين</div>
-    <div class="admin-card"><span>📚</span>المواد والمناهج</div>
-    <div class="admin-card"><span>🎥</span>الكورسات والفيديوهات</div>
-    <div class="admin-card"><span>📡</span>الحصص اللايف</div>
-    <div class="admin-card"><span>📝</span>الامتحانات والنتائج</div>
-    <div class="admin-card"><span>🛡️</span>المديرون المساعدون</div>
-  </div>
-</section>
 </body>
 </html>
