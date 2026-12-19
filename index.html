@@ -188,11 +188,12 @@ async function signup() {
     email,
     password,
     options: {
-      data: {
-        full_name: name,
-        requested_type: type
-      }
-    }
+  emailRedirectTo: "https://kareemsabil952-droid.github.io/fasasnaha/",
+  data: {
+    full_name: name,
+    requested_type: type
+  }
+}
   });
 
   if (error) {
