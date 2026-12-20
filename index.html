@@ -627,10 +627,10 @@ async function openSubject(country, stage, grade, subjectName){
       
 const player = document.createElement("mux-player");
 
-player.setAttribute("playback-id", data.playback_id);
 player.setAttribute("playback-token", data.playback_token);
 player.setAttribute("thumbnail-token", data.thumbnail_token);
 player.setAttribute("storyboard-token", data.storyboard_token);
+player.setAttribute("playback-id", data.playback_id);
 player.setAttribute("controls", "");
 player.setAttribute("playsinline", "");
 
