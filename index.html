@@ -1034,11 +1034,7 @@ async function initializeApp() {
   try {
     await refreshUser();
 
-    if (currentUser) {
-      showPage("account");
-    } else {
-      showPage("home");
-    }
+    showPage("home");
   } catch (error) {
     console.error("خطأ في تشغيل الموقع:", error);
     showPage("home");
