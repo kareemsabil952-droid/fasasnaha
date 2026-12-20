@@ -590,6 +590,7 @@ async function loadLessonSubjects(){
   });
 }
 
+
 async function saveLesson(){
   const message = document.getElementById("lessonMessage");
   message.textContent = "جاري الحفظ...";
@@ -602,7 +603,50 @@ async function saveLesson(){
     return;
   }
 
-  
+  const subjectId =
+    document.getElementById("lessonSubject").value;
+  const title =
+    document.getElementById("lessonTitle").value.trim();
+  const description =
+    document.getElementById("lessonDescription").value.trim();
+  const videoUrl =
+    document.getElementById("lessonVideo").value.trim();
+  const sortOrder =
+    Number(document.getElementById("lessonOrder").value);
+  const published =
+    document.getElementById("lessonPublished").checked;
+
+  if(!subjectId || !title){
+    message.textContent = "اختر المادة واكتب اسم الدرس.";
+    return;
+  }
+
+  const {error} = await db.from("lessons").insert({
+    subject_id: Number(subjectId),
+    title: title,
+    description: description,
+    video_url: videoUrl || null,
+    sort_order: sortOrder,
+    is_published: published
+  });
+
+  if(error){
+    message.textContent = "فشل الحفظ: " + error.message;
+    return;
+  }
+
+  message.textContent = "تم حفظ الدرس بنجاح ❤️";
+
+  document.getElementById("lessonTitle").value = "";
+  document.getElementById("lessonDescription").value = "";
+  document.getElementById("lessonVideo").value = "";
+  document.getElementById("lessonOrder").value = "0";
+  document.getElementById("lessonPublished").checked = false;
+
+  await loadLessonsList();
+}
+
+
 async function loadLessonsList(){
   const content = document.getElementById("lessonsListContent");
 
@@ -644,82 +688,44 @@ async function loadLessonsList(){
 
     const order = document.createElement("p");
     order.textContent = "الترتيب: " + lesson.sort_order;
-item.appendChild(order);
+    item.appendChild(order);
 
-const deleteButton = document.createElement("button");
-deleteButton.textContent = "🗑️ حذف الدرس";
-deleteButton.style.background = "#dc3545";
-deleteButton.style.color = "white";
-deleteButton.style.padding = "10px";
-deleteButton.style.border = "none";
-deleteButton.style.borderRadius = "8px";
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "🗑️ حذف الدرس";
+    deleteButton.style.background = "#dc3545";
+    deleteButton.style.color = "white";
+    deleteButton.style.padding = "10px";
+    deleteButton.style.border = "none";
+    deleteButton.style.borderRadius = "8px";
 
-deleteButton.onclick = async function(){
-  if(!confirm("هل أنت متأكد من حذف هذا الدرس؟")) return;
+    deleteButton.onclick = async function(){
+      if(!confirm("هل أنت متأكد من حذف هذا الدرس؟")) return;
 
-  const {error} = await db
-    .from("lessons")
-    .delete()
-    .eq("id", lesson.id);
+      const {error} = await db
+        .from("lessons")
+        .delete()
+        .eq("id", lesson.id);
 
-  if(error){
-    alert("حدث خطأ أثناء الحذف: " + error.message);
-    return;
-  }
+      if(error){
+        alert("حدث خطأ أثناء الحذف: " + error.message);
+        return;
+      }
 
-  alert("تم حذف الدرس بنجاح");
-  loadLessonsList();
-};
+      alert("تم حذف الدرس بنجاح");
+      await loadLessonsList();
+    };
 
-item.appendChild(deleteButton);
-
-content.appendChild(item);
+    item.appendChild(deleteButton);
+    content.appendChild(item);
   });
 }
 
-  window.loadLessonsList = loadLessonsList;
-  const subjectId =
-    document.getElementById("lessonSubject").value;
-  const title =
-    document.getElementById("lessonTitle").value.trim();
-  const description =
-    document.getElementById("lessonDescription").value.trim();
-  const videoUrl =
-    document.getElementById("lessonVideo").value.trim();
-  const sortOrder =
-    Number(document.getElementById("lessonOrder").value);
-  const published =
-    document.getElementById("lessonPublished").checked;
+window.loadLessonsList = loadLessonsList;
 
-  if(!subjectId || !title){
-    message.textContent = "اختر المادة واكتب اسم الدرس.";
-    return;
-  }
+    
 
-  const {error} = await db.from("lessons").insert({
-    subject_id: Number(subjectId),
-    title: title,
-    description: description,
-    video_url: videoUrl || null,
-    sort_order: sortOrder,
-    is_published: published
-  });
 
-  if(error){
-    message.textContent = "فشل الحفظ: " + error.message;
-    return;
-  }
-
-  message.textContent = "تم حفظ الدرس بنجاح ❤️";
-
-  document.getElementById("lessonTitle").value = "";
-  document.getElementById("lessonDescription").value = "";
-  document.getElementById("lessonVideo").value = "";
-  document.getElementById("lessonOrder").value = "0";
-  document.getElementById("lessonPublished").checked = false;
-}
-
-db.auth.onAuthStateChange((event,session)=>{
+    
   if(event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED"){
     setTimeout(()=>{
       refreshUser(session);
