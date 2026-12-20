@@ -650,24 +650,33 @@ lessons.forEach(lesson => {
   }
 
   if(lesson.video_url){
-    const videoLink = document.createElement("a");
-    videoLink.textContent = "▶️ مشاهدة الدرس";
-    videoLink.href = lesson.video_url;
-    videoLink.target = "_blank";
-    videoLink.rel = "noopener noreferrer";
-    videoLink.style.display = "inline-block";
-    videoLink.style.padding = "10px 15px";
-    videoLink.style.background = "#087e91";
-    videoLink.style.color = "white";
-    videoLink.style.borderRadius = "8px";
-    videoLink.style.textDecoration = "none";
-    card.appendChild(videoLink);
+  let videoId = "";
+
+  try {
+    const videoURL = new URL(lesson.video_url);
+
+    if(videoURL.hostname.includes("youtu.be")){
+      videoId = videoURL.pathname.slice(1);
+    } else if(videoURL.pathname.includes("/shorts/")){
+      videoId = videoURL.pathname.split("/shorts/")[1].split("/")[0];
+    } else if(videoURL.pathname.includes("/embed/")){
+      videoId = videoURL.pathname.split("/embed/")[1].split("/")[0];
+    } else {
+      videoId = videoURL.searchParams.get("v") || "";
+    }
+  } catch(err) {}
+
+  if(videoId){
+    const player = document.createElement("iframe");
+    player.src = "https://www.youtube.com/embed/" + videoId;
+    player.setAttribute("allowfullscreen", "");
+    player.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+
+    player.style.cssText =
+      "display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:12px;";
+
+    card.appendChild(player);
   }
-
-  content.appendChild(card);
-});
-
-
 }
   
 async function loadLessonSubjects(){
