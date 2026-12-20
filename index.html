@@ -932,14 +932,14 @@ async function refreshUser() {
 <script>
 async function refreshUser() {
   const { data, error } =
-    await supabaseClient.auth.getUser();
+    await supabaseClient.auth.getSession();
 
-  if (error || !data.user) {
+  if (error || !data.session?.user) {
     currentUser = null;
     return;
   }
 
-  currentUser = data.user;
+  currentUser = data.session.user;
 
   document.getElementById("accountName").textContent =
     currentUser.user_metadata?.full_name || "طالب بسطناها";
