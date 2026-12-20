@@ -994,8 +994,7 @@ async function loginUser() {
 
     currentUser = data.user;
     await refreshUser();
-    showPage("home");
-
+    showPage("account");
   } catch (error) {
     message.textContent = error.message;
   }
