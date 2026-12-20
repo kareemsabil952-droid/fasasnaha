@@ -1,1 +1,1015 @@
 
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بسطناها | كل صعب بسطناه</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@mux/mux-player" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Tahoma,Arial,sans-serif;
+  background:#f3f7fc;
+  color:#172b4d;
+}
+header{
+  background:linear-gradient(135deg,#102b50,#087e91);
+  color:white;
+  text-align:center;
+  padding:30px 15px;
+}
+header h1{font-size:34px;margin:0 0 10px}
+header p{margin:0;font-size:17px}
+nav{
+  background:#fff;
+  padding:14px;
+  text-align:center;
+  box-shadow:0 2px 8px #0001;
+}
+nav a{
+  color:#087e91;
+  text-decoration:none;
+  font-weight:bold;
+  margin:0 12px;
+}
+main{max-width:900px;margin:25px auto;padding:15px}
+section,.panel{
+  background:white;
+  padding:22px;
+  margin-bottom:20px;
+  border-radius:15px;
+  box-shadow:0 4px 15px #0000000d;
+}
+h2{color:#087e91;margin-top:0}
+input,select{
+  width:100%;
+  padding:13px;
+  margin:8px 0 14px;
+  border:1px solid #ccd6e2;
+  border-radius:9px;
+  font-size:16px;
+}
+button{
+  background:#087e91;
+  color:white;
+  border:0;
+  padding:13px 20px;
+  border-radius:9px;
+  font-size:16px;
+  cursor:pointer;
+  margin:5px 0;
+}
+button:hover{background:#075e70}
+button.logout{background:#a33}
+.hidden{display:none!important}
+.message{
+  padding:12px;
+  border-radius:8px;
+  margin-top:12px;
+  background:#eef7fa;
+  overflow-wrap:anywhere;
+}
+.admin-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:12px;
+}
+.admin-card{
+  background:#f0f7fa;
+  padding:20px;
+  border-radius:12px;
+  text-align:center;
+  font-weight:bold;
+  border:1px solid #dceaf0;
+}
+.admin-card span{
+  display:block;
+  font-size:30px;
+  margin-bottom:10px;
+}
+.country-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:10px;
+}
+.country{
+  background:#f0f7fa;
+  padding:15px;
+  border-radius:10px;
+  text-align:center;
+  font-weight:bold;
+}
+footer{
+  text-align:center;
+  padding:25px;
+  background:#102b50;
+  color:white;
+  margin-top:30px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>بسطناها</h1>
+  <p>كل صعب بسطناه</p>
+  <p>منصتك التعليمية لكل المراحل</p>
+</header>
+
+<nav>
+  <a href="#home">الرئيسية</a>
+  <a href="#countries">الدول</a>
+  <a href="#account">حسابي</a>
+</nav>
+
+<main>
+
+<section id="home">
+  <h2>أهلاً بك في بسطناها ❤️</h2>
+  <p>منصة تعليمية تجمع المناهج والكورسات والامتحانات في مكان واحد.</p>
+</section>
+
+
+<section id="countries">
+  <h2>المناهج التعليمية</h2>
+  <div class="country-grid">
+    <div class="country" onclick="loadStages('مصر')">🇪🇬 مصر</div>
+    <div class="country" onclick="loadStages('السعودية')">🇸🇦 السعودية</div>
+    <div class="country" onclick="loadStages('الإمارات')">🇦🇪 الإمارات</div>
+    <div class="country" onclick="loadStages('قطر')">🇶🇦 قطر</div>
+    <div class="country" onclick="loadStages('الكويت')">🇰🇼 الكويت</div>
+  </div>
+</section>
+
+<section id="curriculum" style="display:none;">
+  <h2 id="curriculumTitle"></h2>
+  <div id="curriculumContent"></div>
+</section>
+
+
+<section id="account">
+  <div id="authBox">
+    <h2>تسجيل الدخول</h2>
+
+    <label>البريد الإلكتروني</label>
+    <input id="email" type="email" placeholder="أدخل بريدك الإلكتروني">
+
+    <label>كلمة المرور</label>
+    <input id="password" type="password" placeholder="أدخل كلمة المرور">
+
+    <button onclick="login()">دخول</button>
+    <button onclick="signup()">إنشاء حساب جديد</button>
+
+    <div id="authMessage" class="message hidden"></div>
+  </div>
+
+  <div id="userBox" class="hidden">
+    <h2>مرحبًا بك في حسابك ❤️</h2>
+    <p id="userEmail"></p>
+
+    <div id="accountRequestSection">
+      <h3>طلب نوع الحساب</h3>
+      <p>اختر نوع الحساب الذي تريد طلبه. سيظل الطلب قيد المراجعة حتى تتم الموافقة عليه.</p>
+
+      <label>نوع الحساب المطلوب</label>
+      <select id="accountType">
+        <option value="student">طالب</option>
+        <option value="parent">ولي أمر</option>
+        <option value="teacher">مدرس</option>
+      </select>
+
+      <button onclick="sendAccountRequest()">إرسال طلب نوع الحساب</button>
+      <div id="requestMessage" class="message hidden"></div>
+    </div>
+
+    <button class="logout" onclick="logout()">تسجيل الخروج</button>
+  </div>
+</section>
+
+<section id="adminPanel" class="hidden">
+  <h2>لوحة تحكم المدير العام</h2>
+  <p>بسطناها – كل صعب بسطناه</p>
+
+  <div class="admin-grid">
+    <div class="admin-card"><span>👥</span>طلبات الحسابات</div>
+    <div class="admin-card"><span>👨‍🏫</span>إدارة المدرسين</div>
+    <div class="admin-card"><span>📚</span>المواد والمناهج</div>
+    <div class="admin-card"><span>🎥</span>الكورسات والفيديوهات</div>
+    <div class="admin-card"><span>📡</span>الحصص اللايف</div>
+    <div class="admin-card"><span>📝</span>الامتحانات والنتائج</div>
+    <div class="admin-card"><span>👨‍👩‍👧</span>أولياء الأمور والطلاب</div>
+    <div class="admin-card"><span>🛡️</span>المديرون المساعدون</div>
+  </div>
+
+  <div class="message">
+    
+<div class="admin-card">
+  <span>📖</span> إدارة الدروس
+</div>
+
+<section id="lessonsManagement">
+  <h3>إضافة درس جديد</h3>
+
+  <label>المادة والصف</label>
+  <select id="lessonSubject">
+    <option value="">اختر المادة</option>
+  </select>
+
+  <label>اسم الدرس</label>
+  <input id="lessonTitle" type="text" placeholder="اكتب اسم الدرس">
+
+  <label>وصف الدرس</label>
+  <textarea id="lessonDescription" placeholder="اكتب وصف الدرس"></textarea>
+
+  <label>رابط الفيديو (اختياري)</label>
+<input id="lessonVideo" type="url" placeholder="رابط فيديو موجود">
+
+<label>أو اختر فيديو من هاتفك</label>
+<input
+  id="lessonVideoFile"
+  type="file"
+  accept="video/*"
+>
+
+  <label>ترتيب الدرس</label>
+  <input id="lessonOrder" type="number" value="0">
+
+  <label>
+    <input id="lessonPublished" type="checkbox">
+    نشر الدرس للطلاب
+  </label>
+
+  <button type="button" onclick="saveLesson()">
+    حفظ الدرس
+  </button>
+
+  <p id="lessonMessage"></p>
+</section>
+    
+<section id="lessonsList">
+  <h3>📚 الدروس التي أضفتها</h3>
+
+<button type="button" onclick="window.loadLessonsList()">
+    تحديث قائمة الدروس
+  </button>
+
+  <div id="lessonsListContent">
+    اضغط تحديث قائمة الدروس لعرض الدروس.
+  </div>
+</section>
+
+
+    هذه واجهة أولية للوحة الإدارة. وظائف إدارة المحتوى والطلبات سيتم ربطها لاحقًا بصلاحيات آمنة في قاعدة البيانات.
+  </div>
+</section>
+
+</main>
+
+<footer>
+  بسطناها © 2026 — كل صعب بسطناه
+</footer>
+
+<script>
+const SUPABASE_URL = "https://ldalibjvlxtlqtpstoef.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_yCfP17miLmHv1taTOtmrCQ_aW30dYP7";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+function showMessage(id, message, error=false){
+  const el = document.getElementById(id);
+  el.textContent = message;
+  el.classList.remove("hidden");
+  el.style.background = error ? "#ffecec" : "#eef7fa";
+  el.style.color = error ? "#a33" : "#17566b";
+}
+
+async function signup(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!email || !password){
+    showMessage("authMessage","اكتب البريد الإلكتروني وكلمة المرور.",true);
+    return;
+  }
+
+  const {data,error} = await db.auth.signUp({
+    email,
+    password,
+    options:{
+      emailRedirectTo:"https://kareemsabil952-droid.github.io/fasasnaha/"
+    }
+  });
+
+  if(error){
+    showMessage("authMessage",error.message,true);
+    return;
+  }
+
+  showMessage(
+    "authMessage",
+    "تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيد الحساب إذا طُلب منك ذلك."
+  );
+}
+
+async function login(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!email || !password){
+    showMessage("authMessage","اكتب البريد الإلكتروني وكلمة المرور.",true);
+    return;
+  }
+
+  const {error} = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    showMessage("authMessage",error.message,true);
+  }else{
+    await refreshUser();
+  }
+}
+
+async function logout(){
+  const {error} = await db.auth.signOut();
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  await refreshUser(null);
+}
+
+async function sendAccountRequest(){
+  const {data:{user},error:sessionError} = await db.auth.getUser();
+
+  if(sessionError || !user){
+    showMessage("requestMessage","يرجى تسجيل الدخول أولاً.",true);
+    return;
+  }
+
+  const requestedType = document.getElementById("accountType").value;
+
+  const {data:existing,error:checkError} = await db
+    .from("account_type_requests")
+    .select("id,status")
+    .eq("user_id",user.id)
+    .eq("status","pending")
+    .limit(1);
+
+  if(checkError){
+    showMessage("requestMessage",checkError.message,true);
+    return;
+  }
+
+  if(existing && existing.length > 0){
+    showMessage("requestMessage","طلبك موجود بالفعل وقيد المراجعة.");
+    return;
+  }
+
+  const {error} = await db
+    .from("account_type_requests")
+    .insert({
+      user_id:user.id,
+      requested_type:requestedType
+    });
+
+  if(error){
+    showMessage("requestMessage",error.message,true);
+    return;
+  }
+
+  showMessage("requestMessage","تم إرسال طلبك بنجاح، وهو الآن قيد المراجعة.");
+}
+
+async function refreshUser(sessionOverride){
+  let user = null;
+
+  if(sessionOverride === null){
+    user = null;
+  }else if(sessionOverride && sessionOverride.user){
+    user = sessionOverride.user;
+  }else{
+    const {data,error} = await db.auth.getSession();
+
+    if(error){
+      console.error(error);
+    }
+
+    user = data.session ? data.session.user : null;
+  }
+
+  const authBox = document.getElementById("authBox");
+  const userBox = document.getElementById("userBox");
+  const adminPanel = document.getElementById("adminPanel");
+  const accountRequestSection = document.getElementById("accountRequestSection");
+
+  adminPanel.classList.add("hidden");
+
+  if(!user){
+    authBox.classList.remove("hidden");
+    userBox.classList.add("hidden");
+    return;
+  }
+
+  authBox.classList.add("hidden");
+  userBox.classList.remove("hidden");
+
+  document.getElementById("userEmail").textContent =
+    "البريد الإلكتروني: " + user.email;
+
+  const {data:isAdmin,error:adminError} = await db.rpc("is_admin");
+
+  if(adminError){
+    console.error("Admin check error:",adminError.message);
+    accountRequestSection.classList.remove("hidden");
+    showMessage("requestMessage","تعذر التحقق من صلاحيات الإدارة: " + adminError.message,true);
+    return;
+  }
+
+  if(isAdmin === true){
+    adminPanel.classList.remove("hidden");
+    accountRequestSection.classList.add("hidden");
+    await loadLessonSubjects();
+    await loadLessonsList();
+  }else{
+    accountRequestSection.classList.remove("hidden");
+  }
+}
+
+async function loadStages(country){
+  const curriculum = document.getElementById("curriculum");
+  const title = document.getElementById("curriculumTitle");
+  const content = document.getElementById("curriculumContent");
+
+  title.textContent = "مراحل التعليم في " + country;
+  content.textContent = "جاري تحميل المراحل...";
+  curriculum.style.display = "block";
+
+  const { data, error } = await db
+    .from("subjects")
+    .select("stage")
+    .eq("country", country);
+
+  if(error){
+    content.textContent = "حدث خطأ في تحميل المراحل: " + error.message;
+    return;
+  }
+
+async function loadGrades(country, stage){
+  const content = document.getElementById("curriculumContent");
+
+  content.textContent = "جاري تحميل الصفوف...";
+
+  const { data, error } = await db
+    .from("subjects")
+    .select("grade")
+    .eq("country", country)
+    .eq("stage", stage);
+
+  if(error){
+    content.textContent = "حدث خطأ: " + error.message;
+    return;
+  }
+
+  const grades = [...new Set(data.map(item => item.grade))];
+
+  content.innerHTML = "";
+
+  grades.forEach(grade => {
+    const button = document.createElement("button");
+    button.textContent = grade;
+    button.onclick = () => loadSubjects(country, stage, grade);
+    content.appendChild(button);
+  });
+}
+
+  const stages = [...new Set(data.map(item => item.stage))];
+
+  if(stages.length === 0){
+    content.textContent = "سيتم إضافة المناهج قريبًا.";
+    return;
+  }
+
+  content.innerHTML = "";
+
+  stages.forEach(stage => {
+    const button = document.createElement("button");
+    button.textContent = stage;
+    button.onclick = () => loadGrades(country, stage);
+    content.appendChild(button);
+  });
+}
+
+  
+
+async function loadSubjects(country, stage, grade){
+  const content = document.getElementById("curriculumContent");
+
+  content.textContent = "جاري تحميل المواد...";
+
+  const { data, error } = await db
+    .from("subjects")
+    .select("subject_name")
+    .eq("country", country)
+    .eq("stage", stage)
+    .eq("grade", grade);
+
+  if(error){
+    content.textContent = "حدث خطأ: " + error.message;
+    return;
+  }
+
+  content.innerHTML = "";
+
+  data.forEach(item => {
+    const subject = document.createElement("button");
+    subject.textContent = "📘 " + item.subject_name;
+    subject.style.margin = "8px";
+    subject.onclick = () => openSubject(
+      country, stage, grade, item.subject_name
+    );
+    content.appendChild(subject);
+  });
+}
+
+
+async function openSubject(country, stage, grade, subjectName){
+  const content = document.getElementById("curriculumContent");
+
+  content.innerHTML = "";
+
+  const title = document.createElement("h2");
+  title.textContent = "📘 " + subjectName;
+  content.appendChild(title);
+
+  const info = document.createElement("p");
+  info.textContent = country + " - " + stage + " - " + grade;
+  content.appendChild(info);
+
+  const back = document.createElement("button");
+  back.textContent = "رجوع إلى المواد";
+  back.onclick = () => loadSubjects(country, stage, grade);
+  content.appendChild(back);
+
+  const lessonsTitle = document.createElement("h3");
+  lessonsTitle.textContent = "📚 دروس المادة";
+  content.appendChild(lessonsTitle);
+
+  const loading = document.createElement("p");
+  loading.textContent = "جاري تحميل الدروس...";
+  content.appendChild(loading);
+
+  const {data: subject, error: subjectError} = await db
+  .from("subjects")
+  .select("id")
+  .eq("country", country)
+  .eq("stage", stage)
+  .eq("grade", grade)
+  .eq("subject_name", subjectName)
+  .limit(1)
+  .maybeSingle();
+
+if(subjectError || !subject){
+  loading.textContent = "تعذر العثور على المادة.";
+  return;
+}
+
+const {data: lessons, error} = await db
+  .from("lessons")
+  .select("id,title,description,video_url,sort_order")
+  .eq("subject_id", subject.id)
+  .eq("is_published", true)
+  .order("sort_order", {ascending:true});
+
+if(error){
+  loading.textContent = "حدث خطأ في تحميل الدروس: " + error.message;
+  return;
+}
+
+loading.remove();
+
+const testVideoButton = document.createElement("button");
+testVideoButton.textContent = "▶️ تجربة تشغيل الفيديو";
+testVideoButton.style.cssText =
+  "display:block;margin:15px 0;padding:12px;background:#087e91;color:white;border:0;border-radius:8px;font-size:16px;";
+
+testVideoButton.onclick = () => {
+  const player = document.createElement("iframe");
+
+  player.src = "https://www.youtube.com/embed/fBI0O2yyzkk";
+  player.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+  player.setAttribute("allowfullscreen", "");
+
+  player.style.cssText =
+    "display:block;width:100%;max-width:700px;aspect-ratio:9/16;border:0;border-radius:12px;";
+
+  testVideoButton.after(player);
+  testVideoButton.remove();
+};
+
+content.appendChild(testVideoButton);
+
+if(!lessons || lessons.length === 0){
+  const empty = document.createElement("p");
+  empty.textContent = "لا توجد دروس منشورة في هذه المادة حاليًا.";
+  content.appendChild(empty);
+  return;
+}
+
+lessons.forEach(lesson => {
+  const card = document.createElement("div");
+  card.style.background = "#f0f7fa";
+  card.style.padding = "15px";
+  card.style.margin = "12px 0";
+  card.style.borderRadius = "12px";
+  card.style.border = "1px solid #dceaf0";
+
+  const lessonTitle = document.createElement("h3");
+  lessonTitle.textContent = "📖 " + lesson.title;
+  card.appendChild(lessonTitle);
+
+  if(lesson.description){
+    const description = document.createElement("p");
+    description.textContent = lesson.description;
+    card.appendChild(description);
+  }
+
+  if(lesson.video_url){
+    const videoLink = document.createElement("a");
+    videoLink.textContent = "▶️ مشاهدة الدرس";
+    videoLink.href = lesson.video_url;
+    videoLink.target = "_blank";
+    videoLink.rel = "noopener noreferrer";
+    videoLink.style.display = "inline-block";
+    videoLink.style.padding = "10px 15px";
+    videoLink.style.background = "#087e91";
+    videoLink.style.color = "white";
+    videoLink.style.borderRadius = "8px";
+    videoLink.style.textDecoration = "none";
+    card.appendChild(videoLink);
+  }
+
+  content.appendChild(card);
+});
+
+
+}
+  
+async function loadLessonSubjects(){
+  const select = document.getElementById("lessonSubject");
+  select.innerHTML = '<option value="">اختر المادة</option>';
+
+  const {data, error} = await db
+    .from("subjects")
+    .select("id,country,stage,grade,subject_name")
+    .order("id");
+
+  if(error){
+    document.getElementById("lessonMessage").textContent =
+      "تعذر تحميل المواد: " + error.message;
+    return;
+  }
+
+  data.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.id;
+    option.textContent =
+      item.country + " - " + item.stage + " - " +
+      item.grade + " - " + item.subject_name;
+    select.appendChild(option);
+  });
+}
+
+
+
+async function saveLesson(){
+  const message = document.getElementById("lessonMessage");
+  const fileInput = document.getElementById("lessonVideoFile");
+  const file = fileInput ? fileInput.files[0] : null;
+
+  message.textContent = "جاري الحفظ...";
+
+  try {
+    const {data: isAdmin, error: adminError} =
+      await db.rpc("is_admin");
+
+    if(adminError || isAdmin !== true){
+      message.textContent = "غير مسموح لك بإضافة الدروس.";
+      return;
+    }
+
+    const subjectId =
+      document.getElementById("lessonSubject").value;
+    const title =
+      document.getElementById("lessonTitle").value.trim();
+    const description =
+      document.getElementById("lessonDescription").value.trim();
+    const videoUrl =
+      document.getElementById("lessonVideo").value.trim();
+    const sortOrder =
+      Number(document.getElementById("lessonOrder").value);
+    const published =
+      document.getElementById("lessonPublished").checked;
+
+    if(!subjectId || !title){
+      message.textContent = "اختر المادة واكتب اسم الدرس.";
+      return;
+    }
+
+    if(file && videoUrl){
+      message.textContent = "اختر فيديو من الهاتف أو اكتب رابطًا، وليس الاثنين.";
+      return;
+    }
+
+    if(!Number.isFinite(sortOrder)){
+      message.textContent = "اكتب رقمًا صحيحًا للترتيب.";
+      return;
+    }
+
+    const {data: lesson, error} = await db.from("lessons")
+      .insert({
+        subject_id: Number(subjectId),
+        title: title,
+        description: description,
+        video_url: videoUrl || null,
+        sort_order: sortOrder,
+        is_published: file ? false : published
+      })
+      .select("id")
+      .single();
+
+    if(error){
+      message.textContent = "فشل حفظ الدرس: " + error.message;
+      return;
+    }
+
+    if(file){
+      message.textContent = "جاري تجهيز رفع الفيديو...";
+
+      const {data: uploadData, error: uploadError} =
+        await db.functions.invoke("create-mux-upload", {
+          body: {lesson_id: lesson.id}
+        });
+
+      if(uploadError || !uploadData?.upload_url){
+        message.textContent =
+          "تم حفظ الدرس، لكن تعذر تجهيز رفع الفيديو.";
+        await loadLessonsList();
+        return;
+      }
+
+      message.textContent = "جاري رفع الفيديو إلى Mux...";
+
+      const response = await fetch(uploadData.upload_url, {
+        method: "PUT",
+        body: file
+      });
+
+      if(!response.ok){
+        message.textContent =
+          "تم حفظ الدرس، لكن فشل رفع الفيديو. كود الخطأ: " +
+          response.status;
+        await loadLessonsList();
+        return;
+      }
+
+      message.textContent =
+        "تم رفع الفيديو، وجاري معالجته. لن يظهر للطلاب حتى تكتمل المعالجة.";
+    }else{
+      message.textContent = "تم حفظ الدرس بنجاح ❤️";
+    }
+
+    document.getElementById("lessonTitle").value = "";
+    document.getElementById("lessonDescription").value = "";
+    document.getElementById("lessonVideo").value = "";
+    if(fileInput) fileInput.value = "";
+    document.getElementById("lessonOrder").value = "0";
+    document.getElementById("lessonPublished").checked = false;
+
+    await loadLessonsList();
+
+  } catch(error) {
+    console.error(error);
+    message.textContent = "حدث خطأ أثناء الحفظ أو رفع الفيديو.";
+  }
+}
+
+
+
+async function loadLessonsList(){
+  const content = document.getElementById("lessonsListContent");
+
+  content.textContent = "جاري تحميل الدروس...";
+
+  const {data, error} = await db
+    .from("lessons")
+    .select("id,title,description,is_published,sort_order,subject_id")
+    .order("created_at", {ascending:false});
+
+  if(error){
+    content.textContent = "حدث خطأ: " + error.message;
+    return;
+  }
+
+  content.innerHTML = "";
+
+  if(!data || data.length === 0){
+    content.textContent = "لا توجد دروس حتى الآن.";
+    return;
+  }
+
+  data.forEach(lesson => {
+    const item = document.createElement("div");
+    item.style.padding = "12px";
+    item.style.margin = "10px 0";
+    item.style.border = "1px solid #ccc";
+    item.style.borderRadius = "8px";
+
+    const title = document.createElement("h4");
+    title.textContent = lesson.title;
+    item.appendChild(title);
+
+    const status = document.createElement("p");
+    status.textContent = lesson.is_published
+      ? "منشور للطلاب"
+      : "مسودة غير منشورة";
+    item.appendChild(status);
+
+    const order = document.createElement("p");
+    order.textContent = "الترتيب: " + lesson.sort_order;
+    item.appendChild(order);
+
+        const editButton = document.createElement("button");
+    editButton.textContent = "✏️ تعديل الدرس";
+    editButton.style.background = "#e09b24";
+    editButton.style.color = "white";
+    editButton.style.marginLeft = "8px";
+
+    editButton.onclick = async function(){
+
+  const {data: lessonData, error} = await db
+    .from("lessons")
+    .select("*")
+    .eq("id", lesson.id)
+    .single();
+
+  if(error){
+    alert("تعذر تحميل بيانات الدرس: " + error.message);
+    return;
+  }
+
+  const {data: subjects, error: subjectsError} = await db
+    .from("subjects")
+    .select("id,country,stage,grade,subject_name")
+    .order("id");
+
+  if(subjectsError){
+    alert("تعذر تحميل المواد: " + subjectsError.message);
+    return;
+  }
+
+  if(!subjects || subjects.length === 0){
+    alert("لا توجد مواد متاحة.");
+    return;
+  }
+
+  const subjectList = subjects.map((s, i) =>
+    (i + 1) + "- " + s.country + " - " +
+    s.stage + " - " + s.grade + " - " +
+    s.subject_name +
+    (s.id === lessonData.subject_id ? " (المادة الحالية)" : "")
+  ).join("\n");
+
+  const choice = prompt(
+    "اختر رقم المادة الجديدة، أو اترك الخانة فارغة للاحتفاظ بالمادة الحالية:\n\n" +
+    subjectList
+  );
+
+  if(choice === null) return;
+
+  let newSubjectId = lessonData.subject_id;
+
+  if(choice.trim() !== ""){
+    const index = Number(choice) - 1;
+
+    if(!Number.isInteger(index) || index < 0 || index >= subjects.length){
+      alert("رقم المادة غير صحيح.");
+      return;
+    }
+
+    newSubjectId = subjects[index].id;
+  }
+
+  const newTitle = prompt("اسم الدرس:", lessonData.title);
+  if(newTitle === null) return;
+
+  const newDescription = prompt("وصف الدرس:", lessonData.description || "");
+  if(newDescription === null) return;
+
+  const newVideo = prompt("رابط الفيديو:", lessonData.video_url || "");
+  if(newVideo === null) return;
+
+  const newOrder = prompt("ترتيب الدرس:", lessonData.sort_order);
+  if(newOrder === null) return;
+
+  if(!newTitle.trim()){
+    alert("اسم الدرس لا يمكن أن يكون فارغًا.");
+    return;
+  }
+
+  if(newOrder.trim() === "" || !Number.isFinite(Number(newOrder))){
+    alert("اكتب رقمًا صحيحًا للترتيب.");
+    return;
+  }
+
+  const published = confirm(
+    "هل تريد نشر الدرس للطلاب؟ موافق للنشر، وإلغاء لإخفائه."
+  );
+
+  const {error: updateError} = await db
+    .from("lessons")
+    .update({
+      subject_id: newSubjectId,
+      title: newTitle.trim(),
+      description: newDescription,
+      video_url: newVideo.trim() || null,
+      sort_order: Number(newOrder),
+      is_published: published
+    })
+    .eq("id", lesson.id);
+
+  if(updateError){
+    alert("فشل تعديل الدرس: " + updateError.message);
+    return;
+  }
+
+  alert("تم تعديل الدرس ونقل المادة بنجاح ❤️");
+  await loadLessonsList();
+};
+
+    item.appendChild(editButton);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "🗑️ حذف الدرس";
+    deleteButton.style.background = "#dc3545";
+    deleteButton.style.color = "white";
+    deleteButton.style.padding = "10px";
+    deleteButton.style.border = "none";
+    deleteButton.style.borderRadius = "8px";
+
+    deleteButton.onclick = async function(){
+      if(!confirm("هل أنت متأكد من حذف هذا الدرس؟")) return;
+
+      const {error} = await db
+        .from("lessons")
+        .delete()
+        .eq("id", lesson.id);
+
+      if(error){
+        alert("حدث خطأ أثناء الحذف: " + error.message);
+        return;
+      }
+
+      alert("تم حذف الدرس بنجاح");
+      await loadLessonsList();
+    };
+
+    item.appendChild(deleteButton);
+    content.appendChild(item);
+  });
+}
+
+window.loadLessonsList = loadLessonsList;
+
+    
+
+db.auth.onAuthStateChange((event, session) => {
+    
+  if(event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED"){
+    setTimeout(()=>{
+      refreshUser(session);
+    },0);
+  }
+});
+
+refreshUser();
+</script>
+
+</body>
+</html>
