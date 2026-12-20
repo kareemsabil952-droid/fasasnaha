@@ -631,20 +631,49 @@ lessons.forEach(lesson => {
     card.appendChild(description);
   }
 
-  if(lesson.video_url){
+  
+if(lesson.video_url){
+  let videoId = "";
+
+  try {
+    const url = new URL(lesson.video_url);
+
+    if(url.hostname.includes("youtu.be")){
+      videoId = url.pathname.slice(1);
+    } else if(url.hostname.includes("youtube.com")){
+      videoId =
+        url.searchParams.get("v") ||
+        url.pathname.split("/").filter(Boolean).pop();
+    }
+  } catch(e) {}
+
+  if(videoId){
+    const player = document.createElement("iframe");
+
+    player.src =
+      "https://www.youtube-nocookie.com/embed/" +
+      encodeURIComponent(videoId);
+
+    player.setAttribute("allowfullscreen", "");
+    player.setAttribute(
+      "allow",
+      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    );
+
+    player.style.cssText =
+      "display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:12px;";
+
+    card.appendChild(player);
+  } else {
     const videoLink = document.createElement("a");
     videoLink.textContent = "▶️ مشاهدة الدرس";
     videoLink.href = lesson.video_url;
     videoLink.target = "_blank";
     videoLink.rel = "noopener noreferrer";
-    videoLink.style.display = "inline-block";
-    videoLink.style.padding = "10px 15px";
-    videoLink.style.background = "#087e91";
-    videoLink.style.color = "white";
-    videoLink.style.borderRadius = "8px";
-    videoLink.style.textDecoration = "none";
     card.appendChild(videoLink);
   }
+}
+
 
   content.appendChild(card);
 });
