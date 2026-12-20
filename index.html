@@ -644,9 +644,36 @@ async function loadLessonsList(){
 
     const order = document.createElement("p");
     order.textContent = "الترتيب: " + lesson.sort_order;
-    item.appendChild(order);
+item.appendChild(order);
 
-    content.appendChild(item);
+const deleteButton = document.createElement("button");
+deleteButton.textContent = "🗑️ حذف الدرس";
+deleteButton.style.background = "#dc3545";
+deleteButton.style.color = "white";
+deleteButton.style.padding = "10px";
+deleteButton.style.border = "none";
+deleteButton.style.borderRadius = "8px";
+
+deleteButton.onclick = async function(){
+  if(!confirm("هل أنت متأكد من حذف هذا الدرس؟")) return;
+
+  const {error} = await db
+    .from("lessons")
+    .delete()
+    .eq("id", lesson.id);
+
+  if(error){
+    alert("حدث خطأ أثناء الحذف: " + error.message);
+    return;
+  }
+
+  alert("تم حذف الدرس بنجاح");
+  loadLessonsList();
+};
+
+item.appendChild(deleteButton);
+
+content.appendChild(item);
   });
 }
 
