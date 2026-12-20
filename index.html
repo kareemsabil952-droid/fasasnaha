@@ -1,178 +1,569 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#102b50">
-  <title>بسطناها | كل صعب بسطناه</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root{--navy:#102b50;--blue:#1769aa;--turquoise:#16c6c2;--gold:#ffbd45;--orange:#ff914d;--bg:#f3f8ff;--text:#193451;--muted:#71839a;--shadow:0 10px 35px rgba(16,43,80,.10)}
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
-    button,input,select{font:inherit} button{cursor:pointer;border:0}
-    .container{width:min(1150px,92%);margin:auto}
-    header{background:#fff;box-shadow:0 3px 18px #0000000d;position:sticky;top:0;z-index:20}
-    .navbar{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:14px}
-    .logo{font-size:26px;font-weight:900;color:var(--navy);line-height:1.2}.logo span{color:var(--turquoise)}.logo small{display:block;font-size:11px;color:var(--orange)}
-    .nav-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-    .nav-links button{background:none;color:var(--navy);font-weight:800}
-    .main-btn{background:linear-gradient(135deg,var(--blue),var(--turquoise));color:#fff;padding:11px 22px;border-radius:13px;font-weight:900;box-shadow:0 5px 15px #16c6c233}
-    .secondary-btn{background:#e9f4ff;color:var(--navy);padding:11px 20px;border-radius:13px;font-weight:800}
-    .hero{background:linear-gradient(135deg,#102b50,#1769aa);color:#fff;padding:58px 0;overflow:hidden}
-    .hero-content{display:flex;align-items:center;justify-content:space-between;gap:30px}
-    .hero-text{flex:1}.hero h1{font-size:clamp(31px,5vw,53px);line-height:1.5;font-weight:900}.hero h1 span{color:var(--gold)}
-    .hero p{font-size:17px;color:#e1efff;margin:14px 0 24px;line-height:2}
-    .hero-actions{display:flex;gap:12px;flex-wrap:wrap}.hero-actions button{padding:13px 23px;border-radius:13px;font-weight:900}
-    .hero-primary{background:var(--gold);color:var(--navy)}.hero-secondary{background:#ffffff20;color:#fff;border:1px solid #ffffff66}
-    .hero-art{width:250px;height:250px;flex-shrink:0;border-radius:44% 56% 48% 42%;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#dff8ff);font-size:115px;box-shadow:0 15px 45px #0003;transform:rotate(3deg)}
-    .section{padding:48px 0}.section-title{text-align:center;margin-bottom:28px}.section-title h2{font-size:28px;font-weight:900;color:var(--navy)}.section-title p{color:var(--muted);margin-top:6px}
-    .page[hidden]{display:none!important}
-    .cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:15px}
-    .country-card,.choice-card{background:#fff;padding:22px 12px;border-radius:18px;box-shadow:var(--shadow);color:var(--navy);font-size:18px;font-weight:900;border:2px solid transparent;transition:.2s}
-    .country-card:hover,.choice-card:hover{border-color:var(--turquoise);transform:translateY(-3px)}
-    .auth-card,.account-card,.admin-card{background:#fff;width:min(500px,100%);margin:auto;padding:26px;border-radius:21px;box-shadow:var(--shadow)}
-    .auth-card label{display:block;margin:14px 0 6px;font-weight:800;color:var(--navy)}
-    .auth-card input,.auth-card select{width:100%;padding:13px;border:1px solid #dce6f1;border-radius:12px;background:#fbfdff;outline:none}
-    .auth-card input:focus,.auth-card select:focus{border-color:var(--turquoise)}
-    .auth-button{width:100%;margin-top:20px}
-    .auth-switch{text-align:center;margin-top:17px;font-size:14px}.text-btn{background:none;color:var(--blue);font-weight:900}
-    .message{text-align:center;margin-top:14px;font-weight:800;min-height:24px}.message.error{color:#c62828}.message.success{color:#16834a}
-    .choice-card{display:block;width:100%;margin:9px 0;text-align:center}
-    .account-card{text-align:center}.account-card h3{font-size:22px;color:var(--navy);margin-bottom:10px}.account-card p{margin:8px 0;color:var(--muted);overflow-wrap:anywhere}
-    .danger-btn{background:#ffe9e9;color:#c62828;padding:11px 22px;border-radius:12px;font-weight:900;margin-top:18px}
-    .admin-btn{background:var(--gold);color:var(--navy);padding:11px 22px;border-radius:12px;font-weight:900;margin-top:15px}
-    .back-btn{margin:0 0 18px}.muted{text-align:center;color:var(--muted);padding:12px}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b50">
 
-    /* احتفال تسجيل الدخول */
-    .celebration-layer{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}
-    .celebration-piece{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;opacity:0;animation:confetti-fall 1.8s ease-out forwards}
-    .success-pop{position:fixed;z-index:10000;left:50%;top:42%;transform:translate(-50%,-50%) scale(.65);background:#fff;color:var(--navy);padding:22px 30px;border-radius:22px;box-shadow:0 18px 55px #102b5050;text-align:center;font-weight:900;font-size:22px;opacity:0;pointer-events:none;animation:success-pop 1.7s ease forwards}
-    .success-pop span{display:block;font-size:42px;margin-bottom:5px}
-    @keyframes confetti-fall{0%{opacity:1;transform:translate3d(0,-10px,0) rotate(0)}100%{opacity:0;transform:translate3d(var(--drift),105vh,0) rotate(720deg)}}
-    @keyframes success-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}32%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) scale(.96)}}
-    @media(prefers-reduced-motion:reduce){.celebration-piece,.success-pop{animation-duration:.01ms!important}}
+<title>بسطناها | كل صعب بسطناه</title>
 
-    footer{background:var(--navy);color:#fff;text-align:center;padding:28px 12px;margin-top:35px}
-    footer .logo{color:#fff}
-    @media(max-width:700px){.nav-links{display:none}.hero{padding:38px 0}.hero-content{flex-direction:column;text-align:center}.hero-actions{justify-content:center}.hero-art{width:190px;height:190px;font-size:90px}.navbar{min-height:68px}}
-  </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --navy: #102b50;
+  --blue: #1769aa;
+  --turquoise: #16c6c2;
+  --gold: #ffbd45;
+  --orange: #ff914d;
+  --white: #ffffff;
+  --background: #f3f8ff;
+  --text: #193451;
+  --muted: #71839a;
+  --shadow: 0 10px 35px rgba(16,43,80,.10);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--background);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+button, input, select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+}
+
+.container {
+  width: min(1150px, 92%);
+  margin: auto;
+}
+
+header {
+  background: white;
+  box-shadow: 0 3px 18px rgba(0,0,0,.06);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.navbar {
+  min-height: 75px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 900;
+  color: var(--navy);
+}
+
+.logo span {
+  color: var(--turquoise);
+}
+
+.logo small {
+  display: block;
+  font-size: 11px;
+  color: var(--orange);
+  line-height: 1.5;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.nav-links button {
+  background: transparent;
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.nav-links button:hover {
+  color: var(--turquoise);
+}
+
+.main-btn {
+  background: linear-gradient(135deg, var(--blue), var(--turquoise));
+  color: white;
+  padding: 11px 23px;
+  border-radius: 13px;
+  font-weight: 800;
+  box-shadow: 0 5px 15px rgba(22,198,194,.2);
+}
+
+.main-btn:hover {
+  transform: translateY(-2px);
+}
+
+.hero {
+  background: linear-gradient(135deg, #102b50, #1769aa);
+  color: white;
+  padding: 65px 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.hero-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.hero-text {
+  flex: 1;
+}
+
+.hero-text h1 {
+  font-size: clamp(32px, 5vw, 54px);
+  line-height: 1.5;
+  font-weight: 900;
+}
+
+.hero-text h1 span {
+  color: var(--gold);
+}
+
+.hero-text p {
+  font-size: 17px;
+  color: #e1efff;
+  margin: 15px 0 25px;
+  line-height: 2;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hero-buttons button {
+  padding: 13px 25px;
+  border-radius: 13px;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.hero-primary {
+  background: var(--gold);
+  color: var(--navy);
+}
+
+.hero-secondary {
+  background: rgba(255,255,255,.15);
+  color: white;
+  border: 1px solid rgba(255,255,255,.4);
+}
+
+.hero-illustration {
+  width: 280px;
+  height: 280px;
+  flex-shrink: 0;
+  background: linear-gradient(145deg, #fff, #dff8ff);
+  border-radius: 45% 55% 50% 40%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 125px;
+  box-shadow: 0 15px 45px rgba(0,0,0,.2);
+  transform: rotate(4deg);
+}
+
+.section {
+  padding: 55px 0;
+}
+
+.section-title {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.section-title h2 {
+  font-size: 29px;
+  font-weight: 900;
+  color: var(--navy);
+}
+
+.section-title p {
+  color: var(--muted);
+  margin-top: 7px;
+}
+
+@media(max-width:700px) {
+  .nav-links {
+    display: none;
+  }
+
+  .hero {
+    padding: 40px 0;
+  }
+
+  .hero-content {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .hero-buttons {
+    justify-content: center;
+  }
+
+  .hero-illustration {
+    width: 210px;
+    height: 210px;
+    font-size: 95px;
+  }
+}
+</style>
 </head>
 <body>
+
 <header>
   <div class="container navbar">
-    <div class="logo">بسطناها <span>✦</span><small>كل صعب بسطناه</small></div>
+
+    <div class="logo">
+      بسطناها <span>✦</span>
+      <small>كل صعب بسطناه</small>
+    </div>
+
     <nav class="nav-links">
-      <button type="button" onclick="showPage('home')">الرئيسية</button>
-      <button type="button" onclick="showPage('countries')">المناهج</button>
-      <button type="button" onclick="openLogin()">تسجيل الدخول</button>
-      <button type="button" id="accountNav" hidden onclick="showPage('account')">حسابي</button>
+      <button onclick="showPage('home')">الرئيسية</button>
+      <button onclick="showPage('countries')">المناهج</button>
+      <button onclick="showPage('login')">تسجيل الدخول</button>
     </nav>
-    <button class="main-btn" type="button" onclick="showPage('countries')">ابدأ التعلم</button>
+
+    <button class="main-btn" onclick="showPage('login')">
+      ابدأ التعلم
+    </button>
+
   </div>
 </header>
 
 <main>
+
+  <!-- الصفحة الرئيسية -->
   <section id="home" class="page">
-    <div class="hero"><div class="container hero-content">
-      <div class="hero-text">
-        <h1>مستقبلك يبدأ من هنا <span>مع بسطناها!</span></h1>
-        <p>رحلة تعليمية ممتعة تساعدك تفهم دروسك، وتحقق أحلامك، وتوصل لأعلى درجات النجاح.</p>
-        <div class="hero-actions">
-          <button class="hero-primary" type="button" onclick="showPage('countries')">ابدأ رحلتك التعليمية 🚀</button>
-          <button class="hero-secondary" type="button" onclick="openLogin()">تسجيل الدخول</button>
+
+    <div class="hero">
+      <div class="container hero-content">
+
+        <div class="hero-text">
+          <h1>
+            مستقبلك يبدأ من هنا
+            <span>مع بسطناها!</span>
+          </h1>
+
+          <p>
+            رحلة تعليمية ممتعة تساعدك تفهم دروسك،
+            وتحقق أحلامك، وتوصل لأعلى درجات النجاح.
+          </p>
+
+          <div class="hero-buttons">
+            <button class="hero-primary"
+              onclick="showPage('countries')">
+              ابدأ رحلتك التعليمية 🚀
+            </button>
+
+            <button class="hero-secondary"
+              onclick="showPage('login')">
+              تسجيل الدخول
+            </button>
+          </div>
         </div>
+
+        <div class="hero-illustration">
+          🎓
+        </div>
+
       </div>
-      <div class="hero-art" aria-label="طالب متخرج">🎓</div>
-    </div></div>
-    <div class="section"><div class="container section-title"><h2>أهلاً بيك في بسطناها 💙</h2><p>التعليم بقى أسهل وأمتع معانا</p></div></div>
+    </div>
+
+    <div class="section">
+      <div class="container section-title">
+        <h2>أهلاً بيك في بسطناها 💙</h2>
+        <p>التعليم بقى أسهل وأمتع معانا</p>
+      </div>
+    </div>
+
   </section>
 
+  <!-- اختيار الدولة -->
   <section id="countries" class="page" hidden>
+
     <div class="container section">
-      <div class="section-title"><h2>اختار دولتك 🌍</h2><p>علشان نعرض لك المنهج المناسب ليك</p></div>
-      <div class="cards-grid">
-        <button class="country-card" onclick="selectCountry('مصر')">🇪🇬 مصر</button>
-        <button class="country-card" onclick="selectCountry('السعودية')">🇸🇦 السعودية</button>
-        <button class="country-card" onclick="selectCountry('الإمارات')">🇦🇪 الإمارات</button>
-        <button class="country-card" onclick="selectCountry('قطر')">🇶🇦 قطر</button>
-        <button class="country-card" onclick="selectCountry('الكويت')">🇰🇼 الكويت</button>
+
+      <div class="section-title">
+        <h2>اختار دولتك 🌍</h2>
+        <p>علشان نعرض لك المنهج المناسب ليك</p>
       </div>
-      <div id="stagesArea"></div><div id="gradesArea"></div><div id="subjectsArea"></div>
+
+      <div id="countriesList" class="cards-grid">
+
+        <button class="country-card"
+          onclick="selectCountry('مصر')">
+          🇪🇬 مصر
+        </button>
+
+        <button class="country-card"
+          onclick="selectCountry('السعودية')">
+          🇸🇦 السعودية
+        </button>
+
+        <button class="country-card"
+          onclick="selectCountry('الإمارات')">
+          🇦🇪 الإمارات
+        </button>
+
+        <button class="country-card"
+          onclick="selectCountry('قطر')">
+          🇶🇦 قطر
+        </button>
+
+        <button class="country-card"
+          onclick="selectCountry('الكويت')">
+          🇰🇼 الكويت
+        </button>
+
+      </div>
+
+      <div id="stagesArea"></div>
+
+      <div id="gradesArea"></div>
+
+      <div id="subjectsArea"></div>
+
     </div>
+
   </section>
 
+  <!-- تسجيل الدخول -->
   <section id="login" class="page" hidden>
+
     <div class="container section">
-      <div class="section-title"><h2>أهلاً بيك من جديد 👋</h2><p>سجل دخولك علشان تكمل رحلتك التعليمية</p></div>
-      <div class="auth-card">
-        <label for="loginEmail">البريد الإلكتروني</label><input id="loginEmail" type="email" autocomplete="username" placeholder="اكتب بريدك الإلكتروني">
-        <label for="loginPassword">كلمة المرور</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="اكتب كلمة المرور">
-        <button class="main-btn auth-button" type="button" onclick="loginUser()">تسجيل الدخول</button>
-        <p class="auth-switch">لسه معندكش حساب؟ <button class="text-btn" type="button" onclick="showPage('signup')">إنشاء حساب جديد</button></p>
-        <p id="loginMessage" class="message" aria-live="polite"></p>
+
+      <div class="section-title">
+        <h2>أهلاً بيك من جديد 👋</h2>
+        <p>سجل دخولك علشان تكمل رحلتك التعليمية</p>
       </div>
+
+      <div class="auth-card">
+
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="loginEmail"
+          placeholder="اكتب بريدك الإلكتروني">
+
+        <label>كلمة المرور</label>
+        <input type="password" id="loginPassword"
+          placeholder="اكتب كلمة المرور">
+
+        <button class="main-btn auth-button"
+          onclick="loginUser()">
+          تسجيل الدخول
+        </button>
+
+        <p class="auth-switch">
+          لسه معندكش حساب؟
+          <button onclick="showPage('signup')">
+            إنشاء حساب جديد
+          </button>
+        </p>
+
+        <p id="loginMessage" class="message"></p>
+
+      </div>
+
     </div>
+
   </section>
 
+  <!-- إنشاء حساب -->
   <section id="signup" class="page" hidden>
+
     <div class="container section">
-      <div class="section-title"><h2>حساب جديد 🎉</h2><p>انضم لعائلة بسطناها</p></div>
+
+      <div class="section-title">
+        <h2>حساب جديد 🎉</h2>
+        <p>انضم لعائلة بسطناها</p>
+      </div>
+
       <div class="auth-card">
-        <label for="signupName">الاسم بالكامل</label><input id="signupName" type="text" autocomplete="name" placeholder="اكتب اسمك">
-        <label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" autocomplete="email" placeholder="اكتب بريدك الإلكتروني">
-        <label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="6 أحرف على الأقل">
-        <label for="signupType">نوع الحساب</label>
-        <select id="signupType"><option value="student">طالب</option><option value="parent">ولي أمر</option><option value="teacher">مدرس</option></select>
-        <button class="main-btn auth-button" type="button" onclick="signupUser()">إنشاء الحساب</button>
-        <p id="signupMessage" class="message" aria-live="polite"></p>
+
+        <label>الاسم بالكامل</label>
+        <input type="text" id="signupName"
+          placeholder="اكتب اسمك">
+
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="signupEmail"
+          placeholder="اكتب بريدك الإلكتروني">
+
+        <label>كلمة المرور</label>
+        <input type="password" id="signupPassword"
+          placeholder="اكتب كلمة المرور">
+
+        <label>نوع الحساب</label>
+        <select id="signupType">
+          <option value="student">طالب</option>
+          <option value="parent">ولي أمر</option>
+          <option value="teacher">مدرس</option>
+        </select>
+
+        <button class="main-btn auth-button"
+          onclick="signupUser()">
+          إنشاء الحساب
+        </button>
+
+        <p id="signupMessage" class="message"></p>
+
       </div>
+
     </div>
+
   </section>
 
-  <section id="account" class="page" hidden>
-    <div class="container section">
-      <div class="section-title"><h2>حسابي 👤</h2><p>أهلاً بيك في بسطناها</p></div>
-      <div class="account-card">
-        <h3 id="accountName">أهلاً بيك</h3><p id="accountEmail"></p><p id="accountType"></p>
-        <button id="adminButton" class="admin-btn" type="button" hidden onclick="showPage('admin')">لوحة تحكم المدير</button>
-        <br><button class="danger-btn" type="button" onclick="logoutUser()">تسجيل الخروج</button>
-      </div>
-    </div>
-  </section>
-
-  <section id="admin" class="page" hidden>
-    <div class="container section">
-      <div class="section-title"><h2>لوحة تحكم المدير 👑</h2><p>إدارة منصة بسطناها</p></div>
-      <div class="admin-card"><p class="muted">تم تسجيل دخول المدير. سيتم ربط أدوات إدارة المواد والدروس والمدرسين والامتحانات وفق صلاحيات قاعدة البيانات.</p><button class="secondary-btn" type="button" onclick="showPage('account')">العودة إلى حسابي</button></div>
-    </div>
-  </section>
-
-  <section id="subject" class="page" hidden>
-    <div class="container section">
-      <div class="section-title"><h2 id="subjectTitle">المادة</h2><p>سيتم تجهيز الدروس الخاصة بهذه المادة.</p></div>
-      <div class="admin-card"><p class="muted">لم تتم إضافة دروس منشورة لهذه المادة حتى الآن.</p><button class="secondary-btn" type="button" onclick="showPage('countries')">العودة للمواد</button></div>
-    </div>
-  </section>
 </main>
+<style>
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 15px;
+  margin-top: 25px;
+}
 
-<footer><div class="logo">بسطناها <span>✦</span></div><p style="margin-top:10px">كل صعب بسطناه 💙</p><p style="font-size:13px;margin-top:12px;color:#cbd9e8">جميع الحقوق محفوظة © بسطناها</p></footer>
+.country-card {
+  background: white;
+  padding: 25px 12px;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  color: var(--navy);
+  font-size: 19px;
+  font-weight: 900;
+  border: 2px solid transparent;
+  transition: .2s;
+}
 
+.country-card:hover {
+  border-color: var(--turquoise);
+  transform: translateY(-5px);
+}
+
+.auth-card {
+  background: white;
+  width: min(450px, 100%);
+  margin: auto;
+  padding: 28px;
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+
+.auth-card label {
+  display: block;
+  margin: 15px 0 7px;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.auth-card input,
+.auth-card select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dce6f1;
+  border-radius: 12px;
+  outline: none;
+  font-size: 15px;
+  background: #fbfdff;
+}
+
+.auth-card input:focus,
+.auth-card select:focus {
+  border-color: var(--turquoise);
+}
+
+.auth-button {
+  width: 100%;
+  margin-top: 22px;
+  font-size: 16px;
+}
+
+.auth-switch {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+.auth-switch button {
+  color: var(--blue);
+  background: transparent;
+  font-weight: 900;
+}
+
+.message {
+  text-align: center;
+  margin-top: 15px;
+  font-weight: 700;
+}
+
+.page[hidden] {
+  display: none !important;
+}
+
+.stage-card,
+.grade-card,
+.subject-card {
+  background: white;
+  padding: 17px;
+  margin: 10px 0;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  color: var(--navy);
+  font-weight: 800;
+  cursor: pointer;
+  width: 100%;
+  text-align: center;
+}
+
+.stage-card:hover,
+.grade-card:hover,
+.subject-card:hover {
+  background: #e9fbfa;
+  border: 1px solid var(--turquoise);
+}
+
+#stagesArea,
+#gradesArea,
+#subjectsArea {
+  margin-top: 25px;
+}
+
+@media(max-width:500px) {
+  .auth-card {
+    padding: 20px;
+  }
+
+  .section-title h2 {
+    font-size: 24px;
+  }
+}
+</style>
 <script>
-"use strict";
-
-/* إعدادات Supabase الحالية */
-const SUPABASE_URL = "https://ldalibjvlxtlqtpstoef.supabase.co";
-const SUPABASE_KEY = "sb_publishable_yCfP17miLmHv1taTOtmrCQ_aW30dYP7";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-});
-
-let currentUser = null;
-let isAdmin = false;
 let selectedCountry = "";
 let selectedStage = "";
 let selectedGrade = "";
@@ -180,224 +571,482 @@ let selectedGrade = "";
 const curriculum = {
   "السعودية": {
     "المرحلة الابتدائية": {
-      "الصف الأول":["القرآن الكريم","الدراسات الإسلامية","اللغة العربية","الرياضيات","العلوم","اللغة الإنجليزية"],
-      "الصف الثاني":["القرآن الكريم","الدراسات الإسلامية","اللغة العربية","الرياضيات","العلوم","اللغة الإنجليزية"],
-      "الصف الثالث":["القرآن الكريم","الدراسات الإسلامية","اللغة العربية","الرياضيات","العلوم","اللغة الإنجليزية"],
-      "الصف الرابع":["القرآن الكريم","الدراسات الإسلامية","اللغة العربية","الرياضيات","العلوم","اللغة الإنجليزية","الدراسات الاجتماعية"],
-      "الصف الخامس":["القرآن الكريم","الدراسات الإسلامية","اللغة العربية","الرياضيات","العلوم","اللغة الإنجليزية","الدراسات الاجتماعية"],
-      "الصف السادس":["القرآن الكريم","الدراسات الإسلامية","اللغة العربية","الرياضيات","العلوم","اللغة الإنجليزية","الدراسات الاجتماعية"]
+      "الصف الأول": ["القرآن الكريم", "الدراسات الإسلامية", "اللغة العربية", "الرياضيات", "العلوم", "اللغة الإنجليزية"],
+      "الصف الثاني": ["القرآن الكريم", "الدراسات الإسلامية", "اللغة العربية", "الرياضيات", "العلوم", "اللغة الإنجليزية"],
+      "الصف الثالث": ["القرآن الكريم", "الدراسات الإسلامية", "اللغة العربية", "الرياضيات", "العلوم", "اللغة الإنجليزية"],
+      "الصف الرابع": ["القرآن الكريم", "الدراسات الإسلامية", "اللغة العربية", "الرياضيات", "العلوم", "اللغة الإنجليزية", "الدراسات الاجتماعية"],
+      "الصف الخامس": ["القرآن الكريم", "الدراسات الإسلامية", "اللغة العربية", "الرياضيات", "العلوم", "اللغة الإنجليزية", "الدراسات الاجتماعية"],
+      "الصف السادس": ["القرآن الكريم", "الدراسات الإسلامية", "اللغة العربية", "الرياضيات", "العلوم", "اللغة الإنجليزية", "الدراسات الاجتماعية"]
     },
     "المرحلة المتوسطة": {
-      "الصف الأول":["الدراسات الإسلامية","اللغة العربية","الرياضيات","العلوم","اللغة الإنجليزية","الدراسات الاجتماعية","المهارات الرقمية"],
-      "الصف الثاني":["الدراسات الإسلامية","اللغة العربية","الرياضيات","العلوم","اللغة الإنجليزية","الدراسات الاجتماعية","المهارات الرقمية"],
-      "الصف الثالث":["الدراسات الإسلامية","اللغة العربية","الرياضيات","العلوم","اللغة الإنجليزية","الدراسات الاجتماعية","المهارات الرقمية"]
+      "الصف الأول": ["الدراسات الإسلامية", "اللغة العربية", "الرياضيات", "العلوم", "اللغة الإنجليزية", "الدراسات الاجتماعية", "المهارات الرقمية"],
+      "الصف الثاني": ["الدراسات الإسلامية", "اللغة العربية", "الرياضيات", "العلوم", "اللغة الإنجليزية", "الدراسات الاجتماعية", "المهارات الرقمية"],
+      "الصف الثالث": ["الدراسات الإسلامية", "اللغة العربية", "الرياضيات", "العلوم", "اللغة الإنجليزية", "الدراسات الاجتماعية", "المهارات الرقمية"]
     },
     "المرحلة الثانوية": {
-      "الصف الأول":["الدراسات الإسلامية","اللغة العربية","الرياضيات","اللغة الإنجليزية","الأحياء","الكيمياء","الفيزياء"],
-      "الصف الثاني":["الدراسات الإسلامية","اللغة العربية","الرياضيات","اللغة الإنجليزية","الأحياء","الكيمياء","الفيزياء"],
-      "الصف الثالث":["الدراسات الإسلامية","اللغة العربية","الرياضيات","اللغة الإنجليزية","الأحياء","الكيمياء","الفيزياء"]
+      "الصف الأول": ["الدراسات الإسلامية", "اللغة العربية", "الرياضيات", "الإنجليزية", "الأحياء", "الكيمياء", "الفيزياء"],
+      "الصف الثاني": ["الدراسات الإسلامية", "اللغة العربية", "الرياضيات", "الإنجليزية", "الأحياء", "الكيمياء", "الفيزياء"],
+      "الصف الثالث": ["الدراسات الإسلامية", "اللغة العربية", "الرياضيات", "الإنجليزية", "الأحياء", "الكيمياء", "الفيزياء"]
     }
   },
+
   "مصر": {
     "المرحلة الابتدائية": {
-      "الصف الأول":["اللغة العربية","الرياضيات","اللغة الإنجليزية","اكتشف"],
-      "الصف الثاني":["اللغة العربية","الرياضيات","اللغة الإنجليزية","اكتشف"],
-      "الصف الثالث":["اللغة العربية","الرياضيات","اللغة الإنجليزية","العلوم","الدراسات"],
-      "الصف الرابع":["اللغة العربية","الرياضيات","اللغة الإنجليزية","العلوم","الدراسات","تكنولوجيا المعلومات"],
-      "الصف الخامس":["اللغة العربية","الرياضيات","اللغة الإنجليزية","العلوم","الدراسات"],
-      "الصف السادس":["اللغة العربية","الرياضيات","اللغة الإنجليزية","العلوم","الدراسات"]
+      "الصف الأول": ["اللغة العربية", "الرياضيات", "اللغة الإنجليزية", "اكتشف"],
+      "الصف الثاني": ["اللغة العربية", "الرياضيات", "اللغة الإنجليزية", "اكتشف"],
+      "الصف الثالث": ["اللغة العربية", "الرياضيات", "اللغة الإنجليزية", "العلوم", "الدراسات"],
+      "الصف الرابع": ["اللغة العربية", "الرياضيات", "اللغة الإنجليزية", "العلوم", "الدراسات", "تكنولوجيا المعلومات"],
+      "الصف الخامس": ["اللغة العربية", "الرياضيات", "اللغة الإنجليزية", "العلوم", "الدراسات"],
+      "الصف السادس": ["اللغة العربية", "الرياضيات", "اللغة الإنجليزية", "العلوم", "الدراسات"]
     },
     "المرحلة الإعدادية": {
-      "الصف الأول":["اللغة العربية","الرياضيات","اللغة الإنجليزية","العلوم","الدراسات الاجتماعية"],
-      "الصف الثاني":["اللغة العربية","الرياضيات","اللغة الإنجليزية","العلوم","الدراسات الاجتماعية"],
-      "الصف الثالث":["اللغة العربية","الرياضيات","اللغة الإنجليزية","العلوم","الدراسات الاجتماعية"]
+      "الصف الأول": ["اللغة العربية", "الرياضيات", "اللغة الإنجليزية", "العلوم", "الدراسات الاجتماعية"],
+      "الصف الثاني": ["اللغة العربية", "الرياضيات", "اللغة الإنجليزية", "العلوم", "الدراسات الاجتماعية"],
+      "الصف الثالث": ["اللغة العربية", "الرياضيات", "اللغة الإنجليزية", "العلوم", "الدراسات الاجتماعية"]
     },
     "المرحلة الثانوية": {
-      "الصف الأول":["اللغة العربية","اللغة الإنجليزية","الرياضيات","العلوم المتكاملة","التاريخ","الفلسفة والمنطق"],
-      "الصف الثاني":["اللغة العربية","اللغة الإنجليزية","الرياضيات","التاريخ","الجغرافيا","الفيزياء","الكيمياء"],
-      "الصف الثالث":["اللغة العربية","اللغة الإنجليزية","الرياضيات","الفيزياء","الكيمياء","الأحياء","التاريخ","الجغرافيا"]
+      "الصف الأول": ["اللغة العربية", "اللغة الإنجليزية", "الرياضيات", "العلوم المتكاملة", "التاريخ", "الفلسفة والمنطق"],
+      "الصف الثاني": ["اللغة العربية", "اللغة الإنجليزية", "الرياضيات", "التاريخ", "الجغرافيا", "الفيزياء", "الكيمياء"],
+      "الصف الثالث": ["اللغة العربية", "اللغة الإنجليزية", "الرياضيات", "الفيزياء", "الكيمياء", "الأحياء", "التاريخ", "الجغرافيا"]
     }
   }
 };
 
 function showPage(pageId) {
-  document.querySelectorAll(".page").forEach(page => page.hidden = true);
-  const target = document.getElementById(pageId);
-  if (target) target.hidden = false;
-  window.scrollTo({top:0, behavior:"smooth"});
+  document.querySelectorAll(".page").forEach(page => {
+    page.hidden = true;
+  });
+
+  const page = document.getElementById(pageId);
+
+  if (page) {
+    page.hidden = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 }
-function openLogin() {
-  if (currentUser) showPage("account");
-  else showPage("login");
-}
-function setMessage(id, text, type="") {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.textContent = text;
-  el.className = "message" + (type ? " " + type : "");
-}
+
 function selectCountry(country) {
-  selectedCountry = country; selectedStage = ""; selectedGrade = "";
-  document.getElementById("gradesArea").innerHTML = "";
-  document.getElementById("subjectsArea").innerHTML = "";
+  selectedCountry = country;
+  selectedStage = "";
+  selectedGrade = "";
+
+  const stagesArea = document.getElementById("stagesArea");
+  const gradesArea = document.getElementById("gradesArea");
+  const subjectsArea = document.getElementById("subjectsArea");
+
+  gradesArea.innerHTML = "";
+  subjectsArea.innerHTML = "";
+
   const stages = curriculum[country];
-  const area = document.getElementById("stagesArea");
+
   if (!stages) {
-    area.innerHTML = '<p class="muted">سيتم إضافة المناهج الخاصة بهذه الدولة قريبًا.</p>';
+    stagesArea.innerHTML =
+      "<p class='message'>سيتم إضافة المناهج الخاصة بهذه الدولة قريبًا.</p>";
     return;
   }
-  let html = '<div class="section-title"><h2>اختار المرحلة الدراسية 📚</h2><p>الدولة المختارة: ' + country + '</p></div>';
+
+  let html = `
+    <div class="section-title">
+      <h2>اختار المرحلة الدراسية 📚</h2>
+      <p>الدولة المختارة: ${country}</p>
+    </div>
+  `;
+
   Object.keys(stages).forEach(stage => {
-    html += '<button class="choice-card" type="button" data-stage="' + stage + '">' + stage + '</button>';
+    html += `
+      <button class="stage-card"
+        onclick="selectStage('${stage}')">
+        ${stage}
+      </button>
+    `;
   });
-  area.innerHTML = html;
-  area.querySelectorAll("[data-stage]").forEach(btn => btn.addEventListener("click", () => selectStage(btn.dataset.stage)));
+
+  stagesArea.innerHTML = html;
 }
+
 function selectStage(stage) {
-  selectedStage = stage; selectedGrade = "";
-  document.getElementById("subjectsArea").innerHTML = "";
+  selectedStage = stage;
+  selectedGrade = "";
+
+  const gradesArea = document.getElementById("gradesArea");
+  const subjectsArea = document.getElementById("subjectsArea");
+
+  subjectsArea.innerHTML = "";
+
   const grades = curriculum[selectedCountry][stage];
-  const area = document.getElementById("gradesArea");
-  let html = '<div class="section-title"><h2>اختار الصف الدراسي 🎓</h2></div>';
+
+  let html = `
+    <div class="section-title">
+      <h2>اختار الصف الدراسي 🎓</h2>
+    </div>
+  `;
+
   Object.keys(grades).forEach(grade => {
-    html += '<button class="choice-card" type="button" data-grade="' + grade + '">' + grade + '</button>';
+    html += `
+      <button class="grade-card"
+        onclick="selectGrade('${grade}')">
+        ${grade}
+      </button>
+    `;
   });
-  area.innerHTML = html;
-  area.querySelectorAll("[data-grade]").forEach(btn => btn.addEventListener("click", () => selectGrade(btn.dataset.grade)));
+
+  gradesArea.innerHTML = html;
 }
+
 function selectGrade(grade) {
   selectedGrade = grade;
-  const subjects = curriculum[selectedCountry][selectedStage][grade];
-  const area = document.getElementById("subjectsArea");
-  let html = '<div class="section-title"><h2>مواد ' + grade + ' 📖</h2><p>اختار المادة اللي عايز تذاكرها</p></div>';
+
+  const subjectsArea = document.getElementById("subjectsArea");
+
+  const subjects =
+    curriculum[selectedCountry][selectedStage][selectedGrade];
+
+  let html = `
+    <div class="section-title">
+      <h2>مواد ${grade} 📖</h2>
+      <p>اختار المادة اللي عايز تذاكرها</p>
+    </div>
+  `;
+
   subjects.forEach(subject => {
-    html += '<button class="choice-card" type="button" data-subject="' + subject + '">📘 ' + subject + '</button>';
+    html += `
+      <button class="subject-card"
+        onclick="openSubject('${subject}')">
+        📘 ${subject}
+      </button>
+    `;
   });
-  area.innerHTML = html;
-  area.querySelectorAll("[data-subject]").forEach(btn => btn.addEventListener("click", () => openSubject(btn.dataset.subject)));
+
+  subjectsArea.innerHTML = html;
 }
+
 function openSubject(subject) {
-  document.getElementById("subjectTitle").textContent = subject;
-  showPage("subject");
+  alert(
+    "اخترت مادة " + subject +
+    "\nسيتم تجهيز الدروس الخاصة بها في الخطوات القادمة."
+  );
 }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-async function refreshUser() {
-  const { data, error } = await supabaseClient.auth.getSession();
-  if (error) throw error;
-  currentUser = data.session ? data.session.user : null;
-  isAdmin = false;
-  document.getElementById("accountNav").hidden = !currentUser;
-  document.getElementById("adminButton").hidden = true;
-  if (!currentUser) return;
+<script>
+const SUPABASE_URL =
+  "https://ldalibjvlxtlqtpstoef.supabase.co";
 
-  document.getElementById("accountName").textContent =
-    currentUser.user_metadata?.full_name || "طالب بسطناها";
-  document.getElementById("accountEmail").textContent = currentUser.email || "";
-  const type = currentUser.user_metadata?.account_type || "student";
-  const names = {student:"طالب", parent:"ولي أمر", teacher:"مدرس"};
-  document.getElementById("accountType").textContent = "نوع الحساب: " + (names[type] || type);
+const SUPABASE_KEY =
+  "sb_publishable_yCfP17miLmHv1taTOtmrCQ_aW30dYP7";
 
-  const { data: roles, error: roleError } = await supabaseClient
-    .from("user_roles").select("role").eq("user_id", currentUser.id);
-  isAdmin = !roleError && Array.isArray(roles) && roles.some(row => row.role === "admin");
-  document.getElementById("adminButton").hidden = !isAdmin;
-}
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let currentUser = null;
 
 async function signupUser() {
   const name = document.getElementById("signupName").value.trim();
   const email = document.getElementById("signupEmail").value.trim();
   const password = document.getElementById("signupPassword").value;
   const accountType = document.getElementById("signupType").value;
-  if (!name || !email || !password) return setMessage("signupMessage","من فضلك املأ كل البيانات.","error");
-  if (password.length < 6) return setMessage("signupMessage","كلمة المرور لازم تكون 6 أحرف على الأقل.","error");
-  setMessage("signupMessage","جاري إنشاء الحساب...");
+  const message = document.getElementById("signupMessage");
+
+  if (!name || !email || !password) {
+    message.textContent = "من فضلك املأ كل البيانات.";
+    return;
+  }
+
+  if (password.length < 6) {
+    message.textContent = "كلمة المرور لازم تكون 6 أحرف على الأقل.";
+    return;
+  }
+
+  message.textContent = "جاري إنشاء الحساب...";
+
   try {
     const { data, error } = await supabaseClient.auth.signUp({
-      email, password, options:{data:{full_name:name,account_type:accountType}}
+      email,
+      password,
+      options: {
+        data: {
+          full_name: name,
+          account_type: accountType
+        }
+      }
     });
+
     if (error) throw error;
-    if (data.session) {
-      await refreshUser();
-      showPage("account");
-      setMessage("signupMessage","تم إنشاء الحساب بنجاح.","success");
-    } else {
-      setMessage("signupMessage","تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيده إذا طُلب منك ذلك.","success");
-    }
-  } catch (err) {
-    setMessage("signupMessage",err.message || "تعذر إنشاء الحساب.","error");
-  }
-}
 
+    message.textContent =
+      "تم إنشاء الحساب. راجع بريدك الإلكتروني إذا طُلب منك تأكيده.";
 
-function celebrateLogin() {
-  const layer = document.createElement("div");
-  layer.className = "celebration-layer";
-  layer.setAttribute("aria-hidden", "true");
-  const colors = ["#16c6c2", "#ffbd45", "#ff914d", "#1769aa", "#f06292", "#8bc34a"];
-  for (let i = 0; i < 65; i++) {
-    const piece = document.createElement("i");
-    piece.className = "celebration-piece";
-    piece.style.left = (Math.random() * 100) + "%";
-    piece.style.background = colors[i % colors.length];
-    piece.style.animationDelay = (Math.random() * 0.45) + "s";
-    piece.style.setProperty("--drift", ((Math.random() - 0.5) * 240) + "px");
-    piece.style.width = (6 + Math.random() * 7) + "px";
-    piece.style.height = (9 + Math.random() * 10) + "px";
-    layer.appendChild(piece);
+  } catch (error) {
+    message.textContent = error.message;
   }
-  const pop = document.createElement("div");
-  pop.className = "success-pop";
-  pop.innerHTML = "<span>🎉✨</span>أهلاً بيك في بسطناها!";
-  document.body.appendChild(layer);
-  document.body.appendChild(pop);
-  window.setTimeout(() => { layer.remove(); pop.remove(); }, 2300);
 }
 
 async function loginUser() {
   const email = document.getElementById("loginEmail").value.trim();
   const password = document.getElementById("loginPassword").value;
-  if (!email || !password) return setMessage("loginMessage","اكتب البريد الإلكتروني وكلمة المرور.","error");
-  setMessage("loginMessage","جاري تسجيل الدخول...");
+  const message = document.getElementById("loginMessage");
+
+  if (!email || !password) {
+    message.textContent = "اكتب البريد الإلكتروني وكلمة المرور.";
+    return;
+  }
+
+  message.textContent = "جاري تسجيل الدخول...";
+
   try {
-    const { data, error } = await supabaseClient.auth.signInWithPassword({email,password});
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
     if (error) throw error;
+
     currentUser = data.user;
+
+    message.textContent = "تم تسجيل الدخول بنجاح ❤️";
+
     await refreshUser();
-    showPage("account");
-    celebrateLogin();
-  } catch (err) {
-    setMessage("loginMessage",err.message || "تعذر تسجيل الدخول.","error");
+
+  } catch (error) {
+    message.textContent = error.message;
   }
 }
 
 async function logoutUser() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  currentUser = null;
+  showPage("home");
+  alert("تم تسجيل الخروج.");
+}
+
+async function refreshUser() {
+  const { data, error } =
+    await supabaseClient.auth.getUser();
+
+  if (error) {
+    currentUser = null;
+    return;
+  }
+
+  currentUser = data.user || null;
+}
+</script>
+<style>
+.account-card,
+.admin-card {
+  background: white;
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  width: min(600px, 100%);
+  margin: 20px auto;
+  text-align: center;
+}
+
+.account-card h2,
+.admin-card h2 {
+  color: var(--navy);
+  margin-bottom: 15px;
+}
+
+.account-card p {
+  margin: 10px 0;
+  color: var(--muted);
+}
+
+.danger-btn {
+  background: #ffe9e9;
+  color: #c62828;
+  padding: 12px 25px;
+  border-radius: 12px;
+  font-weight: 800;
+  margin-top: 20px;
+}
+
+.admin-btn {
+  background: var(--gold);
+  color: var(--navy);
+  padding: 12px 25px;
+  border-radius: 12px;
+  font-weight: 900;
+  margin-top: 15px;
+}
+</style>
+
+<section id="account" class="page" hidden>
+  <div class="container section">
+    <div class="section-title">
+      <h2>حسابي 👤</h2>
+      <p>أهلاً بيك في بسطناها</p>
+    </div>
+
+    <div class="account-card">
+      <h2 id="accountName">أهلاً بيك</h2>
+      <p id="accountEmail"></p>
+      <p id="accountType"></p>
+
+      <button
+        id="adminButton"
+        class="admin-btn"
+        hidden
+        onclick="showPage('admin')">
+        لوحة تحكم المدير
+      </button>
+
+      <br>
+
+      <button class="danger-btn" onclick="logoutUser()">
+        تسجيل الخروج
+      </button>
+    </div>
+  </div>
+</section>
+
+<section id="admin" class="page" hidden>
+  <div class="container section">
+    <div class="section-title">
+      <h2>لوحة تحكم المدير 👑</h2>
+      <p>إدارة منصة بسطناها</p>
+    </div>
+
+    <div class="admin-card">
+      <h2>أهلاً بالمدير العام</h2>
+      <p>سيتم تجهيز أدوات إدارة المواد والدروس والمدرسين والامتحانات هنا.</p>
+      <button class="main-btn" onclick="showPage('home')">
+        العودة للرئيسية
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+async function refreshUser() {
+  const { data, error } =
+    await supabaseClient.auth.getUser();
+
+  if (error || !data.user) {
+    currentUser = null;
+    return;
+  }
+
+  currentUser = data.user;
+
+  document.getElementById("accountName").textContent =
+    currentUser.user_metadata?.full_name || "طالب بسطناها";
+
+  document.getElementById("accountEmail").textContent =
+    currentUser.email || "";
+
+  const type = currentUser.user_metadata?.account_type || "student";
+
+  const typeNames = {
+    student: "طالب",
+    parent: "ولي أمر",
+    teacher: "مدرس"
+  };
+
+  document.getElementById("accountType").textContent =
+    "نوع الحساب: " + (typeNames[type] || type);
+
+  const { data: roles, error: roleError } =
+    await supabaseClient
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", currentUser.id);
+
+  const isAdmin =
+    !roleError && Array.isArray(roles) &&
+    roles.some(item => item.role === "admin");
+
+  document.getElementById("adminButton").hidden = !isAdmin;
+}
+
+async function loginUser() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const message = document.getElementById("loginMessage");
+
+  if (!email || !password) {
+    message.textContent = "اكتب البريد الإلكتروني وكلمة المرور.";
+    return;
+  }
+
+  message.textContent = "جاري تسجيل الدخول...";
+
   try {
-    const { error } = await supabaseClient.auth.signOut();
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
     if (error) throw error;
-    currentUser = null; isAdmin = false;
-    document.getElementById("accountNav").hidden = true;
-    document.getElementById("adminButton").hidden = true;
-    showPage("home");
-  } catch (err) {
-    alert("تعذر تسجيل الخروج: " + (err.message || "حدث خطأ"));
+
+    currentUser = data.user;
+    await refreshUser();
+    showPage("account");
+
+  } catch (error) {
+    message.textContent = error.message;
   }
 }
 
 supabaseClient.auth.onAuthStateChange((event, session) => {
-  currentUser = session?.user || null;
-  document.getElementById("accountNav").hidden = !currentUser;
+  if (session?.user) {
+    currentUser = session.user;
+  } else {
+    currentUser = null;
+  }
 });
+</script>
+<footer style="
+  background:#102b50;
+  color:white;
+  text-align:center;
+  padding:30px 15px;
+  margin-top:40px;
+">
+  <div class="logo" style="color:white;">
+    بسطناها <span>✦</span>
+  </div>
 
+  <p style="margin-top:10px;">
+    كل صعب بسطناه 💙
+  </p>
+
+  <p style="font-size:13px;margin-top:12px;color:#cbd9e8;">
+    جميع الحقوق محفوظة © بسطناها
+  </p>
+</footer>
+
+<script>
 async function initializeApp() {
   try {
     await refreshUser();
-    showPage(currentUser ? "account" : "home");
-  } catch (err) {
-    console.error("خطأ في تشغيل الموقع:", err);
+
+    if (currentUser) {
+      showPage("account");
+    } else {
+      showPage("home");
+    }
+  } catch (error) {
+    console.error("خطأ في تشغيل الموقع:", error);
     showPage("home");
   }
 }
+
 initializeApp();
 </script>
+
 </body>
 </html>
