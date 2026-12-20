@@ -455,6 +455,7 @@ async function loadGrades(country, stage){
 }
 
   
+
 async function loadSubjects(country, stage, grade){
   const content = document.getElementById("curriculumContent");
 
@@ -475,11 +476,41 @@ async function loadSubjects(country, stage, grade){
   content.innerHTML = "";
 
   data.forEach(item => {
-    const subject = document.createElement("div");
+    const subject = document.createElement("button");
     subject.textContent = "📘 " + item.subject_name;
+    subject.style.margin = "8px";
+    subject.onclick = () => openSubject(
+      country, stage, grade, item.subject_name
+    );
     content.appendChild(subject);
   });
 }
+
+function openSubject(country, stage, grade, subjectName){
+  const content = document.getElementById("curriculumContent");
+
+  content.innerHTML = "";
+
+  const title = document.createElement("h2");
+  title.textContent = subjectName;
+  content.appendChild(title);
+
+  const info = document.createElement("p");
+  info.textContent =
+    country + " - " + stage + " - " + grade;
+  content.appendChild(info);
+
+  const message = document.createElement("p");
+  message.textContent = "مرحبًا بك في مادة " + subjectName +
+    ". سيتم إضافة الدروس والفيديوهات هنا.";
+  content.appendChild(message);
+
+  const back = document.createElement("button");
+  back.textContent = "رجوع إلى المواد";
+  back.onclick = () => loadSubjects(country, stage, grade);
+  content.appendChild(back);
+}
+
 
 db.auth.onAuthStateChange((event,session)=>{
   if(event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED"){
