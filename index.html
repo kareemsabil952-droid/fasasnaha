@@ -601,6 +601,49 @@ async function openSubject(country, stage, grade, subjectName){
 
   loading.remove();
 
+  
+  // فيديو تجريبي من Mux
+  const testVideoButton = document.createElement("button");
+  testVideoButton.textContent = "▶️ تجربة تشغيل الفيديو";
+  testVideoButton.style.cssText =
+    "display:block;margin:15px 0;padding:12px;background:#087e91;color:white;border:0;border-radius:8px;font-size:16px;";
+
+  testVideoButton.onclick = async () => {
+    testVideoButton.textContent = "جاري تجهيز الفيديو...";
+    testVideoButton.disabled = true;
+
+    try {
+      const { data, error } = await db.functions.invoke(
+        "create-playback-token",
+        { body: {} }
+      );
+
+      if (error || !data?.playback_token) {
+        throw new Error(data?.error || error?.message || "تعذر تجهيز الفيديو");
+      }
+
+      const player = document.createElement("video");
+      player.controls = true;
+      player.playsInline = true;
+      player.style.cssText = "width:100%;max-width:700px;border-radius:12px;";
+
+      player.src =
+        "https://stream.mux.com/" +
+        data.playback_id +
+        ".m3u8?token=" +
+        encodeURIComponent(data.playback_token);
+
+      testVideoButton.after(player);
+      testVideoButton.textContent = "تم تجهيز الفيديو";
+    } catch (err) {
+      alert("تعذر تشغيل الفيديو: " + err.message);
+      testVideoButton.textContent = "▶️ تجربة تشغيل الفيديو";
+      testVideoButton.disabled = false;
+    }
+  };
+
+  content.appendChild(testVideoButton);
+
   if(!lessons || lessons.length === 0){
     const empty = document.createElement("p");
     empty.textContent = "لا توجد دروس منشورة في هذه المادة حاليًا.";
