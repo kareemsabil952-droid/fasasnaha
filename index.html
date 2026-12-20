@@ -601,6 +601,54 @@ async function saveLesson(){
     return;
   }
 
+  
+async function loadLessonsList(){
+  const content = document.getElementById("lessonsListContent");
+
+  content.textContent = "جاري تحميل الدروس...";
+
+  const {data, error} = await db
+    .from("lessons")
+    .select("id,title,description,is_published,sort_order,subject_id")
+    .order("created_at", {ascending:false});
+
+  if(error){
+    content.textContent = "حدث خطأ: " + error.message;
+    return;
+  }
+
+  content.innerHTML = "";
+
+  if(!data || data.length === 0){
+    content.textContent = "لا توجد دروس حتى الآن.";
+    return;
+  }
+
+  data.forEach(lesson => {
+    const item = document.createElement("div");
+    item.style.padding = "12px";
+    item.style.margin = "10px 0";
+    item.style.border = "1px solid #ccc";
+    item.style.borderRadius = "8px";
+
+    const title = document.createElement("h4");
+    title.textContent = lesson.title;
+    item.appendChild(title);
+
+    const status = document.createElement("p");
+    status.textContent = lesson.is_published
+      ? "منشور للطلاب"
+      : "مسودة غير منشورة";
+    item.appendChild(status);
+
+    const order = document.createElement("p");
+    order.textContent = "الترتيب: " + lesson.sort_order;
+    item.appendChild(order);
+
+    content.appendChild(item);
+  });
+}
+
   const subjectId =
     document.getElementById("lessonSubject").value;
   const title =
