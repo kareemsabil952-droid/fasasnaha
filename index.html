@@ -698,55 +698,105 @@ async function loadLessonsList(){
 
     editButton.onclick = async function(){
 
-      const {data: lessonData, error} = await db
-        .from("lessons")
-        .select("*")
-        .eq("id", lesson.id)
-        .single();
+  const {data: lessonData, error} = await db
+    .from("lessons")
+    .select("*")
+    .eq("id", lesson.id)
+    .single();
 
-      if(error){
-        alert("تعذر تحميل بيانات الدرس: " + error.message);
-        return;
-      }
+  if(error){
+    alert("تعذر تحميل بيانات الدرس: " + error.message);
+    return;
+  }
 
-      const newTitle = prompt("اسم الدرس:", lessonData.title);
-      if(newTitle === null) return;
+  const {data: subjects, error: subjectsError} = await db
+    .from("subjects")
+    .select("id,country,stage,grade,subject_name")
+    .order("id");
 
-      const newDescription = prompt("وصف الدرس:", lessonData.description || "");
-      if(newDescription === null) return;
+  if(subjectsError){
+    alert("تعذر تحميل المواد: " + subjectsError.message);
+    return;
+  }
 
-      const newVideo = prompt("رابط الفيديو:", lessonData.video_url || "");
-      if(newVideo === null) return;
+  if(!subjects || subjects.length === 0){
+    alert("لا توجد مواد متاحة.");
+    return;
+  }
 
-      const newOrder = prompt("ترتيب الدرس:", lessonData.sort_order);
-      if(newOrder === null) return;
+  const subjectList = subjects.map((s, i) =>
+    (i + 1) + "- " + s.country + " - " +
+    s.stage + " - " + s.grade + " - " +
+    s.subject_name +
+    (s.id === lessonData.subject_id ? " (المادة الحالية)" : "")
+  ).join("\n");
 
-      const published = confirm("هل تريد نشر الدرس للطلاب؟ اضغط موافق للنشر أو إلغاء لإخفائه.");
+  const choice = prompt(
+    "اختر رقم المادة الجديدة، أو اترك الخانة فارغة للاحتفاظ بالمادة الحالية:\n\n" +
+    subjectList
+  );
 
-      if(!newTitle.trim()){
-        alert("اسم الدرس لا يمكن أن يكون فارغًا.");
-        return;
-      }
+  if(choice === null) return;
 
-      const {error: updateError} = await db
-        .from("lessons")
-        .update({
-          title: newTitle.trim(),
-          description: newDescription,
-          video_url: newVideo.trim() || null,
-          sort_order: Number(newOrder),
-          is_published: published
-        })
-        .eq("id", lesson.id);
+  let newSubjectId = lessonData.subject_id;
 
-      if(updateError){
-        alert("فشل تعديل الدرس: " + updateError.message);
-        return;
-      }
+  if(choice.trim() !== ""){
+    const index = Number(choice) - 1;
 
-      alert("تم تعديل الدرس بنجاح ❤️");
-      await loadLessonsList();
-    };
+    if(!Number.isInteger(index) || index < 0 || index >= subjects.length){
+      alert("رقم المادة غير صحيح.");
+      return;
+    }
+
+    newSubjectId = subjects[index].id;
+  }
+
+  const newTitle = prompt("اسم الدرس:", lessonData.title);
+  if(newTitle === null) return;
+
+  const newDescription = prompt("وصف الدرس:", lessonData.description || "");
+  if(newDescription === null) return;
+
+  const newVideo = prompt("رابط الفيديو:", lessonData.video_url || "");
+  if(newVideo === null) return;
+
+  const newOrder = prompt("ترتيب الدرس:", lessonData.sort_order);
+  if(newOrder === null) return;
+
+  if(!newTitle.trim()){
+    alert("اسم الدرس لا يمكن أن يكون فارغًا.");
+    return;
+  }
+
+  if(newOrder.trim() === "" || !Number.isFinite(Number(newOrder))){
+    alert("اكتب رقمًا صحيحًا للترتيب.");
+    return;
+  }
+
+  const published = confirm(
+    "هل تريد نشر الدرس للطلاب؟ موافق للنشر، وإلغاء لإخفائه."
+  );
+
+  const {error: updateError} = await db
+    .from("lessons")
+    .update({
+      subject_id: newSubjectId,
+      title: newTitle.trim(),
+      description: newDescription,
+      video_url: newVideo.trim() || null,
+      sort_order: Number(newOrder),
+      is_published: published
+    })
+    .eq("id", lesson.id);
+
+  if(updateError){
+    alert("فشل تعديل الدرس: " + updateError.message);
+    return;
+  }
+
+  alert("تم تعديل الدرس ونقل المادة بنجاح ❤️");
+  await loadLessonsList();
+};
 
     item.appendChild(editButton);
 
