@@ -724,7 +724,7 @@ window.loadLessonsList = loadLessonsList;
 
     
 
-
+db.auth.onAuthStateChange((event, session) => {
     
   if(event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED"){
     setTimeout(()=>{
