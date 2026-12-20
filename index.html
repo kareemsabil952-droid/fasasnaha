@@ -247,7 +247,7 @@ footer{
 <section id="lessonsList">
   <h3>📚 الدروس التي أضفتها</h3>
 
-  <button type="button" onclick="loadLessonsList()">
+  <button type="button" onclick="window.loadLessonsList()">
     تحديث قائمة الدروس
   </button>
 
@@ -650,6 +650,7 @@ async function loadLessonsList(){
   });
 }
 
+  window.loadLessonsList = loadLessonsList;
   const subjectId =
     document.getElementById("lessonSubject").value;
   const title =
