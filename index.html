@@ -207,6 +207,43 @@ footer{
   </div>
 
   <div class="message">
+    
+<div class="admin-card">
+  <span>📖</span> إدارة الدروس
+</div>
+
+<section id="lessonsManagement">
+  <h3>إضافة درس جديد</h3>
+
+  <label>المادة والصف</label>
+  <select id="lessonSubject">
+    <option value="">اختر المادة</option>
+  </select>
+
+  <label>اسم الدرس</label>
+  <input id="lessonTitle" type="text" placeholder="اكتب اسم الدرس">
+
+  <label>وصف الدرس</label>
+  <textarea id="lessonDescription" placeholder="اكتب وصف الدرس"></textarea>
+
+  <label>رابط الفيديو</label>
+  <input id="lessonVideo" type="url" placeholder="رابط الفيديو">
+
+  <label>ترتيب الدرس</label>
+  <input id="lessonOrder" type="number" value="0">
+
+  <label>
+    <input id="lessonPublished" type="checkbox">
+    نشر الدرس للطلاب
+  </label>
+
+  <button type="button" onclick="saveLesson()">
+    حفظ الدرس
+  </button>
+
+  <p id="lessonMessage"></p>
+</section>
+
     هذه واجهة أولية للوحة الإدارة. وظائف إدارة المحتوى والطلبات سيتم ربطها لاحقًا بصلاحيات آمنة في قاعدة البيانات.
   </div>
 </section>
