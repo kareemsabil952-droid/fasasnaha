@@ -604,26 +604,7 @@ if(error){
 
 loading.remove();
 
-const testVideoButton = document.createElement("button");
-testVideoButton.textContent = "▶️ تجربة تشغيل الفيديو";
-testVideoButton.style.cssText =
-  "display:block;margin:15px 0;padding:12px;background:#087e91;color:white;border:0;border-radius:8px;font-size:16px;";
 
-testVideoButton.onclick = () => {
-  const player = document.createElement("iframe");
-
-  player.src = "https://www.youtube.com/embed/fBI0O2yyzkk";
-  player.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
-  player.setAttribute("allowfullscreen", "");
-
-  player.style.cssText =
-    "display:block;width:100%;max-width:700px;aspect-ratio:9/16;border:0;border-radius:12px;";
-
-  testVideoButton.after(player);
-  testVideoButton.remove();
-};
-
-content.appendChild(testVideoButton);
 
 if(!lessons || lessons.length === 0){
   const empty = document.createElement("p");
