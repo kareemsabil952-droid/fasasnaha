@@ -436,6 +436,7 @@ async function refreshUser(sessionOverride){
     adminPanel.classList.remove("hidden");
     accountRequestSection.classList.add("hidden");
     await loadLessonSubjects();
+    await loadLessonsList();
   }else{
     accountRequestSection.classList.remove("hidden");
   }
