@@ -690,6 +690,66 @@ async function loadLessonsList(){
     order.textContent = "الترتيب: " + lesson.sort_order;
     item.appendChild(order);
 
+        const editButton = document.createElement("button");
+    editButton.textContent = "✏️ تعديل الدرس";
+    editButton.style.background = "#e09b24";
+    editButton.style.color = "white";
+    editButton.style.marginLeft = "8px";
+
+    editButton.onclick = async function(){
+
+      const {data: lessonData, error} = await db
+        .from("lessons")
+        .select("*")
+        .eq("id", lesson.id)
+        .single();
+
+      if(error){
+        alert("تعذر تحميل بيانات الدرس: " + error.message);
+        return;
+      }
+
+      const newTitle = prompt("اسم الدرس:", lessonData.title);
+      if(newTitle === null) return;
+
+      const newDescription = prompt("وصف الدرس:", lessonData.description || "");
+      if(newDescription === null) return;
+
+      const newVideo = prompt("رابط الفيديو:", lessonData.video_url || "");
+      if(newVideo === null) return;
+
+      const newOrder = prompt("ترتيب الدرس:", lessonData.sort_order);
+      if(newOrder === null) return;
+
+      const published = confirm("هل تريد نشر الدرس للطلاب؟ اضغط موافق للنشر أو إلغاء لإخفائه.");
+
+      if(!newTitle.trim()){
+        alert("اسم الدرس لا يمكن أن يكون فارغًا.");
+        return;
+      }
+
+      const {error: updateError} = await db
+        .from("lessons")
+        .update({
+          title: newTitle.trim(),
+          description: newDescription,
+          video_url: newVideo.trim() || null,
+          sort_order: Number(newOrder),
+          is_published: published
+        })
+        .eq("id", lesson.id);
+
+      if(updateError){
+        alert("فشل تعديل الدرس: " + updateError.message);
+        return;
+      }
+
+      alert("تم تعديل الدرس بنجاح ❤️");
+      await loadLessonsList();
+    };
+
+    item.appendChild(editButton);
+
     const deleteButton = document.createElement("button");
     deleteButton.textContent = "🗑️ حذف الدرس";
     deleteButton.style.background = "#dc3545";
