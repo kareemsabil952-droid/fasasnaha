@@ -19,106 +19,182 @@ body{
   background:#f3f7fc;
   color:#172b4d;
 }
+
 header{
-  background:linear-gradient(135deg,#102b50,#087e91);
+  background:linear-gradient(135deg,#102b50,#087e91,#12b8ae);
   color:white;
   text-align:center;
-  padding:30px 15px;
+  padding:38px 15px;
+  border-radius:0 0 30px 30px;
+  box-shadow:0 8px 25px #087e9133;
+  position:relative;
+  overflow:hidden;
+  animation:welcome 1s ease;
 }
-header h1{font-size:34px;margin:0 0 10px}
-header p{margin:0;font-size:17px}
+header h1{
+  font-size:36px;
+  margin:0 0 12px;
+  text-shadow:0 3px 8px #0003;
+}
+header p{margin:0;font-size:18px}
+
 nav{
-  background:#fff;
-  padding:14px;
+  background:white;
+  padding:16px;
   text-align:center;
-  box-shadow:0 2px 8px #0001;
+  box-shadow:0 4px 15px #102b5012;
+  border-radius:0 0 18px 18px;
 }
 nav a{
   color:#087e91;
   text-decoration:none;
   font-weight:bold;
   margin:0 12px;
+  display:inline-block;
+  transition:.25s;
 }
-main{max-width:900px;margin:25px auto;padding:15px}
+nav a:hover{
+  color:#e9a523;
+  transform:translateY(-3px);
+}
+
+main{
+  max-width:1100px;
+  margin:25px auto;
+  padding:15px;
+}
+
 section,.panel{
-  background:white;
-  padding:22px;
+  background:linear-gradient(145deg,#fff,#f5fbff);
+  padding:24px;
   margin-bottom:20px;
-  border-radius:15px;
-  box-shadow:0 4px 15px #0000000d;
+  border-radius:20px;
+  box-shadow:0 6px 22px #102b5010;
+  border:1px solid #e4f1f5;
+  animation:fadeUp .6s ease both;
 }
-h2{color:#087e91;margin-top:0}
+
+h2{
+  color:#087e91;
+  margin-top:0;
+}
+
 input,select{
   width:100%;
   padding:13px;
   margin:8px 0 14px;
-  border:1px solid #ccd6e2;
-  border-radius:9px;
+  border:1px solid #ccdce5;
+  border-radius:12px;
   font-size:16px;
+  transition:.25s;
 }
+input:focus,select:focus{
+  outline:none;
+  border-color:#087e91;
+  box-shadow:0 0 0 4px #087e911c;
+}
+
 button{
-  background:#087e91;
+  background:linear-gradient(135deg,#087e91,#10a9a5);
   color:white;
   border:0;
   padding:13px 20px;
-  border-radius:9px;
+  border-radius:12px;
   font-size:16px;
   cursor:pointer;
   margin:5px 0;
+  box-shadow:0 4px 12px #087e912b;
+  transition:transform .2s,box-shadow .2s;
 }
-button:hover{background:#075e70}
-button.logout{background:#a33}
+button:hover{
+  transform:translateY(-3px);
+  box-shadow:0 7px 18px #087e9140;
+}
+button:active{transform:scale(.97)}
+button.logout{
+  background:linear-gradient(135deg,#a33,#d65353);
+}
+
 .hidden{display:none!important}
+
 .message{
-  padding:12px;
-  border-radius:8px;
+  padding:13px;
+  border-radius:12px;
   margin-top:12px;
-  background:#eef7fa;
+  background:#eaf8fa;
   overflow-wrap:anywhere;
+  border-right:4px solid #10a9a5;
 }
+
 .admin-grid{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
-  gap:12px;
+  gap:15px;
 }
 .admin-card{
-  background:#f0f7fa;
-  padding:20px;
-  border-radius:12px;
+  background:linear-gradient(145deg,#effbfc,#fff8e8);
+  padding:22px;
+  border-radius:18px;
   text-align:center;
   font-weight:bold;
   border:1px solid #dceaf0;
+  transition:.25s;
+}
+.admin-card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 9px 20px #087e9120;
 }
 .admin-card span{
   display:block;
-  font-size:30px;
+  font-size:34px;
   margin-bottom:10px;
 }
+
 .country-grid{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
-  gap:10px;
+  gap:12px;
 }
 .country{
-  background:#f0f7fa;
-  padding:15px;
-  border-radius:10px;
+  background:linear-gradient(145deg,#eaf9fa,#fff5df);
+  padding:17px;
+  border-radius:14px;
   text-align:center;
   font-weight:bold;
+  border:1px solid #dceaf0;
+  transition:.25s;
 }
+.country:hover{
+  transform:translateY(-4px) scale(1.02);
+  box-shadow:0 8px 18px #087e9120;
+}
+
 footer{
   text-align:center;
-  padding:25px;
-  background:#102b50;
+  padding:28px;
+  background:linear-gradient(135deg,#102b50,#087e91);
   color:white;
   margin-top:30px;
+  border-radius:25px 25px 0 0;
 }
-</style>
-</head>
 
-<body>
+@keyframes welcome{
+  from{opacity:0;transform:translateY(-15px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(15px)}
+  to{opacity:1;transform:translateY(0)}
+}
 
-<header>
+@media(max-width:600px){
+  header{padding:28px 12px}
+  header h1{font-size:29px}
+  nav a{margin:7px;font-size:14px}
+  main{padding:10px}
+  section,.panel{padding:17px}
+}
+
   <h1>بسطناها</h1>
   <p>كل صعب بسطناه</p>
   <p>منصتك التعليمية لكل المراحل</p>
