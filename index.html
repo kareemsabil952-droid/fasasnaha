@@ -226,8 +226,15 @@ footer{
   <label>وصف الدرس</label>
   <textarea id="lessonDescription" placeholder="اكتب وصف الدرس"></textarea>
 
-  <label>رابط الفيديو</label>
-  <input id="lessonVideo" type="url" placeholder="رابط الفيديو">
+  <label>رابط الفيديو (اختياري)</label>
+<input id="lessonVideo" type="url" placeholder="رابط فيديو موجود">
+
+<label>أو اختر فيديو من هاتفك</label>
+<input
+  id="lessonVideoFile"
+  type="file"
+  accept="video/*"
+>
 
   <label>ترتيب الدرس</label>
   <input id="lessonOrder" type="number" value="0">
