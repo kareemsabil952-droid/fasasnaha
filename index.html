@@ -8,6 +8,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+  <script src="https://cdn.jsdelivr.net/npm/@mux/mux-player" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <style>
 *{box-sizing:border-box}
@@ -623,26 +624,17 @@ async function openSubject(country, stage, grade, subjectName){
         throw new Error(data?.error || error?.message || "تعذر تجهيز الفيديو");
       }
 
-      const player = document.createElement("video");
-      player.controls = true;
-      player.playsInline = true;
-      player.style.cssText = "width:100%;max-width:700px;border-radius:12px;";
+      
+const player = document.createElement("mux-player");
 
-      const videoUrl =
-  "https://stream.mux.com/" +
-  data.playback_id +
-  ".m3u8?token=" +
-  encodeURIComponent(data.playback_token);
+player.setAttribute("playback-id", data.playback_id);
+player.setAttribute("playback-token", data.playback_token);
+player.setAttribute("controls", "");
+player.setAttribute("playsinline", "");
 
-if (window.Hls && Hls.isSupported()) {
-  const hls = new Hls();
-  hls.loadSource(videoUrl);
-  hls.attachMedia(player);
-} else if (player.canPlayType("application/vnd.apple.mpegurl")) {
-  player.src = videoUrl;
-} else {
-  throw new Error("المتصفح لا يدعم تشغيل الفيديو");
-}
+player.style.cssText =
+  "display:block;width:100%;max-width:700px;aspect-ratio:9/16;border-radius:12px;";
+
 
       testVideoButton.after(player);
       testVideoButton.textContent = "تم تجهيز الفيديو";
