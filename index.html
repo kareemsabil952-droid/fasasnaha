@@ -8,6 +8,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <style>
 *{box-sizing:border-box}
 body{
@@ -627,11 +628,21 @@ async function openSubject(country, stage, grade, subjectName){
       player.playsInline = true;
       player.style.cssText = "width:100%;max-width:700px;border-radius:12px;";
 
-      player.src =
-        "https://stream.mux.com/" +
-        data.playback_id +
-        ".m3u8?token=" +
-        encodeURIComponent(data.playback_token);
+      const videoUrl =
+  "https://stream.mux.com/" +
+  data.playback_id +
+  ".m3u8?token=" +
+  encodeURIComponent(data.playback_token);
+
+if (window.Hls && Hls.isSupported()) {
+  const hls = new Hls();
+  hls.loadSource(videoUrl);
+  hls.attachMedia(player);
+} else if (player.canPlayType("application/vnd.apple.mpegurl")) {
+  player.src = videoUrl;
+} else {
+  throw new Error("المتصفح لا يدعم تشغيل الفيديو");
+}
 
       testVideoButton.after(player);
       testVideoButton.textContent = "تم تجهيز الفيديو";
