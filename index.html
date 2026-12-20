@@ -1028,12 +1028,16 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
   </p>
 </footer>
 
-<script>
 async function initializeApp() {
   try {
     await refreshUser();
 
-    showPage("home");
+    if (currentUser) {
+      showPage("account");
+    } else {
+      showPage("home");
+    }
+
   } catch (error) {
     console.error("خطأ في تشغيل الموقع:", error);
     showPage("home");
@@ -1041,7 +1045,6 @@ async function initializeApp() {
 }
 
 initializeApp();
-</script>
 
 </body>
 </html>
