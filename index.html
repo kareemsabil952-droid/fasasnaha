@@ -674,60 +674,119 @@ async function loadLessonSubjects(){
 }
 
 
+
 async function saveLesson(){
   const message = document.getElementById("lessonMessage");
+  const fileInput = document.getElementById("lessonVideoFile");
+  const file = fileInput ? fileInput.files[0] : null;
+
   message.textContent = "جاري الحفظ...";
 
-  const {data: isAdmin, error: adminError} =
-    await db.rpc("is_admin");
+  try {
+    const {data: isAdmin, error: adminError} =
+      await db.rpc("is_admin");
 
-  if(adminError || isAdmin !== true){
-    message.textContent = "غير مسموح لك بإضافة الدروس.";
-    return;
+    if(adminError || isAdmin !== true){
+      message.textContent = "غير مسموح لك بإضافة الدروس.";
+      return;
+    }
+
+    const subjectId =
+      document.getElementById("lessonSubject").value;
+    const title =
+      document.getElementById("lessonTitle").value.trim();
+    const description =
+      document.getElementById("lessonDescription").value.trim();
+    const videoUrl =
+      document.getElementById("lessonVideo").value.trim();
+    const sortOrder =
+      Number(document.getElementById("lessonOrder").value);
+    const published =
+      document.getElementById("lessonPublished").checked;
+
+    if(!subjectId || !title){
+      message.textContent = "اختر المادة واكتب اسم الدرس.";
+      return;
+    }
+
+    if(file && videoUrl){
+      message.textContent = "اختر فيديو من الهاتف أو اكتب رابطًا، وليس الاثنين.";
+      return;
+    }
+
+    if(!Number.isFinite(sortOrder)){
+      message.textContent = "اكتب رقمًا صحيحًا للترتيب.";
+      return;
+    }
+
+    const {data: lesson, error} = await db.from("lessons")
+      .insert({
+        subject_id: Number(subjectId),
+        title: title,
+        description: description,
+        video_url: videoUrl || null,
+        sort_order: sortOrder,
+        is_published: file ? false : published
+      })
+      .select("id")
+      .single();
+
+    if(error){
+      message.textContent = "فشل حفظ الدرس: " + error.message;
+      return;
+    }
+
+    if(file){
+      message.textContent = "جاري تجهيز رفع الفيديو...";
+
+      const {data: uploadData, error: uploadError} =
+        await db.functions.invoke("create-mux-upload", {
+          body: {lesson_id: lesson.id}
+        });
+
+      if(uploadError || !uploadData?.upload_url){
+        message.textContent =
+          "تم حفظ الدرس، لكن تعذر تجهيز رفع الفيديو.";
+        await loadLessonsList();
+        return;
+      }
+
+      message.textContent = "جاري رفع الفيديو إلى Mux...";
+
+      const response = await fetch(uploadData.upload_url, {
+        method: "PUT",
+        body: file
+      });
+
+      if(!response.ok){
+        message.textContent =
+          "تم حفظ الدرس، لكن فشل رفع الفيديو. كود الخطأ: " +
+          response.status;
+        await loadLessonsList();
+        return;
+      }
+
+      message.textContent =
+        "تم رفع الفيديو، وجاري معالجته. لن يظهر للطلاب حتى تكتمل المعالجة.";
+    }else{
+      message.textContent = "تم حفظ الدرس بنجاح ❤️";
+    }
+
+    document.getElementById("lessonTitle").value = "";
+    document.getElementById("lessonDescription").value = "";
+    document.getElementById("lessonVideo").value = "";
+    if(fileInput) fileInput.value = "";
+    document.getElementById("lessonOrder").value = "0";
+    document.getElementById("lessonPublished").checked = false;
+
+    await loadLessonsList();
+
+  } catch(error) {
+    console.error(error);
+    message.textContent = "حدث خطأ أثناء الحفظ أو رفع الفيديو.";
   }
-
-  const subjectId =
-    document.getElementById("lessonSubject").value;
-  const title =
-    document.getElementById("lessonTitle").value.trim();
-  const description =
-    document.getElementById("lessonDescription").value.trim();
-  const videoUrl =
-    document.getElementById("lessonVideo").value.trim();
-  const sortOrder =
-    Number(document.getElementById("lessonOrder").value);
-  const published =
-    document.getElementById("lessonPublished").checked;
-
-  if(!subjectId || !title){
-    message.textContent = "اختر المادة واكتب اسم الدرس.";
-    return;
-  }
-
-  const {error} = await db.from("lessons").insert({
-    subject_id: Number(subjectId),
-    title: title,
-    description: description,
-    video_url: videoUrl || null,
-    sort_order: sortOrder,
-    is_published: published
-  });
-
-  if(error){
-    message.textContent = "فشل الحفظ: " + error.message;
-    return;
-  }
-
-  message.textContent = "تم حفظ الدرس بنجاح ❤️";
-
-  document.getElementById("lessonTitle").value = "";
-  document.getElementById("lessonDescription").value = "";
-  document.getElementById("lessonVideo").value = "";
-  document.getElementById("lessonOrder").value = "0";
-  document.getElementById("lessonPublished").checked = false;
-
-  await loadLessonsList();
 }
+
 
 
 async function loadLessonsList(){
