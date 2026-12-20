@@ -549,6 +549,85 @@ function openSubject(country, stage, grade, subjectName){
 }
 
 
+  
+async function loadLessonSubjects(){
+  const select = document.getElementById("lessonSubject");
+  select.innerHTML = '<option value="">اختر المادة</option>';
+
+  const {data, error} = await db
+    .from("subjects")
+    .select("id,country,stage,grade,subject_name")
+    .order("id");
+
+  if(error){
+    document.getElementById("lessonMessage").textContent =
+      "تعذر تحميل المواد: " + error.message;
+    return;
+  }
+
+  data.forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.id;
+    option.textContent =
+      item.country + " - " + item.stage + " - " +
+      item.grade + " - " + item.subject_name;
+    select.appendChild(option);
+  });
+}
+
+async function saveLesson(){
+  const message = document.getElementById("lessonMessage");
+  message.textContent = "جاري الحفظ...";
+
+  const {data: isAdmin, error: adminError} =
+    await db.rpc("is_admin");
+
+  if(adminError || isAdmin !== true){
+    message.textContent = "غير مسموح لك بإضافة الدروس.";
+    return;
+  }
+
+  const subjectId =
+    document.getElementById("lessonSubject").value;
+  const title =
+    document.getElementById("lessonTitle").value.trim();
+  const description =
+    document.getElementById("lessonDescription").value.trim();
+  const videoUrl =
+    document.getElementById("lessonVideo").value.trim();
+  const sortOrder =
+    Number(document.getElementById("lessonOrder").value);
+  const published =
+    document.getElementById("lessonPublished").checked;
+
+  if(!subjectId || !title){
+    message.textContent = "اختر المادة واكتب اسم الدرس.";
+    return;
+  }
+
+  const {error} = await db.from("lessons").insert({
+    subject_id: Number(subjectId),
+    title: title,
+    description: description,
+    video_url: videoUrl || null,
+    sort_order: sortOrder,
+    is_published: published
+  });
+
+  if(error){
+    message.textContent = "فشل الحفظ: " + error.message;
+    return;
+  }
+
+  message.textContent = "تم حفظ الدرس بنجاح ❤️";
+
+  document.getElementById("lessonTitle").value = "";
+  document.getElementById("lessonDescription").value = "";
+  document.getElementById("lessonVideo").value = "";
+  document.getElementById("lessonOrder").value = "0";
+  document.getElementById("lessonPublished").checked = false;
+}
+
 db.auth.onAuthStateChange((event,session)=>{
   if(event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED"){
     setTimeout(()=>{
