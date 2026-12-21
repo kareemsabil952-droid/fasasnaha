@@ -847,6 +847,57 @@ async function saveCurriculumImportBatch() {
   }
 }
 
+async function approveCurriculumImport() {
+  const approveButton = document.getElementById("approveCurriculumImportButton");
+
+  if (!curriculumImportBatchId) {
+    showMessage(
+      "curriculumImportMessage",
+      "لا توجد دفعة جاهزة للاعتماد. اعمل معاينة للملف أولاً.",
+      true
+    );
+    return;
+  }
+
+  approveButton.disabled = true;
+
+  try {
+    const { data, error } = await db.rpc(
+      "approve_curriculum_import",
+      {
+        p_batch_id: curriculumImportBatchId
+      }
+    );
+
+    if (error) {
+      throw error;
+    }
+
+    const result = Array.isArray(data) ? data[0] : data;
+
+    showMessage(
+      "curriculumImportMessage",
+      "تم اعتماد المناهج بنجاح. تمت إضافة " +
+      result.inserted_count +
+      " مادة، وتخطي " +
+      result.skipped_count +
+      " صف مكرر أو موجود مسبقاً."
+    );
+
+    curriculumImportRows = [];
+    curriculumImportBatchId = null;
+
+  } catch (error) {
+    showMessage(
+      "curriculumImportMessage",
+      "تعذر اعتماد المناهج: " + error.message,
+      true
+    );
+
+    approveButton.disabled = false;
+  }
+}
+
   
 async function login(){
   const email = document.getElementById("email").value.trim();
