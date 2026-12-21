@@ -11,7 +11,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@mux/mux-player" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-  <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>>
+  <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
@@ -761,36 +761,7 @@ async function previewCurriculumImport() {
 
       return;
     }
-  const extractedText = rows
-    .map(row => row.text)
-    .filter(Boolean)
-    .join("\n");
-
-  if (!extractedText.trim()) {
-    throw new Error("لم يتم استخراج نص من ملف PDF.");
-  }
-
-  const pdfPreview = document.createElement("textarea");
-  pdfPreview.value = extractedText;
-  pdfPreview.readOnly = true;
-  pdfPreview.style.width = "100%";
-  pdfPreview.style.minHeight = "300px";
-  pdfPreview.style.direction = "rtl";
-
-  preview.appendChild(pdfPreview);
-
-  curriculumImportRows = [];
-  curriculumImportBatchId = null;
-  approveButton.disabled = true;
-
-  showMessage(
-    "curriculumImportMessage",
-    "تم استخراج النص من PDF. راجعه؛ لن يتم اعتماد أي بيانات قبل تنظيمها."
-  );
-
-  return;
-}
-
+  
 
     if (!Array.isArray(rows) || rows.length === 0) {
       throw new Error("الملف لا يحتوي على بيانات قابلة للقراءة.");
