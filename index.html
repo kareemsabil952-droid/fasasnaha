@@ -378,6 +378,36 @@ footer{
     <div class="admin-card"><span>🛡️</span>المديرون المساعدون</div>
   </div>
 
+  <section id="curriculumImportSection" class="admin-card">
+  <h3>📥 استيراد المناهج للدول الخمس</h3>
+
+  <p>
+    ارفع ملف المناهج بصيغة CSV أو Excel، وراجع البيانات قبل اعتمادها.
+  </p>
+
+  <label for="curriculumImportFile">اختيار ملف المناهج</label>
+  <input
+    id="curriculumImportFile"
+    type="file"
+    accept=".csv,.xlsx,.xls"
+  >
+
+  <button type="button" onclick="previewCurriculumImport()">
+    معاينة الملف
+  </button>
+
+  <div id="curriculumImportMessage"></div>
+  <div id="curriculumImportPreview"></div>
+
+  <button
+    type="button"
+    id="approveCurriculumImportButton"
+    onclick="approveCurriculumImport()"
+    disabled
+  >
+    اعتماد وإضافة المناهج
+  </button>
+</section>
   <div class="message">
     
 <div class="admin-card">
@@ -446,6 +476,9 @@ footer{
   بسطناها © 2026 — كل صعب بسطناه
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
 <script>
 const SUPABASE_URL = "https://ldalibjvlxtlqtpstoef.supabase.co";
 
@@ -463,7 +496,24 @@ function showMessage(id, message, error=false){
   el.style.background = error ? "#ffecec" : "#eef7fa";
   el.style.color = error ? "#a33" : "#17566b";
 }
+// إعداد مكتبة PDF
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
 
+// الدول المسموح باستيراد مناهجها
+const IMPORT_COUNTRIES = [
+  "مصر",
+  "السعودية",
+  "الكويت",
+  "قطر",
+  "الإمارات"
+];
+
+// بيانات ملف الاستيراد الحالي
+let curriculumImportRows = [];
+let curriculumImportBatchId = null;
 async function signup(){
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
@@ -492,7 +542,246 @@ async function signup(){
   );
 }
 
+async function readCurriculumFile(file) {
+  const extension = file.name.split(".").pop().toLowerCase();
 
+  if (extension === "csv" || extension === "xlsx" || extension === "xls") {
+    const buffer = await file.arrayBuffer();
+
+    const workbook = XLSX.read(buffer, {
+      type: "array"
+    });
+
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+
+    return XLSX.utils.sheet_to_json(sheet, {
+      defval: "",
+      raw: false
+    });
+  }
+
+  if (extension === "pdf") {
+    return await readCurriculumPDF(file);
+  }
+
+  throw new Error("صيغة الملف غير مدعومة.");
+}
+
+  async function readCurriculumPDF(file) {
+  const buffer = await file.arrayBuffer();
+
+  const pdf = await pdfjsLib.getDocument({
+    data: buffer
+  }).promise;
+
+  let fullText = "";
+
+  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+    const page = await pdf.getPage(pageNumber);
+
+    const content = await page.getTextContent();
+
+    let pageText = content.items
+      .map(item => item.str)
+      .join(" ");
+
+    // لو الصفحة نصية نستخدم النص المستخرج
+    if (pageText.trim().length < 20) {
+      const viewport = page.getViewport({ scale: 2 });
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+
+      await page.render({
+        canvasContext: context,
+        viewport: viewport
+      }).promise;
+
+      const result = await Tesseract.recognize(
+        canvas,
+        "ara+eng"
+      );
+
+      pageText = result.data.text;
+    }
+
+    fullText += "\n" + pageText;
+  }
+
+  return fullText
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(Boolean)
+    .map(line => ({ text: line }));
+}
+
+  function normalizeCurriculumRow(row) {
+  const getValue = (...names) => {
+    for (const name of names) {
+      const key = Object.keys(row).find(
+        k => k.trim().toLowerCase() === name.toLowerCase()
+      );
+
+      if (key && String(row[key]).trim()) {
+        return String(row[key]).trim();
+      }
+    }
+
+    return "";
+  };
+
+  return {
+    country: getValue("country", "الدولة"),
+    stage: getValue("stage", "المرحلة"),
+    grade: getValue("grade", "الصف"),
+    track: getValue("track", "المسار"),
+    subject_name: getValue(
+      "subject_name",
+      "subject",
+      "المادة",
+      "اسم المادة"
+    )
+  };
+}
+  function validateCurriculumRows(rows) {
+  const errors = [];
+  const validRows = [];
+  const seen = new Set();
+
+  rows.forEach((originalRow, index) => {
+    const row = normalizeCurriculumRow(originalRow);
+    const rowNumber = index + 2;
+
+    if (!IMPORT_COUNTRIES.includes(row.country)) {
+      errors.push("السطر " + rowNumber + ": الدولة غير صحيحة.");
+      return;
+    }
+
+    if (!row.stage || !row.grade || !row.subject_name) {
+      errors.push("السطر " + rowNumber + ": المرحلة أو الصف أو المادة ناقصة.");
+      return;
+    }
+
+    row.track = row.track || null;
+
+    const key = [
+      row.country,
+      row.stage,
+      row.grade,
+      row.track || "",
+      row.subject_name
+    ].join("|");
+
+    if (seen.has(key)) {
+      errors.push("السطر " + rowNumber + ": مادة مكررة داخل الملف.");
+      return;
+    }
+
+    seen.add(key);
+    validRows.push(row);
+  });
+
+  return { validRows, errors };
+}
+  async function previewCurriculumImport() {
+  const fileInput = document.getElementById("curriculumImportFile");
+  const message = document.getElementById("curriculumImportMessage");
+  const preview = document.getElementById("curriculumImportPreview");
+  const approveButton = document.getElementById("approveCurriculumImportButton");
+
+  curriculumImportRows = [];
+  curriculumImportBatchId = null;
+  approveButton.disabled = true;
+  preview.innerHTML = "";
+
+  const file = fileInput.files[0];
+
+  if (!file) {
+    showMessage("curriculumImportMessage", "اختار ملف المناهج أولاً.", true);
+    return;
+  }
+
+  try {
+    const rows = await readCurriculumFile(file);
+
+    if (!Array.isArray(rows) || rows.length === 0) {
+      throw new Error("الملف لا يحتوي على بيانات قابلة للقراءة.");
+    }
+
+    const validation = validateCurriculumRows(rows);
+
+if (validation.errors.length > 0) {
+  curriculumImportRows = [];
+  approveButton.disabled = true;
+
+  preview.textContent = validation.errors.join("\n");
+
+  showMessage(
+    "curriculumImportMessage",
+    "يوجد أخطاء في الملف. راجع البيانات وصححها.",
+    true
+  );
+
+  return;
+}
+
+curriculumImportRows = validation.validRows;
+
+if (curriculumImportRows.length === 0) {
+  throw new Error("لا توجد بيانات صالحة للاستيراد.");
+}
+    message.textContent = "تمت قراءة الملف. راجع البيانات قبل الاعتماد.";
+    message.classList.remove("hidden");
+
+    const table = document.createElement("table");
+    table.style.width = "100%";
+    table.style.borderCollapse = "collapse";
+
+    const headers = Object.keys(curriculumImportRows[0]);
+
+    const headerRow = document.createElement("tr");
+
+    headers.forEach(header => {
+      const th = document.createElement("th");
+      th.textContent = header;
+      th.style.border = "1px solid #ccc";
+      th.style.padding = "8px";
+      headerRow.appendChild(th);
+    });
+
+    table.appendChild(headerRow);
+
+    curriculumImportRows.slice(0, 20).forEach(row => {
+      const tr = document.createElement("tr");
+
+      headers.forEach(header => {
+        const td = document.createElement("td");
+        td.textContent = row[header] ?? "";
+        td.style.border = "1px solid #ccc";
+        td.style.padding = "8px";
+        tr.appendChild(td);
+      });
+
+      table.appendChild(tr);
+    });
+
+    preview.appendChild(table);
+
+    message.textContent +=
+      " عدد الصفوف: " + rows.length +
+      ". المعروض أول 20 صفاً فقط.";
+
+  } catch (error) {
+    curriculumImportRows = [];
+    showMessage(
+      "curriculumImportMessage",
+      "تعذر قراءة الملف: " + error.message,
+      true
+    );
+  }
+}
 async function login(){
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
