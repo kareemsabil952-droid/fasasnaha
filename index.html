@@ -728,8 +728,69 @@ async function previewCurriculumImport() {
     return;
   }
 
-  try {
+    try {
     const rows = await readCurriculumFile(file);
+
+    if (file.name.toLowerCase().endsWith(".pdf")) {
+      const extractedText = rows
+        .map(row => row.text)
+        .filter(Boolean)
+        .join("\n");
+
+      if (!extractedText.trim()) {
+        throw new Error("لم يتم استخراج نص من ملف PDF.");
+      }
+
+      const pdfPreview = document.createElement("textarea");
+      pdfPreview.value = extractedText;
+      pdfPreview.readOnly = true;
+      pdfPreview.style.width = "100%";
+      pdfPreview.style.minHeight = "300px";
+      pdfPreview.style.direction = "rtl";
+
+      preview.appendChild(pdfPreview);
+
+      curriculumImportRows = [];
+      curriculumImportBatchId = null;
+      approveButton.disabled = true;
+
+      showMessage(
+        "curriculumImportMessage",
+        "تم استخراج النص من PDF. راجعه؛ لن يتم اعتماد أي بيانات قبل تنظيمها."
+      );
+
+      return;
+    }
+  const extractedText = rows
+    .map(row => row.text)
+    .filter(Boolean)
+    .join("\n");
+
+  if (!extractedText.trim()) {
+    throw new Error("لم يتم استخراج نص من ملف PDF.");
+  }
+
+  const pdfPreview = document.createElement("textarea");
+  pdfPreview.value = extractedText;
+  pdfPreview.readOnly = true;
+  pdfPreview.style.width = "100%";
+  pdfPreview.style.minHeight = "300px";
+  pdfPreview.style.direction = "rtl";
+
+  preview.appendChild(pdfPreview);
+
+  curriculumImportRows = [];
+  curriculumImportBatchId = null;
+  approveButton.disabled = true;
+
+  showMessage(
+    "curriculumImportMessage",
+    "تم استخراج النص من PDF. راجعه؛ لن يتم اعتماد أي بيانات قبل تنظيمها."
+  );
+
+  return;
+}
+
 
     if (!Array.isArray(rows) || rows.length === 0) {
       throw new Error("الملف لا يحتوي على بيانات قابلة للقراءة.");
