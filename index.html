@@ -411,6 +411,54 @@ footer{
     اعتماد وإضافة المناهج
   </button>
 </section>
+  
+<section id="studentPdfManagement" class="admin-card">
+  <h3>📄 إدارة ملفات PDF للطلاب</h3>
+  <p>رفع ملفات الكتب والمذكرات PDF وربطها بالمادة والصف.</p>
+
+  <label>عنوان الملف</label>
+  <input id="studentPdfTitle" type="text" placeholder="اكتب اسم الملف">
+
+  <label>الدولة</label>
+  <select id="studentPdfCountry">
+    <option value="">اختر الدولة</option>
+    <option value="مصر">مصر</option>
+    <option value="السعودية">السعودية</option>
+    <option value="الإمارات">الإمارات</option>
+    <option value="قطر">قطر</option>
+    <option value="الكويت">الكويت</option>
+  </select>
+
+  <label>المرحلة الدراسية</label>
+  <select id="studentPdfStage">
+    <option value="">اختر المرحلة</option>
+  </select>
+
+  <label>الصف الدراسي</label>
+  <select id="studentPdfGrade">
+    <option value="">اختر الصف</option>
+  </select>
+
+  <label>المسار</label>
+  <select id="studentPdfTrack">
+    <option value="">مشترك / بدون مسار</option>
+  </select>
+
+  <label>المادة</label>
+  <select id="studentPdfSubject">
+    <option value="">اختر المادة</option>
+  </select>
+
+  <label>ملف PDF</label>
+  <input id="studentPdfFile" type="file" accept=".pdf,application/pdf">
+
+  <button type="button" onclick="uploadStudentPdf()">
+    رفع ملف PDF
+  </button>
+
+  <div id="studentPdfMessage" class="message"></div>
+</section>
+
   <div class="message">
     
 <div class="admin-card">
@@ -1123,6 +1171,43 @@ async function loadStages(country){
   });
 }
 
+document.getElementById("studentPdfCountry").addEventListener("change", async function(){
+  const country = this.value;
+  const stageSelect = document.getElementById("studentPdfStage");
+
+  stageSelect.innerHTML = '<option value="">جاري تحميل المراحل...</option>';
+  document.getElementById("studentPdfGrade").innerHTML = '<option value="">اختر الصف</option>';
+  document.getElementById("studentPdfTrack").innerHTML = '<option value="">مشترك / بدون مسار</option>';
+  document.getElementById("studentPdfSubject").innerHTML = '<option value="">اختر المادة</option>';
+
+  if(!country){
+    stageSelect.innerHTML = '<option value="">اختر المرحلة</option>';
+    return;
+  }
+
+  const {data, error} = await db
+    .from("subjects")
+    .select("stage")
+    .eq("country", country);
+
+  if(error){
+    stageSelect.innerHTML = '<option value="">حدث خطأ في التحميل</option>';
+    return;
+  }
+
+  const stages = [...new Set(data.map(item => item.stage).filter(Boolean))];
+
+  stageSelect.innerHTML = '<option value="">اختر المرحلة</option>';
+
+  stages.forEach(stage => {
+    const option = document.createElement("option");
+    option.value = stage;
+    option.textContent = stage;
+    stageSelect.appendChild(option);
+  });
+});
+
+  
 async function loadGrades(country, stage){
   const content = document.getElementById("curriculumContent");
 
@@ -1172,6 +1257,43 @@ async function loadGrades(country, stage){
 
 
 
+document.getElementById("studentPdfStage").addEventListener("change", async function(){
+  const country = document.getElementById("studentPdfCountry").value;
+  const stage = this.value;
+  const gradeSelect = document.getElementById("studentPdfGrade");
+
+  gradeSelect.innerHTML = '<option value="">جاري تحميل الصفوف...</option>';
+  document.getElementById("studentPdfTrack").innerHTML = '<option value="">مشترك / بدون مسار</option>';
+  document.getElementById("studentPdfSubject").innerHTML = '<option value="">اختر المادة</option>';
+
+  if(!country || !stage){
+    gradeSelect.innerHTML = '<option value="">اختر الصف</option>';
+    return;
+  }
+
+  const {data, error} = await db
+    .from("subjects")
+    .select("grade")
+    .eq("country", country)
+    .eq("stage", stage);
+
+  if(error){
+    gradeSelect.innerHTML = '<option value="">حدث خطأ في التحميل</option>';
+    return;
+  }
+
+  const grades = [...new Set(data.map(item => item.grade).filter(Boolean))];
+
+  gradeSelect.innerHTML = '<option value="">اختر الصف</option>';
+
+  grades.forEach(grade => {
+    const option = document.createElement("option");
+    option.value = grade;
+    option.textContent = grade;
+    gradeSelect.appendChild(option);
+  });
+});
+
 async function loadTracks(country, stage, grade){
   const content = document.getElementById("curriculumContent");
 
@@ -1209,6 +1331,92 @@ async function loadTracks(country, stage, grade){
 }
 
 
+document.getElementById("studentPdfGrade").addEventListener("change", async function(){
+  const country = document.getElementById("studentPdfCountry").value;
+  const stage = document.getElementById("studentPdfStage").value;
+  const grade = this.value;
+
+  const trackSelect = document.getElementById("studentPdfTrack");
+  const subjectSelect = document.getElementById("studentPdfSubject");
+
+  trackSelect.innerHTML = '<option value="">مشترك / بدون مسار</option>';
+  subjectSelect.innerHTML = '<option value="">اختر المادة</option>';
+
+  if(!country || !stage || !grade) return;
+
+  const {data, error} = await db
+    .from("education_tracks")
+    .select("track_name")
+    .eq("country", country)
+    .order("id");
+
+  if(error){
+    alert("حدث خطأ في تحميل المسارات: " + error.message);
+    return;
+  }
+
+  (data || []).forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.track_name;
+    option.textContent = item.track_name;
+    trackSelect.appendChild(option);
+  });
+});
+
+
+document.getElementById("studentPdfTrack").addEventListener("change", async function(){
+  await loadStudentPdfSubjects();
+});
+
+document.getElementById("studentPdfGrade").addEventListener("change", async function(){
+  await loadStudentPdfSubjects();
+});
+
+async function loadStudentPdfSubjects(){
+  const country = document.getElementById("studentPdfCountry").value;
+  const stage = document.getElementById("studentPdfStage").value;
+  const grade = document.getElementById("studentPdfGrade").value;
+  const track = document.getElementById("studentPdfTrack").value;
+
+  const subjectSelect = document.getElementById("studentPdfSubject");
+  subjectSelect.innerHTML = '<option value="">جاري تحميل المواد...</option>';
+
+  if(!country || !stage || !grade){
+    subjectSelect.innerHTML = '<option value="">اختر المادة</option>';
+    return;
+  }
+
+  let query = db
+    .from("subjects")
+    .select("subject_name,track")
+    .eq("country", country)
+    .eq("stage", stage)
+    .eq("grade", grade);
+
+  if(track){
+    query = query.or(`track.eq.${track},track.is.null`);
+  }else{
+    query = query.is("track", null);
+  }
+
+  const {data, error} = await query.order("subject_name");
+
+  if(error){
+    subjectSelect.innerHTML = '<option value="">حدث خطأ في التحميل</option>';
+    return;
+  }
+
+  subjectSelect.innerHTML = '<option value="">اختر المادة</option>';
+
+  const subjects = [...new Set((data || []).map(item => item.subject_name).filter(Boolean))];
+
+  subjects.forEach(subject => {
+    const option = document.createElement("option");
+    option.value = subject;
+    option.textContent = subject;
+    subjectSelect.appendChild(option);
+  });
+}
 
 async function loadSubjects(country, stage, grade, track = null){
   const content = document.getElementById("curriculumContent");
@@ -1332,7 +1540,6 @@ if(!lessons || lessons.length === 0){
   const empty = document.createElement("p");
   empty.textContent = "لا توجد دروس منشورة في هذه المادة حاليًا.";
   content.appendChild(empty);
-  return;
 }
 
 lessons.forEach(lesson => {
@@ -1397,9 +1604,75 @@ if(lesson.video_url){
 }
 
 
-  content.appendChild(card);
+    content.appendChild(card);
 });
 
+// ملفات PDF الخاصة بالمادة
+const pdfTitle = document.createElement("h3");
+pdfTitle.textContent = "📄 ملفات PDF للمادة";
+content.appendChild(pdfTitle);
+
+const pdfLoading = document.createElement("p");
+pdfLoading.textContent = "جاري تحميل ملفات PDF...";
+  let pdfQuery = db
+  .from("student_pdf_files")
+  .select("id,title,file_path,track")
+  .eq("country", country)
+  .eq("stage", stage)
+  .eq("grade", grade)
+  .eq("subject_name", subjectName);
+
+if(track){
+  pdfQuery = pdfQuery.or(`track.eq.${track},track.is.null`);
+}else{
+  pdfQuery = pdfQuery.is("track", null);
+}
+
+const {data: pdfFiles, error: pdfError} = await pdfQuery
+  .order("created_at", {ascending:false});
+
+if(pdfError){
+  pdfLoading.textContent = "حدث خطأ في تحميل ملفات PDF.";
+  console.error(pdfError);
+  return;
+}
+
+pdfLoading.remove();
+
+if(!pdfFiles || pdfFiles.length === 0){
+  const emptyPdf = document.createElement("p");
+  emptyPdf.textContent = "لا توجد ملفات PDF مضافة لهذه المادة حاليًا.";
+  content.appendChild(emptyPdf);
+}
+  for(const pdf of (pdfFiles || [])){
+  const {data: signed, error: signedError} = await db.storage
+    .from("student-pdfs")
+    .createSignedUrl(pdf.file_path, 3600);
+
+  const pdfCard = document.createElement("div");
+  pdfCard.style.cssText =
+    "background:#fff;padding:15px;margin:12px 0;border-radius:12px;border:1px solid #dceaf0;";
+
+  const pdfName = document.createElement("p");
+  pdfName.textContent = "📄 " + pdf.title;
+  pdfCard.appendChild(pdfName);
+
+  if(signedError || !signed?.signedUrl){
+    const unavailable = document.createElement("p");
+    unavailable.textContent = "تعذر فتح هذا الملف حاليًا.";
+    pdfCard.appendChild(unavailable);
+  }else{
+    const pdfLink = document.createElement("a");
+    pdfLink.textContent = "📥 فتح / تحميل ملف PDF";
+    pdfLink.href = signed.signedUrl;
+    pdfLink.target = "_blank";
+    pdfLink.rel = "noopener noreferrer";
+    pdfCard.appendChild(pdfLink);
+  }
+
+  content.appendChild(pdfCard);
+}
+content.appendChild(pdfLoading);
 
 }
   
@@ -1543,6 +1816,84 @@ async function saveLesson(){
   }
 }
 
+
+async function uploadStudentPdf(){
+  const message = document.getElementById("studentPdfMessage");
+  const file = document.getElementById("studentPdfFile").files[0];
+
+  const title = document.getElementById("studentPdfTitle").value.trim();
+  const country = document.getElementById("studentPdfCountry").value;
+  const stage = document.getElementById("studentPdfStage").value;
+  const grade = document.getElementById("studentPdfGrade").value;
+  const track = document.getElementById("studentPdfTrack").value;
+  const subject = document.getElementById("studentPdfSubject").value;
+
+  message.textContent = "جاري التحقق...";
+
+  try {
+    const {data: isAdmin, error: adminError} =
+      await db.rpc("is_admin");
+
+    if(adminError || isAdmin !== true){
+      message.textContent = "غير مسموح لك برفع الملفات.";
+      return;
+    }
+
+    if(!file || !file.name.toLowerCase().endsWith(".pdf")){
+      message.textContent = "اختر ملف PDF صحيح.";
+      return;
+    }
+
+    if(!country || !stage || !grade || !subject){
+      message.textContent = "أكمل اختيار الدولة والمرحلة والصف والمادة.";
+      return;
+    }
+
+    const fileTitle = title || file.name.replace(/\.pdf$/i, "");
+    const filePath = `${crypto.randomUUID()}.pdf`;
+
+    message.textContent = "جاري رفع ملف PDF...";
+
+    const {error: uploadError} = await db.storage
+      .from("student-pdfs")
+      .upload(filePath, file, {
+        contentType: "application/pdf",
+        upsert: false
+      });
+
+    if(uploadError){
+      message.textContent = "فشل رفع الملف: " + uploadError.message;
+      return;
+    }
+
+    const {error: saveError} = await db
+      .from("student_pdf_files")
+      .insert({
+        title: fileTitle,
+        file_path: filePath,
+        country: country,
+        stage: stage,
+        grade: grade,
+        track: track || null,
+        subject_name: subject
+      });
+
+    if(saveError){
+      await db.storage.from("student-pdfs").remove([filePath]);
+      message.textContent = "تم رفع الملف لكن فشل حفظ بياناته: " + saveError.message;
+      return;
+    }
+
+    message.textContent = "تم رفع ملف PDF وحفظه بنجاح ❤️";
+
+    document.getElementById("studentPdfTitle").value = "";
+    document.getElementById("studentPdfFile").value = "";
+
+  } catch(error) {
+    console.error(error);
+    message.textContent = "حدث خطأ أثناء رفع ملف PDF.";
+  }
+}
 
 
 async function loadLessonsList(){
