@@ -788,6 +788,66 @@ async function previewCurriculumImport() {
   }
 }
 
+async function saveCurriculumImportBatch() {
+  const message = document.getElementById("curriculumImportMessage");
+  const approveButton = document.getElementById("approveCurriculumImportButton");
+
+  if (!curriculumImportRows.length) {
+    showMessage(
+      "curriculumImportMessage",
+      "اعمل معاينة للملف أولاً.",
+      true
+    );
+    return;
+  }
+
+  approveButton.disabled = true;
+  message.textContent = "جاري حفظ بيانات الاستيراد...";
+
+  try {
+    const batchId = crypto.randomUUID();
+
+    const rowsToSave = curriculumImportRows.map(row => ({
+      batch_id: batchId,
+      country: row.country,
+      stage: row.stage,
+      grade: row.grade,
+      track: row.track || null,
+      subject_name: row.subject_name
+    }));
+
+    for (let i = 0; i < rowsToSave.length; i += 200) {
+      const chunk = rowsToSave.slice(i, i + 200);
+
+      const { error } = await db
+        .from("curriculum_import_staging")
+        .insert(chunk);
+
+      if (error) {
+        throw error;
+      }
+    }
+
+    curriculumImportBatchId = batchId;
+
+    message.textContent =
+      "تم حفظ " + rowsToSave.length +
+      " صفاً بنجاح. يمكنك الآن اعتماد المناهج.";
+
+    approveButton.disabled = false;
+
+  } catch (error) {
+    curriculumImportBatchId = null;
+
+    showMessage(
+      "curriculumImportMessage",
+      "تعذر حفظ البيانات: " + error.message,
+      true
+    );
+  }
+}
+
+  
 async function login(){
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
