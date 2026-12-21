@@ -389,7 +389,7 @@ footer{
   <input
     id="curriculumImportFile"
     type="file"
-    accept=".csv,.xlsx,.xls"
+    accept=".csv,.xlsx,.xls,.pdf"
   >
 
   <button type="button" onclick="previewCurriculumImport()">
@@ -685,7 +685,8 @@ async function readCurriculumFile(file) {
 
   return { validRows, errors };
 }
-  async function previewCurriculumImport() {
+  
+async function previewCurriculumImport() {
   const fileInput = document.getElementById("curriculumImportFile");
   const message = document.getElementById("curriculumImportMessage");
   const preview = document.getElementById("curriculumImportPreview");
@@ -712,35 +713,29 @@ async function readCurriculumFile(file) {
 
     const validation = validateCurriculumRows(rows);
 
-if (validation.errors.length > 0) {
-  curriculumImportRows = [];
-  approveButton.disabled = true;
+    if (validation.errors.length > 0) {
+      preview.textContent = validation.errors.join("\n");
 
-  preview.textContent = validation.errors.join("\n");
+      showMessage(
+        "curriculumImportMessage",
+        "يوجد أخطاء في الملف. راجع البيانات وصححها.",
+        true
+      );
 
-  showMessage(
-    "curriculumImportMessage",
-    "يوجد أخطاء في الملف. راجع البيانات وصححها.",
-    true
-  );
+      return;
+    }
 
-  return;
-}
+    curriculumImportRows = validation.validRows;
 
-curriculumImportRows = validation.validRows;
-
-if (curriculumImportRows.length === 0) {
-  throw new Error("لا توجد بيانات صالحة للاستيراد.");
-}
-    message.textContent = "تمت قراءة الملف. راجع البيانات قبل الاعتماد.";
-    message.classList.remove("hidden");
+    if (curriculumImportRows.length === 0) {
+      throw new Error("لا توجد بيانات صالحة للاستيراد.");
+    }
 
     const table = document.createElement("table");
     table.style.width = "100%";
     table.style.borderCollapse = "collapse";
 
     const headers = Object.keys(curriculumImportRows[0]);
-
     const headerRow = document.createElement("tr");
 
     headers.forEach(header => {
@@ -769,12 +764,22 @@ if (curriculumImportRows.length === 0) {
 
     preview.appendChild(table);
 
-    message.textContent +=
-      " عدد الصفوف: " + rows.length +
+    message.textContent =
+      "تمت قراءة الملف بنجاح. عدد الصفوف: " +
+      curriculumImportRows.length +
       ". المعروض أول 20 صفاً فقط.";
+
+    message.classList.remove("hidden");
+
+    // لا نفعّل الاعتماد إلا بعد تجهيز الدفعة وحفظها في قاعدة البيانات.
+    approveButton.disabled = true;
 
   } catch (error) {
     curriculumImportRows = [];
+    curriculumImportBatchId = null;
+    approveButton.disabled = true;
+    preview.innerHTML = "";
+
     showMessage(
       "curriculumImportMessage",
       "تعذر قراءة الملف: " + error.message,
@@ -782,6 +787,7 @@ if (curriculumImportRows.length === 0) {
     );
   }
 }
+
 async function login(){
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
