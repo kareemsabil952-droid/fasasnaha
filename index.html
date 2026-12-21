@@ -570,26 +570,38 @@ async function readCurriculumFile(file) {
   throw new Error("صيغة الملف غير مدعومة.");
 }
 
-  async function readCurriculumPDF(file) {
+  
+async function readCurriculumPDF(file) {
   const buffer = await file.arrayBuffer();
 
   const pdf = await pdfjsLib.getDocument({
     data: buffer
   }).promise;
 
-  let fullText = "";
+  let allPages = [];
 
   for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
     const page = await pdf.getPage(pageNumber);
-
     const content = await page.getTextContent();
 
-    let pageText = content.items
-      .map(item => item.str)
-      .join(" ");
+    let pageText = "";
+    let lastY = null;
 
-    // لو الصفحة نصية نستخدم النص المستخرج
-    if (pageText.trim().length < 20) {
+    content.items.forEach(item => {
+      const currentY = item.transform[5];
+
+      if (lastY !== null && Math.abs(currentY - lastY) > 3) {
+        pageText += "\n";
+      } else {
+        pageText += " ";
+      }
+
+      pageText += item.str;
+      lastY = currentY;
+    });
+
+    // استخدام OCR إذا كانت الصفحة صورة أو النص المستخرج قليلًا
+    if (pageText.trim().length < 50) {
       const viewport = page.getViewport({ scale: 2 });
       const canvas = document.createElement("canvas");
       const context = canvas.getContext("2d");
@@ -610,7 +622,15 @@ async function readCurriculumFile(file) {
       pageText = result.data.text;
     }
 
-    fullText += "\n" + pageText;
+    allPages.push(
+      "صفحة " + pageNumber + "\n" + pageText
+    );
+  }
+
+  const fullText = allPages.join("\n\n");
+
+  if (!fullText.trim()) {
+    throw new Error("لم يتم استخراج نص من ملف PDF.");
   }
 
   return fullText
@@ -619,6 +639,7 @@ async function readCurriculumFile(file) {
     .filter(Boolean)
     .map(line => ({ text: line }));
 }
+
 
   function normalizeCurriculumRow(row) {
   const getValue = (...names) => {
