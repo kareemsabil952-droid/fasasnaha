@@ -687,14 +687,21 @@ async function loadGrades(country, stage){
 
     button.onclick = () => {
       if(
-        country === "السعودية" &&
-        stage === "الثانوية" &&
-        (grade === "الصف الثاني" || grade === "الصف الثالث")
-      ){
-        loadTracks(country, stage, grade);
-      } else {
-        loadSubjects(country, stage, grade);
-      }
+  (
+    country === "السعودية" &&
+    stage === "الثانوية" &&
+    (grade === "الصف الثاني" || grade === "الصف الثالث")
+  ) ||
+  (
+    country === "الإمارات" &&
+    stage === "الثانوية" &&
+    ["الصف التاسع", "الصف العاشر", "الصف الحادي عشر", "الصف الثاني عشر"].includes(grade)
+  )
+){
+  loadTracks(country, stage, grade);
+} else {
+  loadSubjects(country, stage, grade);
+}
     };
 
     content.appendChild(button);
