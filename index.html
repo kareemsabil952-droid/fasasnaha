@@ -771,8 +771,8 @@ async function previewCurriculumImport() {
 
     message.classList.remove("hidden");
 
-    // لا نفعّل الاعتماد إلا بعد تجهيز الدفعة وحفظها في قاعدة البيانات.
     approveButton.disabled = true;
+await saveCurriculumImportBatch();
 
   } catch (error) {
     curriculumImportRows = [];
