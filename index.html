@@ -194,6 +194,76 @@ footer{
   main{padding:10px}
   section,.panel{padding:17px}
 }
+  /* احتفال تسجيل الدخول */
+.celebration-overlay{
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  pointer-events:none;
+  overflow:hidden;
+}
+
+.celebration-message{
+  position:fixed;
+  top:35%;
+  left:50%;
+  transform:translate(-50%,-50%) scale(.5);
+  background:linear-gradient(135deg,#7041a5,#a16bd2);
+  color:white;
+  padding:20px 30px;
+  border-radius:25px;
+  font-size:24px;
+  font-weight:bold;
+  text-align:center;
+  box-shadow:0 0 35px #d6aaff;
+  animation:celebrateMessage 3s ease forwards;
+  z-index:100000;
+}
+
+@keyframes celebrateMessage{
+  20%{transform:translate(-50%,-50%) scale(1.1)}
+  35%{transform:translate(-50%,-50%) scale(1)}
+  85%{opacity:1}
+  100%{transform:translate(-50%,-80%) scale(.8);opacity:0}
+}
+
+.celebration-balloon{
+  position:absolute;
+  bottom:-130px;
+  width:45px;
+  height:58px;
+  border-radius:50% 50% 45% 45%;
+  animation:balloonRise 5s ease-in forwards;
+}
+
+.celebration-balloon::after{
+  content:"";
+  position:absolute;
+  width:1px;
+  height:65px;
+  background:#aaa;
+  top:57px;
+  left:50%;
+}
+
+@keyframes balloonRise{
+  0%{transform:translateY(0) rotate(-8deg);opacity:0}
+  10%{opacity:1}
+  50%{transform:translateY(-50vh) rotate(8deg)}
+  100%{transform:translateY(-120vh) rotate(-10deg);opacity:0}
+}
+
+.celebration-confetti{
+  position:absolute;
+  top:-20px;
+  width:10px;
+  height:15px;
+  animation:confettiFall 4s linear forwards;
+}
+
+@keyframes confettiFall{
+  to{transform:translateY(110vh) rotate(900deg);opacity:0}
+}
 </style>
 
 </head>
@@ -423,6 +493,7 @@ async function signup(){
   );
 }
 
+
 async function login(){
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
@@ -441,8 +512,10 @@ async function login(){
     showMessage("authMessage",error.message,true);
   }else{
     await refreshUser();
+    startLoginCelebration();
   }
 }
+
 
 async function logout(){
   const {error} = await db.auth.signOut();
@@ -1107,7 +1180,43 @@ async function loadLessonsList(){
 
 window.loadLessonsList = loadLessonsList;
 
-    
+    function startLoginCelebration(){
+
+  const overlay = document.createElement("div");
+  overlay.className = "celebration-overlay";
+
+  const message = document.createElement("div");
+  message.className = "celebration-message";
+  message.textContent = "🎉 أهلاً بيك في بسطناها! 🎉";
+
+  overlay.appendChild(message);
+
+  const colors = ["#7041a5","#d4af37","#ff6b6b","#4ecdc4","#ff9f43"];
+
+  for(let i = 0; i < 18; i++){
+    const balloon = document.createElement("div");
+    balloon.className = "celebration-balloon";
+    balloon.style.left = Math.random() * 100 + "%";
+    balloon.style.background = colors[i % colors.length];
+    balloon.style.animationDelay = Math.random() * 2 + "s";
+    overlay.appendChild(balloon);
+  }
+
+  for(let i = 0; i < 80; i++){
+    const confetti = document.createElement("div");
+    confetti.className = "celebration-confetti";
+    confetti.style.left = Math.random() * 100 + "%";
+    confetti.style.background = colors[i % colors.length];
+    confetti.style.animationDelay = Math.random() * 2 + "s";
+    overlay.appendChild(confetti);
+  }
+
+  document.body.appendChild(overlay);
+
+  setTimeout(()=>{
+    overlay.remove();
+  },7000);
+}
 
 db.auth.onAuthStateChange((event, session) => {
     
