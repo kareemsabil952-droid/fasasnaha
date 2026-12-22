@@ -577,7 +577,7 @@ let curriculumImportBatchId = null;
 async function signup(){
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
-  alert("البريد: " + email + "\nطول كلمة المرور: " + password.length);
+  
   const country = document.getElementById("signupCountry").value;
 
   if(!email || !password){
@@ -601,10 +601,11 @@ async function signup(){
     }
   });
 
-  if(error){
-    showMessage("authMessage",error.message,true);
-    return;
-  }
+ if(error){
+  alert("خطأ التسجيل: " + error.message);
+  showMessage("authMessage",error.message,true);
+  return;
+}
 
   showMessage(
     "authMessage",
