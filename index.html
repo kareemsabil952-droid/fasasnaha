@@ -514,6 +514,41 @@ footer{
   <p id="lessonMessage"></p>
 </section>
     
+</section>
+
+<section id="lessonPricingManagement">
+  <h3>💰 إدارة أسعار الدروس</h3>
+<button type="button" onclick="loadPriceLessons()">
+  تحميل الدروس
+</button>
+  <label>اختر الدرس</label>
+  <select id="priceLesson">
+    <option value="">اختر الدرس</option>
+  </select>
+
+  <label>سعر الدرس</label>
+  <input
+    id="lessonPriceAmount"
+    type="number"
+    min="0"
+    step="0.001"
+    placeholder="اكتب سعر الدرس"
+  >
+
+  <p>عملة الدرس: <strong id="lessonPriceCurrency">لم يتم تحديدها</strong></p>
+
+  <label>
+    <input id="lessonPriceActive" type="checkbox" checked>
+    تفعيل سعر الدرس
+  </label>
+
+  <button type="button" onclick="saveLessonPrice()">
+    حفظ السعر
+  </button>
+
+  <div id="lessonPriceMessage" class="message hidden"></div>
+</section>
+
 <section id="lessonsList">
   <h3>📚 الدروس التي أضفتها</h3>
 
@@ -2163,6 +2198,233 @@ db.auth.onAuthStateChange((event, session) => {
 });
 
 refreshUser();
+  
+// =====================================
+// إدارة أسعار الدروس
+// =====================================
+
+function getLessonCurrency(country) {
+  const currencies = {
+    "مصر": "EGP",
+    "السعودية": "SAR",
+    "الإمارات": "AED",
+    "قطر": "QAR",
+    "الكويت": "KWD"
+  };
+
+  return currencies[country] || null;
+}
+
+
+// تحميل الدروس للمدير
+async function loadPriceLessons() {
+  const select = document.getElementById("priceLesson");
+
+  select.innerHTML = '<option value="">جاري تحميل الدروس...</option>';
+
+  try {
+    const { data: admin, error: adminError } =
+      await db.rpc("is_admin");
+
+    if (adminError || !admin) {
+      throw new Error("هذه الخاصية متاحة للمدير فقط.");
+    }
+
+    const { data: lessons, error } = await db
+      .from("lessons")
+      .select(`
+        id,
+        title,
+        subject_id,
+        subjects (
+          country,
+          stage,
+          grade,
+          subject_name,
+          track
+        )
+      `)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    select.innerHTML =
+      '<option value="">اختر الدرس</option>';
+
+    if (!lessons || lessons.length === 0) {
+      showMessage(
+        "lessonPriceMessage",
+        "لا توجد دروس حالياً.",
+        true
+      );
+      return;
+    }
+
+    for (const lesson of lessons) {
+      const subject = Array.isArray(lesson.subjects)
+        ? lesson.subjects[0]
+        : lesson.subjects;
+
+      if (!subject) continue;
+
+      const currency = getLessonCurrency(subject.country);
+
+      if (!currency) continue;
+
+      const option = document.createElement("option");
+
+      option.value = lesson.id;
+      option.textContent =
+        lesson.title + " - " +
+        subject.subject_name + " - " +
+        subject.country;
+
+      option.dataset.currency = currency;
+
+      select.appendChild(option);
+    }
+
+    select.onchange = loadSelectedLessonPrice;
+
+    if (select.options.length > 1) {
+      select.selectedIndex = 1;
+      await loadSelectedLessonPrice();
+    }
+
+    showMessage(
+      "lessonPriceMessage",
+      "تم تحميل الدروس بنجاح."
+    );
+
+  } catch (error) {
+    select.innerHTML =
+      '<option value="">تعذر تحميل الدروس</option>';
+
+    showMessage(
+      "lessonPriceMessage",
+      error.message,
+      true
+    );
+  }
+}
+
+
+// تحميل سعر الدرس المختار
+async function loadSelectedLessonPrice() {
+  const select = document.getElementById("priceLesson");
+  const amountInput = document.getElementById("lessonPriceAmount");
+  const currencyLabel = document.getElementById("lessonPriceCurrency");
+  const activeCheckbox = document.getElementById("lessonPriceActive");
+
+  const lessonId = select.value;
+  const option = select.options[select.selectedIndex];
+
+  amountInput.value = "";
+  activeCheckbox.checked = true;
+
+  if (!lessonId || !option) {
+    currencyLabel.textContent = "لم يتم تحديدها";
+    return;
+  }
+
+  currencyLabel.textContent = option.dataset.currency;
+
+  const { data, error } = await db
+    .from("lesson_prices")
+    .select("amount,currency_code,is_active")
+    .eq("lesson_id", lessonId)
+    .maybeSingle();
+
+  if (error) {
+    showMessage("lessonPriceMessage", error.message, true);
+    return;
+  }
+
+  if (data) {
+    amountInput.value = data.amount;
+    activeCheckbox.checked = data.is_active;
+    currencyLabel.textContent = data.currency_code;
+  }
+}
+
+
+// حفظ سعر الدرس
+async function saveLessonPrice() {
+  const select = document.getElementById("priceLesson");
+  const amountInput = document.getElementById("lessonPriceAmount");
+  const activeCheckbox = document.getElementById("lessonPriceActive");
+
+  const lessonId = select.value;
+  const amount = Number(amountInput.value);
+  const option = select.options[select.selectedIndex];
+
+  if (!lessonId || !option) {
+    showMessage(
+      "lessonPriceMessage",
+      "اختار الدرس أولاً.",
+      true
+    );
+    return;
+  }
+
+  const currency = option.dataset.currency;
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    showMessage(
+      "lessonPriceMessage",
+      "اكتب سعراً صحيحاً أكبر من صفر.",
+      true
+    );
+    return;
+  }
+
+  const decimals = currency === "KWD" ? 3 : 2;
+
+  if (Number(amount.toFixed(decimals)) !== amount) {
+    showMessage(
+      "lessonPriceMessage",
+      "عدد الخانات العشرية غير مناسب للعملة " + currency,
+      true
+    );
+    return;
+  }
+
+  try {
+    const { data: admin, error: adminError } =
+      await db.rpc("is_admin");
+
+    if (adminError || !admin) {
+      throw new Error("غير مسموح لك بتعديل الأسعار.");
+    }
+
+    const { error } = await db
+      .from("lesson_prices")
+      .upsert({
+        lesson_id: lessonId,
+        amount: amount,
+        currency_code: currency,
+        is_active: activeCheckbox.checked,
+        updated_at: new Date().toISOString()
+      }, {
+        onConflict: "lesson_id"
+      });
+
+    if (error) throw error;
+
+    showMessage(
+      "lessonPriceMessage",
+      "تم حفظ سعر الدرس بنجاح."
+    );
+
+  } catch (error) {
+    showMessage(
+      "lessonPriceMessage",
+      "تعذر حفظ السعر: " + error.message,
+      true
+    );
+  }
+}
+
 </script>
 
 </body>
