@@ -1105,8 +1105,12 @@ async function refreshUser(sessionOverride){
   if(!user){
     authBox.classList.remove("hidden");
     userBox.classList.add("hidden");
+
+    document.getElementById("curriculum").style.display = "none";
+    document.getElementById("curriculumContent").innerHTML = "";
+
     return;
-  }
+}
 
   authBox.classList.add("hidden");
   userBox.classList.remove("hidden");
@@ -1138,7 +1142,13 @@ async function loadStages(country){
   const curriculum = document.getElementById("curriculum");
   const title = document.getElementById("curriculumTitle");
   const content = document.getElementById("curriculumContent");
+const {data: sessionData} = await db.auth.getSession();
 
+if(!sessionData.session){
+  curriculum.style.display = "none";
+  content.innerHTML = "";
+  return;
+}
   title.textContent = "مراحل التعليم في " + country;
   content.textContent = "جاري تحميل المراحل...";
   curriculum.style.display = "block";
