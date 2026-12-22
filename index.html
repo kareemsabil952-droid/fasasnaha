@@ -1901,10 +1901,10 @@ async function loadLessonsList(){
 
   content.textContent = "جاري تحميل الدروس...";
 
-  const {data, error} = await db
-    .from("lessons")
-    .select("id,country,stage,grade,subject_name,track")
-    .order("created_at", {ascending:false});
+const {data, error} = await db
+  .from("lessons")
+  .select("id,subject_id,title,description,video_url,sort_order,is_published,created_at")
+  .order("created_at", {ascending:false});
 
   if(error){
     content.textContent = "حدث خطأ: " + error.message;
@@ -1960,7 +1960,7 @@ async function loadLessonsList(){
 
   const {data: subjects, error: subjectsError} = await db
     .from("subjects")
-    .select("id,country,stage,grade,subject_name")
+    .select("id,country,stage,grade,subject_name,track")
     .order("id");
 
   if(subjectsError){
