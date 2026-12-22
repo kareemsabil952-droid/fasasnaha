@@ -1105,7 +1105,8 @@ async function refreshUser(sessionOverride){
   if(!user){
     authBox.classList.remove("hidden");
     userBox.classList.add("hidden");
-
+document.getElementById("countries").style.display = "none";
+    document.getElementById("countries").style.display = "block";
     document.getElementById("curriculum").style.display = "none";
     document.getElementById("curriculumContent").innerHTML = "";
 
