@@ -1207,6 +1207,7 @@ document.getElementById("countries").style.display = "none";
     accountRequestSection.classList.add("hidden");
     await loadLessonSubjects();
     await loadLessonsList();
+    await loadAccountRequests();
   }else{
     accountRequestSection.classList.remove("hidden");
   }
@@ -2469,6 +2470,113 @@ async function sendAccountRequest() {
     );
   }
             }
+  // تحميل طلبات الحسابات
+async function loadAccountRequests() {
+  const list = document.getElementById("accountRequestsList");
+
+  list.textContent = "جاري تحميل الطلبات...";
+
+  try {
+    const { data: admin, error: adminError } = await db.rpc("is_admin");
+
+    if (adminError || !admin) {
+      throw new Error("هذه الخاصية متاحة للمدير فقط.");
+    }
+
+    const { data, error } = await db
+      .from("account_type_requests")
+      .select(`
+        id,
+        user_id,
+        requested_type,
+        status,
+        created_at,
+        profiles (
+          full_name,
+          country
+        )
+      `)
+      .in("requested_type", ["parent", "teacher"])
+      .eq("status", "pending")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    list.innerHTML = "";
+
+    if (!data || data.length === 0) {
+      list.textContent = "لا توجد طلبات معلقة حالياً.";
+      return;
+    }
+
+    for (const request of data) {
+      const profile = Array.isArray(request.profiles)
+        ? request.profiles[0]
+        : request.profiles;
+
+      const card = document.createElement("div");
+      card.className = "admin-card";
+
+      const title = document.createElement("h4");
+      title.textContent =
+        profile?.full_name || "مستخدم بدون اسم";
+
+      const details = document.createElement("p");
+      details.textContent =
+        "النوع: " +
+        (request.requested_type === "teacher" ? "مدرس" : "ولي أمر") +
+        " | الدولة: " + (profile?.country || "غير محددة");
+
+      const approve = document.createElement("button");
+      approve.textContent = "موافقة";
+      approve.onclick = () => processAccountRequest(
+        request.id,
+        "approve"
+      );
+
+      const reject = document.createElement("button");
+      reject.textContent = "رفض";
+      reject.onclick = () => processAccountRequest(
+        request.id,
+        "reject"
+      );
+
+      card.append(title, details, approve, reject);
+      list.appendChild(card);
+    }
+
+  } catch (error) {
+    list.textContent = "تعذر تحميل الطلبات: " + error.message;
+  }
+}
+  // تنفيذ الموافقة أو الرفض
+async function processAccountRequest(requestId, action) {
+  const functionName = action === "approve"
+    ? "approve_account_request"
+    : "reject_account_request";
+
+  try {
+    const { data, error } = await db.rpc(functionName, {
+      p_request_id: requestId
+    });
+
+    if (error) throw error;
+
+    showMessage(
+      "accountRequestsMessage",
+      data.message || "تم تنفيذ العملية بنجاح."
+    );
+
+    await loadAccountRequests();
+
+  } catch (error) {
+    showMessage(
+      "accountRequestsMessage",
+      "تعذر تنفيذ العملية: " + error.message,
+      true
+    );
+  }
+}
 </script>
 
 </body>
