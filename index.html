@@ -516,7 +516,7 @@ footer{
     
 </section>
 
-<section id="lessonPricingManagement">
+<section id="lessonPricingManagement" class="admin-only hidden">
   <h3>💰 إدارة أسعار الدروس</h3>
 <button type="button" onclick="loadPriceLessons()">
   تحميل الدروس
@@ -549,7 +549,7 @@ footer{
   <div id="lessonPriceMessage" class="message hidden"></div>
 </section>
 
-<section id="lessonsList">
+<section id="lessonsList" class="admin-only hidden">
   <h3>📚 الدروس التي أضفتها</h3>
 
 <button type="button" onclick="window.loadLessonsList()">
@@ -1157,7 +1157,9 @@ async function refreshUser(sessionOverride){
   const accountRequestSection = document.getElementById("accountRequestSection");
 
   adminPanel.classList.add("hidden");
-
+document.querySelectorAll(".admin-only").forEach(section => {
+  section.classList.add("hidden");
+});
   if(!user){
     authBox.classList.remove("hidden");
     userBox.classList.add("hidden");
@@ -1186,6 +1188,9 @@ document.getElementById("countries").style.display = "none";
   }
 
   if(isAdmin === true){
+    document.querySelectorAll(".admin-only").forEach(section => {
+  section.classList.remove("hidden");
+});
     adminPanel.classList.remove("hidden");
     accountRequestSection.classList.add("hidden");
     await loadLessonSubjects();
