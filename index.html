@@ -2429,7 +2429,34 @@ async function saveLessonPrice() {
     );
   }
 }
+// طلب نوع الحساب
+async function sendAccountRequest() {
+  const accountType = document.getElementById("accountType").value;
 
+  try {
+    const { data, error } = await db.rpc("request_account_type", {
+      p_requested_type: accountType
+    });
+
+    if (error) throw error;
+
+    showMessage(
+      "requestMessage",
+      data.message || "تم تنفيذ الطلب بنجاح."
+    );
+
+    if (accountType === "student") {
+      document.getElementById("accountRequestSection").classList.add("hidden");
+    }
+
+  } catch (error) {
+    showMessage(
+      "requestMessage",
+      "تعذر تنفيذ الطلب: " + error.message,
+      true
+    );
+  }
+            }
 </script>
 
 </body>
