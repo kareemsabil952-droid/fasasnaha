@@ -577,6 +577,7 @@ let curriculumImportBatchId = null;
 async function signup(){
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
+  alert("البريد: " + email + "\nطول كلمة المرور: " + password.length);
   const country = document.getElementById("signupCountry").value;
 
   if(!email || !password){
