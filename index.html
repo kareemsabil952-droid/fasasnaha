@@ -1208,8 +1208,32 @@ document.getElementById("countries").style.display = "none";
     await loadLessonSubjects();
     await loadLessonsList();
     await loadAccountRequests();
-  }else{
-    accountRequestSection.classList.remove("hidden");
+    }else{
+
+    const { data: roles, error: rolesError } = await db
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id);
+
+    if(rolesError){
+      console.error("Roles error:", rolesError.message);
+      showMessage(
+        "requestMessage",
+        "تعذر التحقق من نوع الحساب: " + rolesError.message,
+        true
+      );
+      return;
+    }
+
+    const hasAccountType = (roles || []).some(r =>
+      ["student", "parent", "teacher"].includes(r.role)
+    );
+
+    if(hasAccountType){
+      accountRequestSection.classList.add("hidden");
+    }else{
+      accountRequestSection.classList.remove("hidden");
+    }
   }
 }
 
