@@ -2473,7 +2473,6 @@ async function sendAccountRequest() {
   // تحميل طلبات الحسابات
 async function loadAccountRequests() {
   const list = document.getElementById("accountRequestsList");
-
   list.textContent = "جاري تحميل الطلبات...";
 
   try {
@@ -2485,17 +2484,7 @@ async function loadAccountRequests() {
 
     const { data, error } = await db
       .from("account_type_requests")
-      .select(`
-        id,
-        user_id,
-        requested_type,
-        status,
-        created_at,
-        profiles (
-          full_name,
-          country
-        )
-      `)
+      .select("id,user_id,requested_type,status,created_at")
       .in("requested_type", ["parent", "teacher"])
       .eq("status", "pending")
       .order("created_at", { ascending: false });
@@ -2509,17 +2498,28 @@ async function loadAccountRequests() {
       return;
     }
 
+    const userIds = [...new Set(data.map(r => r.user_id))];
+
+    const { data: profiles, error: profileError } = await db
+      .from("profiles")
+      .select("id,full_name,country")
+      .in("id", userIds);
+
+    if (profileError) throw profileError;
+
+    const profileMap = {};
+    (profiles || []).forEach(p => {
+      profileMap[p.id] = p;
+    });
+
     for (const request of data) {
-      const profile = Array.isArray(request.profiles)
-        ? request.profiles[0]
-        : request.profiles;
+      const profile = profileMap[request.user_id];
 
       const card = document.createElement("div");
       card.className = "admin-card";
 
       const title = document.createElement("h4");
-      title.textContent =
-        profile?.full_name || "مستخدم بدون اسم";
+      title.textContent = profile?.full_name || "مستخدم بدون اسم";
 
       const details = document.createElement("p");
       details.textContent =
@@ -2529,17 +2529,13 @@ async function loadAccountRequests() {
 
       const approve = document.createElement("button");
       approve.textContent = "موافقة";
-      approve.onclick = () => processAccountRequest(
-        request.id,
-        "approve"
-      );
+      approve.onclick = () =>
+        processAccountRequest(request.id, "approve");
 
       const reject = document.createElement("button");
       reject.textContent = "رفض";
-      reject.onclick = () => processAccountRequest(
-        request.id,
-        "reject"
-      );
+      reject.onclick = () =>
+        processAccountRequest(request.id, "reject");
 
       card.append(title, details, approve, reject);
       list.appendChild(card);
@@ -2549,7 +2545,6 @@ async function loadAccountRequests() {
     list.textContent = "تعذر تحميل الطلبات: " + error.message;
   }
 }
-  // تنفيذ الموافقة أو الرفض
 async function processAccountRequest(requestId, action) {
   const functionName = action === "approve"
     ? "approve_account_request"
