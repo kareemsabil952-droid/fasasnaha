@@ -1147,6 +1147,7 @@ const {data: sessionData} = await db.auth.getSession();
 if(!sessionData.session){
   curriculum.style.display = "none";
   content.innerHTML = "";
+  showMessage("authMessage","سجّل الدخول أولًا لعرض المناهج.",true);
   return;
 }
   title.textContent = "مراحل التعليم في " + country;
