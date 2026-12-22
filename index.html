@@ -334,8 +334,18 @@ footer{
     <label>البريد الإلكتروني</label>
     <input id="email" type="email" placeholder="أدخل بريدك الإلكتروني">
 
-    <label>كلمة المرور</label>
-    <input id="password" type="password" placeholder="أدخل كلمة المرور">
+<label>الدولة</label>
+<select id="signupCountry">
+  <option value="">اختر دولتك</option>
+  <option value="مصر">🇪🇬 مصر</option>
+  <option value="السعودية">🇸🇦 السعودية</option>
+  <option value="الإمارات">🇦🇪 الإمارات</option>
+  <option value="قطر">🇶🇦 قطر</option>
+  <option value="الكويت">🇰🇼 الكويت</option>
+</select>
+
+<label>كلمة المرور</label>
+<input id="password" type="password" placeholder="أدخل كلمة المرور">
 
     <button onclick="login()">دخول</button>
     <button onclick="signup()">إنشاء حساب جديد</button>
@@ -567,9 +577,15 @@ let curriculumImportBatchId = null;
 async function signup(){
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
+  const country = document.getElementById("signupCountry").value;
 
   if(!email || !password){
     showMessage("authMessage","اكتب البريد الإلكتروني وكلمة المرور.",true);
+    return;
+  }
+
+  if(!country){
+    showMessage("authMessage","اختار دولتك أولاً.",true);
     return;
   }
 
@@ -577,6 +593,9 @@ async function signup(){
     email,
     password,
     options:{
+      data:{
+        country: country
+      },
       emailRedirectTo:"https://kareemsabil952-droid.github.io/fasasnaha/"
     }
   });
