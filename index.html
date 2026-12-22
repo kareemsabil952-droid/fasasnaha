@@ -1630,15 +1630,16 @@ if(subjectError || !subject){
   return;
 }
 
-const {data: lessons, error} = await db
-  .from("lessons")
-  .select("id,title,description,video_url,sort_order")
-  .eq("subject_id", subject.id)
-  .eq("is_published", true)
-  .order("sort_order", {ascending:true});
+const {data: lessons, error} = await db.rpc(
+  "get_subject_lessons",
+  {
+    p_subject_id: subject.id
+  }
+);
 
 if(error){
-  loading.textContent = "حدث خطأ في تحميل الدروس: " + error.message;
+  loading.textContent =
+    "حدث خطأ في تحميل الدروس: " + error.message;
   return;
 }
 
@@ -1670,47 +1671,121 @@ lessons.forEach(lesson => {
     card.appendChild(description);
   }
 
-  
-if(lesson.video_url){
-  let videoId = "";
+  // عرض سعر الدرس
+const priceInfo = document.createElement("p");
 
-  try {
-    const url = new URL(lesson.video_url);
+if (lesson.is_free) {
+  priceInfo.textContent = "🟢 درس مجاني";
+} else {
+  priceInfo.textContent =
+    "💰 السعر: " + lesson.price + " " +
+    (lesson.currency_code || "");
+}
 
-    if(url.hostname.includes("youtu.be")){
-      videoId = url.pathname.slice(1);
-    } else if(url.hostname.includes("youtube.com")){
-      videoId =
-        url.searchParams.get("v") ||
-        url.pathname.split("/").filter(Boolean).pop();
-    }
-  } catch(e) {}
+card.appendChild(priceInfo);
 
-  if(videoId){
-    const player = document.createElement("iframe");
+// زر شراء الدرس للطالب الذي لا يملك صلاحية
+if (!lesson.has_access) {
+  const buyButton = document.createElement("button");
+  buyButton.textContent = "🛒 شراء الدرس";
 
-    player.src =
-      "https://www.youtube-nocookie.com/embed/" +
-      encodeURIComponent(videoId);
+  buyButton.onclick = async () => {
+    buyButton.disabled = true;
+    buyButton.textContent = "جاري تنفيذ الشراء...";
 
-    player.setAttribute("allowfullscreen", "");
-    player.setAttribute(
-      "allow",
-      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    const { data, error } = await db.rpc(
+      "pay_for_lesson",
+      {
+        p_lesson_id: lesson.id
+      }
     );
 
-    player.style.cssText =
-      "display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:12px;";
+    if (error || !data?.success) {
+      buyButton.disabled = false;
+      buyButton.textContent = "🛒 شراء الدرس";
 
-    card.appendChild(player);
-  } else {
-    const videoLink = document.createElement("a");
-    videoLink.textContent = "▶️ مشاهدة الدرس";
-    videoLink.href = lesson.video_url;
-    videoLink.target = "_blank";
-    videoLink.rel = "noopener noreferrer";
-    card.appendChild(videoLink);
-  }
+      const message = document.createElement("p");
+      message.textContent =
+        error?.message || data?.message || "تعذر شراء الدرس.";
+      card.appendChild(message);
+      return;
+    }
+
+    await openSubject(
+      country, stage, grade, subjectName, subjectId, track
+    );
+  };
+
+  card.appendChild(buyButton);
+}
+if (lesson.has_access) {
+  const watchButton = document.createElement("button");
+  watchButton.textContent = "▶️ مشاهدة الدرس";
+
+  watchButton.onclick = async () => {
+    watchButton.disabled = true;
+    watchButton.textContent = "جاري تحميل الفيديو...";
+
+    const { data: videoUrl, error: videoError } =
+      await db.rpc("get_lesson_video", {
+        p_lesson_id: lesson.id
+      });
+
+    if (videoError || !videoUrl) {
+      watchButton.disabled = false;
+      watchButton.textContent = "▶️ مشاهدة الدرس";
+      alert(videoError?.message || "الفيديو غير متاح حاليًا.");
+      return;
+    }
+
+    try {
+      const url = new URL(videoUrl);
+      let videoId = "";
+
+      if (url.hostname.includes("youtu.be")) {
+        videoId = url.pathname.slice(1);
+      } else if (url.hostname.includes("youtube.com")) {
+        videoId =
+          url.searchParams.get("v") ||
+          url.pathname.split("/").filter(Boolean).pop();
+      }
+
+      if (videoId) {
+        const player = document.createElement("iframe");
+
+        player.src =
+          "https://www.youtube-nocookie.com/embed/" +
+          encodeURIComponent(videoId);
+
+        player.setAttribute("allowfullscreen", "");
+        player.setAttribute(
+          "allow",
+          "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+        );
+
+        player.style.cssText =
+          "display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:12px;";
+
+        card.appendChild(player);
+      } else {
+        const videoLink = document.createElement("a");
+        videoLink.textContent = "▶️ فتح الفيديو";
+        videoLink.href = videoUrl;
+        videoLink.target = "_blank";
+        videoLink.rel = "noopener noreferrer";
+        card.appendChild(videoLink);
+      }
+
+      watchButton.remove();
+
+    } catch (e) {
+      watchButton.disabled = false;
+      watchButton.textContent = "▶️ مشاهدة الدرس";
+      alert("تعذر فتح الفيديو.");
+    }
+  };
+
+  card.appendChild(watchButton);
 }
 
 
@@ -2475,52 +2550,7 @@ async function sendAccountRequest() {
       p_requested_type: accountType
     });
 
-    if (error) throw error;
-
-    showMessage(
-      "requestMessage",
-      data.message || "تم تنفيذ الطلب بنجاح."
-    );
-
-    if (accountType === "student") {
-      document.getElementById("accountRequestSection").classList.add("hidden");
-    }
-
-  } catch (error) {
-    showMessage(
-      "requestMessage",
-      "تعذر تنفيذ الطلب: " + error.message,
-      true
-    );
-  }
-            }
-  // تحميل طلبات الحسابات
-async function loadAccountRequests() {
-  const list = document.getElementById("accountRequestsList");
-  list.textContent = "جاري تحميل الطلبات...";
-
-  try {
-    const { data: admin, error: adminError } = await db.rpc("is_admin");
-
-    if (adminError || !admin) {
-      throw new Error("هذه الخاصية متاحة للمدير فقط.");
-    }
-
-    const { data, error } = await db
-      .from("account_type_requests")
-      .select("id,user_id,requested_type,status,created_at")
-      .in("requested_type", ["parent", "teacher"])
-      .eq("status", "pending")
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    list.innerHTML = "";
-
-    if (!data || data.length === 0) {
-      list.textContent = "لا توجد طلبات معلقة حالياً.";
-      return;
-    }
+    
 
     const userIds = [...new Set(data.map(r => r.user_id))];
 
