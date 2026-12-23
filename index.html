@@ -435,7 +435,69 @@ footer{
     اضغط تحديث التقارير لعرض النتائج.
   </div>
 </section>
+<section id="examCreationManagement" class="admin-card">
+  <h3>📝 إنشاء امتحان جديد</h3>
 
+  <label for="newExamTitle">اسم الامتحان</label>
+  <input
+    type="text"
+    id="newExamTitle"
+    placeholder="اكتب اسم الامتحان"
+  >
+
+  <label for="newExamSubject">رقم المادة</label>
+  <input
+    type="number"
+    id="newExamSubject"
+    placeholder="رقم المادة من قاعدة البيانات"
+    min="1"
+  >
+
+  <label for="newExamType">نوع الامتحان</label>
+  <select id="newExamType">
+    <option value="diagnostic">تشخيصي</option>
+    <option value="lesson">امتحان درس</option>
+    <option value="unit">امتحان وحدة</option>
+    <option value="comprehensive">شامل</option>
+  </select>
+
+  <label for="newExamDuration">مدة الامتحان بالدقائق</label>
+  <input
+    type="number"
+    id="newExamDuration"
+    min="1"
+    placeholder="مثلاً 30"
+  >
+
+  <label for="newExamPassScore">درجة النجاح</label>
+  <input
+    type="number"
+    id="newExamPassScore"
+    min="0"
+    step="0.5"
+    placeholder="مثلاً 50"
+  >
+
+  <label for="newExamMaxAttempts">عدد المحاولات المسموح بها</label>
+  <input
+    type="number"
+    id="newExamMaxAttempts"
+    min="1"
+    value="1"
+  >
+
+  <label for="newExamInstructions">تعليمات الامتحان</label>
+  <textarea
+    id="newExamInstructions"
+    placeholder="تعليمات تظهر للطالب قبل بدء الامتحان"
+  ></textarea>
+
+  <button type="button" onclick="createNewExam()">
+    إنشاء الامتحان
+  </button>
+
+  <div id="newExamMessage"></div>
+</section>
   <section id="examArchiveManagement" class="admin-card">
   <h3>📚 أرشيف الامتحانات ومحاولات الطلاب</h3>
 
@@ -2920,7 +2982,53 @@ async function loadSubjectPerformance() {
     list.textContent = "حدث خطأ أثناء تحميل الأرشيف.";
     message.textContent = error.message;
   }
+}
+
+async function createNewExam() {
+  const title = document.getElementById("newExamTitle").value.trim();
+  const subjectId = Number(document.getElementById("newExamSubject").value);
+  const examType = document.getElementById("newExamType").value;
+  const duration = Number(document.getElementById("newExamDuration").value);
+  const passScore = Number(document.getElementById("newExamPassScore").value);
+  const maxAttempts = Number(document.getElementById("newExamMaxAttempts").value);
+  const instructions = document.getElementById("newExamInstructions").value.trim();
+  const message = document.getElementById("newExamMessage");
+
+  message.textContent = "";
+
+  if (!title || !subjectId || !duration || !maxAttempts ||
+      document.getElementById("newExamPassScore").value === "") {
+    message.textContent = "من فضلك أكمل جميع البيانات المطلوبة.";
+    return;
   }
+
+  if (subjectId <= 0 || duration <= 0 || maxAttempts <= 0 || passScore < 0) {
+    message.textContent = "تأكد من صحة الأرقام المدخلة.";
+    return;
+  }
+
+  message.textContent = "جاري إنشاء الامتحان...";
+
+  try {
+    const { data, error } = await db.rpc("admin_create_exam", {
+      p_title: title,
+      p_subject_id: subjectId,
+      p_exam_type: examType,
+      p_duration_minutes: duration,
+      p_total_score: 0,
+      p_pass_score: passScore,
+      p_max_attempts: maxAttempts,
+      p_instructions: instructions || null
+    });
+
+    if (error) throw error;
+
+    message.textContent = "تم إنشاء الامتحان بنجاح، وهو غير منشور حاليًا.";
+
+  } catch (error) {
+    message.textContent = "تعذر إنشاء الامتحان: " + error.message;
+  }
+}
 </script>
 
 </body>
