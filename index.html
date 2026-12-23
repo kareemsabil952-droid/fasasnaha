@@ -435,7 +435,21 @@ footer{
     اضغط تحديث التقارير لعرض النتائج.
   </div>
 </section>
-<section id="difficultyPerformanceManagement" class="admin-card">
+
+  <section id="examArchiveManagement" class="admin-card">
+  <h3>📚 أرشيف الامتحانات ومحاولات الطلاب</h3>
+
+  <button type="button" onclick="loadExamArchive()">
+    تحديث الأرشيف
+  </button>
+
+  <div id="examArchiveMessage"></div>
+
+  <div id="examArchiveList">
+    اضغط تحديث الأرشيف لعرض المحاولات.
+  </div>
+  </section>
+  <section id="difficultyPerformanceManagement" class="admin-card">
   <h3>📈 تقرير أداء مستويات صعوبة الأسئلة</h3>
 
   <button type="button" onclick="loadDifficultyPerformance()">
@@ -448,7 +462,7 @@ footer{
     اضغط تحديث التقرير لعرض النتائج.
   </div>
 </section>
-<section id="curriculumImportSection"
+<section id="curriculumImportSection" class="admin-card">
   <h3>📥 استيراد المناهج للدول الخمس</h3>
 
   <p>
@@ -478,6 +492,7 @@ footer{
     اعتماد وإضافة المناهج
   </button>
 </section>
+
   
 <section id="studentPdfManagement" class="admin-card">
   <h3>📄 إدارة ملفات PDF للطلاب</h3>
@@ -2853,6 +2868,59 @@ async function loadSubjectPerformance() {
     message.textContent = error.message;
   }
 }
+  async function loadExamArchive() {
+  const list = document.getElementById("examArchiveList");
+  const message = document.getElementById("examArchiveMessage");
+
+  list.textContent = "جاري تحميل أرشيف الامتحانات...";
+  message.textContent = "";
+
+  try {
+    const { data, error } = await db.rpc("admin_get_exam_archive");
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      list.textContent = "لا توجد محاولات امتحانات حتى الآن.";
+      return;
+    }
+
+    list.innerHTML = "";
+
+    data.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "admin-card";
+
+      const details = document.createElement("p");
+
+      const formatDate = value =>
+        value ? new Date(value).toLocaleString("ar-EG") : "—";
+
+      details.textContent =
+        "الطالب: " + (item.student_name || "غير معروف") +
+        " | الامتحان: " + item.exam_title +
+        " | المادة: " + (item.subject_name || "—") +
+        " | النوع: " + item.exam_type +
+        " | رقم المحاولة: " + item.attempt_number +
+        " | الدرجة: " + (item.score ?? "لم تُصحح") +
+        " / " + item.total_score +
+        " | درجة النجاح: " + (item.pass_score ?? "—") +
+        " | النتيجة: " +
+        (item.passed === null ? "لم تحدد" : item.passed ? "ناجح" : "راسب") +
+        " | الحالة: " + item.attempt_status +
+        " | بداية الامتحان: " + formatDate(item.started_at) +
+        " | التسليم: " + formatDate(item.submitted_at) +
+        " | التصحيح: " + formatDate(item.graded_at);
+
+      card.appendChild(details);
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    list.textContent = "حدث خطأ أثناء تحميل الأرشيف.";
+    message.textContent = error.message;
+  }
+  }
 </script>
 
 </body>
