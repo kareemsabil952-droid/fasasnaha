@@ -585,6 +585,18 @@ footer{
 </button>
 
 <div id="examPassScoreMessage"></div>
+
+<hr>
+
+<h4>🚀 نشر الامتحان</h4>
+
+<p>تأكد من إضافة جميع الأسئلة وضبط درجة النجاح قبل النشر.</p>
+
+<button type="button" onclick="publishExam()">
+  نشر الامتحان
+</button>
+
+<div id="publishExamMessage"></div>
   </section>
   <section id="examArchiveManagement" class="admin-card">
   <h3>📚 أرشيف الامتحانات ومحاولات الطلاب</h3>
@@ -3265,6 +3277,43 @@ async function addNewExamQuestion() {
   } catch (error) {
     message.textContent =
       "تعذر حفظ درجة النجاح: " + error.message;
+  }
+  }
+  async function publishExam() {
+  const examId = Number(
+    document.getElementById("questionExamId").value
+  );
+
+  const message = document.getElementById("publishExamMessage");
+
+  message.textContent = "";
+
+  if (!examId || examId <= 0) {
+    message.textContent = "أدخل رقم امتحان صحيح.";
+    return;
+  }
+
+  if (!confirm("هل أنت متأكد من نشر هذا الامتحان؟ لن يكون متاحًا للتعديل بالطريقة الحالية بعد النشر.")) {
+    return;
+  }
+
+  message.textContent = "جاري نشر الامتحان...";
+
+  try {
+    const { data, error } = await db.rpc(
+      "admin_publish_exam",
+      {
+        p_exam_id: examId
+      }
+    );
+
+    if (error) throw error;
+
+    message.textContent = "تم نشر الامتحان بنجاح.";
+
+  } catch (error) {
+    message.textContent =
+      "تعذر نشر الامتحان: " + error.message;
   }
   }
 </script>
