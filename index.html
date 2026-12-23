@@ -375,7 +375,22 @@ footer{
     <button class="logout" onclick="logout()">تسجيل الخروج</button>
   </div>
 </section>
+<section id="studentPanel" class="hidden">
+  <h2>🎓 واجهة الطالب</h2>
+  <p>أهلاً بك في منصة بسطناها – كل صعب بسطناه</p>
 
+  <div class="admin-card">
+    <h3>📝 الاختبارات</h3>
+    <p>اعرض الاختبارات المتاحة لك وابدأ الحل.</p>
+
+    <button type="button" onclick="loadAvailableExams()">
+      عرض الاختبارات المتاحة
+    </button>
+
+    <div id="studentExamsMessage" class="message"></div>
+    <div id="studentExamsList"></div>
+  </div>
+</section>
 <section id="adminPanel" class="hidden">
   <h2>لوحة تحكم المدير العام</h2>
   <p>بسطناها – كل صعب بسطناه</p>
@@ -1387,9 +1402,11 @@ async function refreshUser(sessionOverride){
   const authBox = document.getElementById("authBox");
   const userBox = document.getElementById("userBox");
   const adminPanel = document.getElementById("adminPanel");
+  const studentPanel = document.getElementById("studentPanel");
   const accountRequestSection = document.getElementById("accountRequestSection");
 
   adminPanel.classList.add("hidden");
+  studentPanel.classList.add("hidden");
 document.querySelectorAll(".admin-only").forEach(section => {
   section.classList.add("hidden");
 });
@@ -1447,14 +1464,22 @@ document.getElementById("countries").style.display = "none";
     }
 
     const hasAccountType = (roles || []).some(r =>
-      ["student", "parent", "teacher"].includes(r.role)
-    );
+  ["student", "parent", "teacher"].includes(r.role)
+);
+
+const isStudent = (roles || []).some(r => r.role === "student");
 
     if(hasAccountType){
-      accountRequestSection.classList.add("hidden");
-    }else{
-      accountRequestSection.classList.remove("hidden");
-    }
+  accountRequestSection.classList.add("hidden");
+}else{
+  accountRequestSection.classList.remove("hidden");
+}
+
+if(isStudent){
+  studentPanel.classList.remove("hidden");
+}else{
+  studentPanel.classList.add("hidden");
+}
   }
 }
 
@@ -3314,6 +3339,45 @@ async function addNewExamQuestion() {
     message.textContent =
       "تعذر نشر الامتحان: " + error.message;
   }
+  }
+  async function loadAvailableExams(){
+  const message = document.getElementById("studentExamsMessage");
+  const list = document.getElementById("studentExamsList");
+
+  message.textContent = "جاري تحميل الاختبارات...";
+  list.innerHTML = "";
+
+  const {data, error} = await db.rpc("get_available_exams");
+
+  if(error){
+    message.textContent = "حدث خطأ: " + error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    message.textContent = "لا توجد اختبارات متاحة حالياً.";
+    return;
+  }
+
+  message.textContent = "الاختبارات المتاحة:";
+
+  data.forEach(exam => {
+    const card = document.createElement("div");
+    card.className = "admin-card";
+
+    const title = document.createElement("h3");
+    title.textContent = exam.title;
+
+    const details = document.createElement("p");
+    details.textContent =
+      "المدة: " + exam.duration_minutes +
+      " دقيقة | الدرجة: " + exam.total_score +
+      " | المحاولات المتبقية: " + exam.attempts_remaining;
+
+    card.appendChild(title);
+    card.appendChild(details);
+    list.appendChild(card);
+  });
   }
 </script>
 
