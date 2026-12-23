@@ -3737,19 +3737,17 @@ textarea.addEventListener("change", async function(){
 
       const score = document.createElement("p");
       score.textContent =
-        "الدرجة: " + result.score + " من " + result.max_score;
+        "الدرجة: " + result.score + " من " + result.total_score;
       card.appendChild(score);
 
       const status = document.createElement("p");
 
-      if (result.status === "pending_grading") {
-        status.textContent = "الاختبار في انتظار تصحيح الإجابات المقالية.";
-      } else if (result.status === "graded") {
+      if (result.attempt_status === "pending_grading") {
+        status.textContent = "في انتظار تصحيح الإجابات المقالية.";
+      } else if (result.attempt_status === "graded") {
         status.textContent = result.passed
           ? "النتيجة: ناجح"
           : "النتيجة: لم يجتز الاختبار";
-      } else {
-        status.textContent = "حالة الاختبار: " + result.status;
       }
 
       card.appendChild(status);
@@ -3760,7 +3758,7 @@ textarea.addEventListener("change", async function(){
     list.textContent = "حدث خطأ أثناء تحميل النتائج.";
     message.textContent = error.message;
   }
-  }
+}
 </script>
 
 </body>
