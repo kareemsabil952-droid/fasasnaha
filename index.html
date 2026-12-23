@@ -3706,6 +3706,61 @@ textarea.addEventListener("change", async function(){
 
   list.appendChild(submitButton);
 }
+  async function loadMyExamResults() {
+  const list = document.getElementById("myExamResultsList");
+  const message = document.getElementById("myExamResultsMessage");
+
+  list.textContent = "جاري تحميل النتائج...";
+  message.textContent = "";
+
+  try {
+    const { data, error } = await db.rpc("get_my_exam_results");
+
+    if (error) throw error;
+
+    const results = data || [];
+
+    if (results.length === 0) {
+      list.textContent = "لا توجد نتائج اختبارات حتى الآن.";
+      return;
+    }
+
+    list.innerHTML = "";
+
+    results.forEach(result => {
+      const card = document.createElement("div");
+      card.className = "admin-card";
+
+      const title = document.createElement("h3");
+      title.textContent = result.exam_title;
+      card.appendChild(title);
+
+      const score = document.createElement("p");
+      score.textContent =
+        "الدرجة: " + result.score + " من " + result.max_score;
+      card.appendChild(score);
+
+      const status = document.createElement("p");
+
+      if (result.status === "pending_grading") {
+        status.textContent = "الاختبار في انتظار تصحيح الإجابات المقالية.";
+      } else if (result.status === "graded") {
+        status.textContent = result.passed
+          ? "النتيجة: ناجح"
+          : "النتيجة: لم يجتز الاختبار";
+      } else {
+        status.textContent = "حالة الاختبار: " + result.status;
+      }
+
+      card.appendChild(status);
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    list.textContent = "حدث خطأ أثناء تحميل النتائج.";
+    message.textContent = error.message;
+  }
+  }
 </script>
 
 </body>
