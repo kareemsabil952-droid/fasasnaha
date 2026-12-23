@@ -3026,7 +3026,13 @@ async function createNewExam() {
     message.textContent = "تم إنشاء الامتحان بنجاح، وهو غير منشور حاليًا.";
 
   } catch (error) {
-    message.textContent = "تعذر إنشاء الامتحان: " + error.message;
+    message.textContent =
+  "تعذر إنشاء الامتحان: " +
+  error.message +
+  " | التفاصيل: " +
+  (error.details || "لا توجد") +
+  " | التلميح: " +
+  (error.hint || "لا يوجد");
   }
 }
 </script>
