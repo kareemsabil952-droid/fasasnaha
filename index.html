@@ -3389,35 +3389,31 @@ list.appendChild(card);
   });
   }
   async function startStudentExam(examId){
+  async function startStudentExam(examId){
   const message = document.getElementById("studentExamsMessage");
-  const list = document.getElementById("studentExamsList");
 
-  message.textContent = "جاري بدء الاختبار...";
+  message.textContent = "جاري التحقق من المحاولة...";
 
-  const {data, error} = await db.rpc("start_exam", {
-    p_exam_id: examId
-  });
+  // استكمال المحاولة المفتوحة رقم 1
+  const {data, error} = await db
+    .from("exam_attempts")
+    .select("id")
+    .eq("exam_id", examId)
+    .eq("status", "in_progress")
+    .maybeSingle();
 
   if(error){
-    message.textContent = "تعذر بدء الاختبار: " + error.message;
+    message.textContent = "تعذر التحقق من المحاولة: " + error.message;
     return;
   }
 
-  console.log("Exam started:", data);
-
-const attemptId = typeof data === "number"
-  ? data
-  : data?.attempt_id || data?.id;
-
-if(!attemptId){
-  message.textContent = "بدأ الاختبار لكن لم يتم استلام رقم المحاولة.";
-  return;
-}
-
-await loadStudentExamQuestions(attemptId);
-
-  message.textContent = "تم بدء الاختبار بنجاح.";
+  if(!data){
+    message.textContent = "لا توجد محاولة مفتوحة. سنحتاج بدء اختبار جديد.";
+    return;
   }
+
+  await loadStudentExamQuestions(data.id);
+}
   async function loadStudentExamQuestions(attemptId){
   const message = document.getElementById("studentExamsMessage");
   const list = document.getElementById("studentExamsList");
