@@ -3374,8 +3374,86 @@ async function addNewExamQuestion() {
       " دقيقة | الدرجة: " + exam.total_score +
       " | المحاولات المتبقية: " + exam.attempts_remaining;
 
+    const startButton = document.createElement("button");
+startButton.type = "button";
+startButton.textContent = "ابدأ الاختبار";
+
+startButton.onclick = function(){
+  startStudentExam(exam.exam_id);
+};
+
+card.appendChild(title);
+card.appendChild(details);
+card.appendChild(startButton);
+list.appendChild(card);
+  });
+  }
+  async function startStudentExam(examId){
+  const message = document.getElementById("studentExamsMessage");
+  const list = document.getElementById("studentExamsList");
+
+  message.textContent = "جاري بدء الاختبار...";
+
+  const {data, error} = await db.rpc("start_exam", {
+    p_exam_id: examId
+  });
+
+  if(error){
+    message.textContent = "تعذر بدء الاختبار: " + error.message;
+    return;
+  }
+
+  console.log("Exam started:", data);
+
+const attemptId = typeof data === "number"
+  ? data
+  : data?.attempt_id || data?.id;
+
+if(!attemptId){
+  message.textContent = "بدأ الاختبار لكن لم يتم استلام رقم المحاولة.";
+  return;
+}
+
+await loadStudentExamQuestions(attemptId);
+
+  message.textContent = "تم بدء الاختبار بنجاح.";
+  }
+  async function loadStudentExamQuestions(attemptId){
+  const message = document.getElementById("studentExamsMessage");
+  const list = document.getElementById("studentExamsList");
+
+  message.textContent = "جاري تحميل الأسئلة...";
+  list.innerHTML = "";
+
+  const {data, error} = await db.rpc("get_exam_questions", {
+    p_attempt_id: attemptId
+  });
+
+  if(error){
+    message.textContent = "تعذر تحميل الأسئلة: " + error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    message.textContent = "لا توجد أسئلة في هذا الاختبار.";
+    return;
+  }
+
+  message.textContent = "أسئلة الاختبار";
+
+  data.forEach((question, index) => {
+    const card = document.createElement("div");
+    card.className = "admin-card";
+
+    const title = document.createElement("h3");
+    title.textContent = "السؤال " + (index + 1);
+
+    const text = document.createElement("p");
+    text.textContent = question.question_text;
+
     card.appendChild(title);
-    card.appendChild(details);
+    card.appendChild(text);
+
     list.appendChild(card);
   });
   }
