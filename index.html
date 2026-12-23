@@ -3789,6 +3789,35 @@ textarea.addEventListener("change", async function(){
     message.textContent = error.message;
   }
 }
+  async function createParentLinkCode(){
+  const message = document.getElementById("parentLinkCodeMessage");
+  const result = document.getElementById("parentLinkCodeResult");
+
+  message.textContent = "جاري إنشاء الكود...";
+  result.innerHTML = "";
+
+  const { data, error } = await db.rpc("create_parent_link_code");
+
+  if(error){
+    message.textContent = error.message;
+    return;
+  }
+
+  if(!data || !data.success){
+    message.textContent = "تعذر إنشاء كود الربط.";
+    return;
+  }
+
+  message.textContent = "تم إنشاء كود الربط بنجاح.";
+
+  result.innerHTML = `
+    <div class="admin-card">
+      <h3>كود الربط الخاص بك</h3>
+      <h2 dir="ltr" style="letter-spacing:3px;">${data.code}</h2>
+      <p>الكود صالح لمدة 24 ساعة ويُستخدم مرة واحدة.</p>
+    </div>
+  `;
+  }
 </script>
 
 </body>
