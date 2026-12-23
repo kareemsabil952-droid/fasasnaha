@@ -498,6 +498,75 @@ footer{
 
   <div id="newExamMessage"></div>
 </section>
+  <section id="examQuestionsManagement" class="admin-card">
+  <h3>📝 إضافة أسئلة الامتحانات</h3>
+
+  <label for="questionExamId">رقم الامتحان</label>
+  <input
+    type="number"
+    id="questionExamId"
+    min="1"
+    value="3"
+    placeholder="رقم الامتحان"
+  >
+
+  <label for="newQuestionText">نص السؤال</label>
+  <textarea
+    id="newQuestionText"
+    placeholder="اكتب السؤال هنا"
+  ></textarea>
+
+  <label for="newQuestionType">نوع السؤال</label>
+  <select id="newQuestionType" onchange="updateQuestionTypeFields()">
+    <option value="multiple_choice">اختيار من متعدد</option>
+    <option value="true_false">صح أو خطأ</option>
+    <option value="essay">سؤال مقالي</option>
+  </select>
+
+  <div id="questionOptionsFields">
+    <label for="questionOption0">الاختيار الأول</label>
+    <input id="questionOption0" type="text">
+
+    <label for="questionOption1">الاختيار الثاني</label>
+    <input id="questionOption1" type="text">
+
+    <label for="questionOption2">الاختيار الثالث</label>
+    <input id="questionOption2" type="text">
+
+    <label for="questionOption3">الاختيار الرابع</label>
+    <input id="questionOption3" type="text">
+
+    <label for="questionCorrectAnswer">رقم الإجابة الصحيحة</label>
+    <select id="questionCorrectAnswer">
+      <option value="0">الاختيار الأول</option>
+      <option value="1">الاختيار الثاني</option>
+      <option value="2">الاختيار الثالث</option>
+      <option value="3">الاختيار الرابع</option>
+    </select>
+  </div>
+
+  <label for="newQuestionScore">درجة السؤال</label>
+  <input
+    type="number"
+    id="newQuestionScore"
+    min="0.5"
+    step="0.5"
+    value="1"
+  >
+
+  <label for="newQuestionDifficulty">مستوى الصعوبة</label>
+  <select id="newQuestionDifficulty">
+    <option value="easy">سهل</option>
+    <option value="medium" selected>متوسط</option>
+    <option value="hard">صعب</option>
+  </select>
+
+  <button type="button" onclick="addNewExamQuestion()">
+    إضافة السؤال
+  </button>
+
+  <div id="newQuestionMessage"></div>
+  </section>
   <section id="examArchiveManagement" class="admin-card">
   <h3>📚 أرشيف الامتحانات ومحاولات الطلاب</h3>
 
@@ -3033,6 +3102,112 @@ async function createNewExam() {
   (error.details || "لا توجد") +
   " | التلميح: " +
   (error.hint || "لا يوجد");
+  }
+}
+  function updateQuestionTypeFields() {
+  const type = document.getElementById("newQuestionType").value;
+  const fields = document.getElementById("questionOptionsFields");
+
+  fields.style.display = type === "essay" ? "none" : "block";
+
+  const option2 = document.getElementById("questionOption2");
+  const option3 = document.getElementById("questionOption3");
+
+  if (type === "true_false") {
+    document.getElementById("questionOption0").value = "صح";
+    document.getElementById("questionOption1").value = "خطأ";
+
+    option2.parentElement.style.display = "none";
+    option3.parentElement.style.display = "none";
+
+    document.getElementById("questionOption0").readOnly = true;
+    document.getElementById("questionOption1").readOnly = true;
+
+    document.querySelector(
+      'label[for="questionCorrectAnswer"]'
+    ).textContent = "الإجابة الصحيحة";
+
+    document.getElementById("questionCorrectAnswer").innerHTML =
+      '<option value="0">صح</option><option value="1">خطأ</option>';
+
+  } else {
+    option2.parentElement.style.display = "block";
+    option3.parentElement.style.display = "block";
+
+    document.getElementById("questionOption0").readOnly = false;
+    document.getElementById("questionOption1").readOnly = false;
+
+    document.querySelector(
+      'label[for="questionCorrectAnswer"]'
+    ).textContent = "رقم الإجابة الصحيحة";
+
+    document.getElementById("questionCorrectAnswer").innerHTML =
+      '<option value="0">الاختيار الأول</option>' +
+      '<option value="1">الاختيار الثاني</option>' +
+      '<option value="2">الاختيار الثالث</option>' +
+      '<option value="3">الاختيار الرابع</option>';
+  }
+}
+
+async function addNewExamQuestion() {
+  const examId = Number(document.getElementById("questionExamId").value);
+  const questionText = document.getElementById("newQuestionText").value.trim();
+  const type = document.getElementById("newQuestionType").value;
+  const score = Number(document.getElementById("newQuestionScore").value);
+  const difficulty = document.getElementById("newQuestionDifficulty").value;
+  const message = document.getElementById("newQuestionMessage");
+
+  message.textContent = "";
+
+  if (!examId || examId <= 0 || !questionText || !score || score <= 0) {
+    message.textContent = "أكمل رقم الامتحان ونص السؤال ودرجة السؤال.";
+    return;
+  }
+
+  let options = [];
+  let correctAnswer = null;
+
+  if (type === "multiple_choice") {
+    options = [0, 1, 2, 3].map(i =>
+      document.getElementById("questionOption" + i).value.trim()
+    );
+
+    if (options.some(option => !option)) {
+      message.textContent = "اكتب الاختيارات الأربعة.";
+      return;
+    }
+
+    correctAnswer = Number(
+      document.getElementById("questionCorrectAnswer").value
+    );
+
+  } else if (type === "true_false") {
+    options = ["صح", "خطأ"];
+    correctAnswer = Number(
+      document.getElementById("questionCorrectAnswer").value
+    );
+  }
+
+  message.textContent = "جاري إضافة السؤال...";
+
+  try {
+    const { data, error } = await db.rpc("admin_add_exam_question", {
+      p_exam_id: examId,
+      p_question_text: questionText,
+      p_question_type: type,
+      p_options: options,
+      p_correct_answer: correctAnswer,
+      p_question_score: score,
+      p_difficulty: difficulty
+    });
+
+    if (error) throw error;
+
+    message.textContent = "تمت إضافة السؤال بنجاح. رقم السؤال: " + data;
+    document.getElementById("newQuestionText").value = "";
+
+  } catch (error) {
+    message.textContent = "تعذرت إضافة السؤال: " + error.message;
   }
 }
 </script>
