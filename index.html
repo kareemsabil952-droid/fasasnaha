@@ -435,7 +435,19 @@ footer{
     اضغط تحديث التقارير لعرض النتائج.
   </div>
 </section>
+<section id="difficultyPerformanceManagement" class="admin-card">
+  <h3>📈 تقرير أداء مستويات صعوبة الأسئلة</h3>
 
+  <button type="button" onclick="loadDifficultyPerformance()">
+    تحديث التقرير
+  </button>
+
+  <div id="difficultyPerformanceMessage"></div>
+
+  <div id="difficultyPerformanceList">
+    اضغط تحديث التقرير لعرض النتائج.
+  </div>
+</section>
 <section id="curriculumImportSection"
   <h3>📥 استيراد المناهج للدول الخمس</h3>
 
@@ -2795,6 +2807,49 @@ async function loadSubjectPerformance() {
 
   } catch (error) {
     list.textContent = "حدث خطأ أثناء تحميل التقارير.";
+    message.textContent = error.message;
+  }
+}
+  async function loadDifficultyPerformance() {
+  const list = document.getElementById("difficultyPerformanceList");
+  const message = document.getElementById("difficultyPerformanceMessage");
+
+  list.textContent = "جاري تحميل التقرير...";
+  message.textContent = "";
+
+  try {
+    const { data, error } = await db.rpc(
+      "admin_get_difficulty_performance"
+    );
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      list.textContent = "لا توجد بيانات متاحة حتى الآن.";
+      return;
+    }
+
+    list.innerHTML = "";
+
+    data.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "admin-card";
+
+      const details = document.createElement("p");
+      details.textContent =
+        "مستوى الصعوبة: " + item.difficulty +
+        " | عدد الأسئلة: " + item.total_questions +
+" | الأسئلة المجابة: " + item.answered_questions +
+" | الإجابات الصحيحة: " + item.correct_answers +
+" | الإجابات الخاطئة: " + item.incorrect_answers +
+        " | نسبة الإجابات الصحيحة: " + (item.accuracy_rate ?? "—") + "%";
+
+      card.appendChild(details);
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    list.textContent = "حدث خطأ أثناء تحميل التقرير.";
     message.textContent = error.message;
   }
 }
