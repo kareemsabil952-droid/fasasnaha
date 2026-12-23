@@ -1466,16 +1466,30 @@ async function login(){
     return;
   }
 
-  const {error} = await db.auth.signInWithPassword({
-    email,
-    password
-  });
+  showMessage("authMessage","جاري تسجيل الدخول...");
 
-  if(error){
-    showMessage("authMessage",error.message,true);
-  }else{
+  try{
+    const {data,error} = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if(error){
+      showMessage("authMessage","خطأ تسجيل الدخول: " + error.message,true);
+      return;
+    }
+
+    if(!data.session){
+      showMessage("authMessage","تم تسجيل الدخول لكن لم يتم إنشاء جلسة.");
+      return;
+    }
+
     await refreshUser();
     startLoginCelebration();
+
+  }catch(error){
+    showMessage("authMessage","حدث خطأ: " + error.message,true);
+    console.error("Login error:",error);
   }
 }
 
