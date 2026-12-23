@@ -2957,6 +2957,125 @@ async function loadPerformanceAlerts() {
     message.textContent = error.message;
   }
 }
+  async function loadPendingEssayResponses() {
+  const list = document.getElementById("pendingEssayResponsesList");
+  const message = document.getElementById("essayGradingMessage");
+
+  list.textContent = "جاري تحميل الإجابات المقالية...";
+  message.textContent = "";
+
+  try {
+    const { data, error } = await db.rpc(
+      "admin_get_pending_essay_responses"
+    );
+
+    if (error) throw error;
+
+    const responses = data || [];
+
+    if (responses.length === 0) {
+      list.textContent = "لا توجد إجابات مقالية معلّقة للتصحيح.";
+      return;
+    }
+
+    list.innerHTML = "";
+
+    responses.forEach(response => {
+      const card = document.createElement("div");
+      card.className = "admin-card";
+
+      const title = document.createElement("h4");
+      title.textContent = response.exam_title;
+      card.appendChild(title);
+
+      const question = document.createElement("p");
+      question.textContent = "السؤال: " + response.question_text;
+      card.appendChild(question);
+
+      const answer = document.createElement("p");
+      answer.textContent = "إجابة الطالب: " + (response.answer_text || "لم يكتب إجابة");
+      card.appendChild(answer);
+
+      const scoreInfo = document.createElement("p");
+      scoreInfo.textContent = "الدرجة الكاملة: " + response.question_score;
+      card.appendChild(scoreInfo);
+
+      const scoreLabel = document.createElement("label");
+      scoreLabel.textContent = "الدرجة الممنوحة:";
+      card.appendChild(scoreLabel);
+
+      const scoreInput = document.createElement("input");
+      scoreInput.type = "number";
+      scoreInput.min = "0";
+      scoreInput.max = response.question_score;
+      scoreInput.step = "0.5";
+      scoreInput.value = "0";
+      card.appendChild(scoreInput);
+
+      const feedbackLabel = document.createElement("label");
+      feedbackLabel.textContent = "ملاحظات للطالب:";
+      card.appendChild(feedbackLabel);
+
+      const feedbackInput = document.createElement("textarea");
+      feedbackInput.placeholder = "اكتب ملاحظات التصحيح (اختياري)";
+      card.appendChild(feedbackInput);
+
+      const gradeButton = document.createElement("button");
+      gradeButton.type = "button";
+      gradeButton.textContent = "اعتماد التصحيح";
+
+      gradeButton.onclick = async () => {
+        const awardedScore = Number(scoreInput.value);
+
+        if (
+          scoreInput.value.trim() === "" ||
+          !Number.isFinite(awardedScore) ||
+          awardedScore < 0 ||
+          awardedScore > Number(response.question_score)
+        ) {
+          message.textContent = "الدرجة غير صحيحة.";
+          return;
+        }
+
+        if (!confirm("هل تريد اعتماد درجة هذه الإجابة؟")) return;
+
+        gradeButton.disabled = true;
+        message.textContent = "جاري اعتماد التصحيح...";
+
+        try {
+          const { data: result, error: gradeError } = await db.rpc(
+            "admin_grade_essay_response",
+            {
+              p_response_id: response.response_id,
+              p_awarded_score: awardedScore,
+              p_teacher_feedback: feedbackInput.value.trim() || null
+            }
+          );
+
+          if (gradeError) throw gradeError;
+
+          if (!result || !result.success) {
+            throw new Error(result?.message || "تعذر اعتماد التصحيح.");
+          }
+
+          message.textContent = "تم اعتماد التصحيح بنجاح.";
+          await loadPendingEssayResponses();
+
+        } catch (gradeError) {
+          message.textContent = gradeError.message;
+          gradeButton.disabled = false;
+        }
+      };
+
+      card.appendChild(gradeButton);
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    list.textContent = "حدث خطأ أثناء تحميل الإجابات.";
+    message.textContent = error.message;
+  }
+  }
 
 async function markPerformanceAlertRead(alertId) {
   try {
