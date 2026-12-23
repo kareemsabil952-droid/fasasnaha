@@ -4107,29 +4107,40 @@ async function rejectParentLink(id){
   }
 
   data.forEach(result => {
-    const card = document.createElement("div");
-    card.className = "admin-card";
+  const card = document.createElement("div");
+  card.className = "admin-card";
 
-    const title = document.createElement("h4");
-    title.textContent = result.exam_title || "اختبار";
+  const title = document.createElement("h4");
+  title.textContent = result.exam_title || "اختبار";
 
-    const score = document.createElement("p");
-    score.textContent = `الدرجة: ${result.score ?? "لم يتم التصحيح"} من ${result.total_score}`;
+  const score = document.createElement("p");
+  score.textContent = `الدرجة: ${result.score ?? "لم يتم التصحيح"} من ${result.total_score}`;
 
-    const status = document.createElement("p");
-    status.textContent =
-      result.attempt_status === "graded"
-        ? (result.passed ? "الحالة: ناجح" : "الحالة: لم يحقق درجة النجاح")
-        : "الحالة: في انتظار التصحيح";
+  const status = document.createElement("p");
+  status.textContent =
+    result.attempt_status === "graded"
+      ? (result.passed ? "الحالة: ناجح" : "الحالة: لم يحقق درجة النجاح")
+      : "الحالة: في انتظار التصحيح";
 
-    card.appendChild(title);
-    card.appendChild(score);
-    card.appendChild(status);
-    list.appendChild(card);
-  });
+  const detailsButton = document.createElement("button");
+  detailsButton.type = "button";
+  detailsButton.textContent = "عرض تفاصيل الإجابات";
+  detailsButton.onclick = () => loadLinkedAttemptDetails(result.attempt_id);
 
-  message.textContent = "تم تحميل نتائج الطالب بنجاح.";
-  }
+  const details = document.createElement("div");
+  details.id = `attemptDetails-${result.attempt_id}`;
+
+  card.appendChild(title);
+  card.appendChild(score);
+  card.appendChild(status);
+  card.appendChild(detailsButton);
+  card.appendChild(details);
+
+  list.appendChild(card);
+});
+
+message.textContent = "تم تحميل نتائج الطالب بنجاح.";
+}
 </script>
 
 </body>
