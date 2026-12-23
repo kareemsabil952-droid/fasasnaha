@@ -3394,25 +3394,43 @@ list.appendChild(card);
 
   message.textContent = "جاري التحقق من المحاولة...";
 
-  // استكمال المحاولة المفتوحة رقم 1
-  const {data, error} = await db
-    .from("exam_attempts")
-    .select("id")
-    .eq("exam_id", examId)
-    .eq("status", "in_progress")
-    .maybeSingle();
+  const {data: activeAttempt, error: activeError} = await db.rpc(
+    "get_my_active_exam_attempt",
+    {p_exam_id: examId}
+  );
+
+  if(activeError){
+    message.textContent = "تعذر التحقق من المحاولة: " + activeError.message;
+    return;
+  }
+
+  if(activeAttempt){
+    await loadStudentExamQuestions(activeAttempt);
+    return;
+  }
+
+  message.textContent = "جاري بدء الاختبار...";
+
+  const {data, error} = await db.rpc("start_exam", {
+    p_exam_id: examId
+  });
 
   if(error){
-    message.textContent = "تعذر التحقق من المحاولة: " + error.message;
+    message.textContent = "تعذر بدء الاختبار: " + error.message;
     return;
   }
 
-  if(!data){
-    message.textContent = "لا توجد محاولة مفتوحة. سنحتاج بدء اختبار جديد.";
+  const attemptId =
+    typeof data === "number" ? data :
+    Array.isArray(data) ? data[0]?.attempt_id || data[0]?.id :
+    data?.attempt_id || data?.id;
+
+  if(!attemptId){
+    message.textContent = "لم يتم العثور على رقم المحاولة.";
     return;
   }
 
-  await loadStudentExamQuestions(data.id);
+  await loadStudentExamQuestions(attemptId);
 }
   async function loadStudentExamQuestions(attemptId){
   const message = document.getElementById("studentExamsMessage");
