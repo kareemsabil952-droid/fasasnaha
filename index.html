@@ -419,6 +419,32 @@ footer{
     <div id="myExamResultsList"></div>
   </div>
 </section>
+  <section id="parentPanel" class="hidden">
+
+  <h2>👨‍👩‍👦 واجهة ولي الأمر</h2>
+  <p>أهلاً بك في منصة بسطناها – كل صعب بسطناه</p>
+
+  <div class="admin-card">
+    <h3>🔗 ربط حساب الطالب</h3>
+    <p>أدخل كود الربط الذي حصلت عليه من ابنك لطلب ربط الحسابين.</p>
+
+    <label>كود الربط</label>
+    <input
+      type="text"
+      id="parentLinkCode"
+      placeholder="أدخل كود الربط هنا"
+      dir="ltr"
+      maxlength="32"
+    >
+
+    <button type="button" onclick="submitParentLinkCode()">
+      إرسال طلب الربط
+    </button>
+
+    <div id="parentSubmitMessage" class="message"></div>
+  </div>
+
+  </section>
 <section id="adminPanel" class="hidden">
   <h2>لوحة تحكم المدير العام</h2>
   <p>بسطناها – كل صعب بسطناه</p>
