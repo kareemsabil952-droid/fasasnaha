@@ -3468,9 +3468,40 @@ list.appendChild(card);
     card.appendChild(title);
     card.appendChild(text);
 
+    if(
+      question.question_type === "multiple_choice" ||
+      question.question_type === "true_false"
+    ){
+      (question.options || []).forEach((option, optionIndex) => {
+        const label = document.createElement("label");
+        label.style.display = "block";
+        label.style.margin = "12px 0";
+        label.style.cursor = "pointer";
+
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "question_" + question.question_id;
+        input.value = optionIndex;
+
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(" " + option));
+        card.appendChild(label);
+      });
+    }
+
+    if(question.question_type === "essay"){
+      const textarea = document.createElement("textarea");
+      textarea.id = "answer_" + question.question_id;
+      textarea.placeholder = "اكتب إجابتك هنا...";
+      textarea.rows = 4;
+      textarea.style.width = "100%";
+
+      card.appendChild(textarea);
+    }
+
     list.appendChild(card);
   });
-  }
+}
 </script>
 
 </body>
