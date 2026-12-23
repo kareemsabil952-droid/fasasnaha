@@ -458,7 +458,34 @@ footer{
 
     <div id="parentSubmitMessage" class="message"></div>
   </div>
+<div class="admin-card">
+  <h3>👨‍👩‍👧 أبنائي المرتبطون بحسابي</h3>
 
+  <button type="button" onclick="loadMyLinkedStudents()">
+    عرض الأبناء المرتبطين
+  </button>
+
+  <div id="linkedStudentsMessage" class="message"></div>
+
+  <div id="linkedStudentsList"></div>
+</div>
+
+<div class="admin-card">
+  <h3>📊 نتائج الطالب</h3>
+
+  <label>اختر الطالب</label>
+  <select id="linkedStudentSelect">
+    <option value="">اختر الطالب أولاً</option>
+  </select>
+
+  <button type="button" onclick="loadLinkedStudentResults()">
+    عرض نتائج الاختبارات
+  </button>
+
+  <div id="linkedStudentResultsMessage" class="message"></div>
+
+  <div id="linkedStudentResultsList"></div>
+</div>
   </section>
 <section id="adminPanel" class="hidden">
   <h2>لوحة تحكم المدير العام</h2>
