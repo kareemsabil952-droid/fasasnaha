@@ -3924,6 +3924,89 @@ textarea.addEventListener("change", async function(){
 
   message.textContent = data.message || "تم إرسال طلب الربط، وفي انتظار موافقة الإدارة.";
   }
+  function escapeParentLinkText(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+async function loadParentLinkRequests(){
+  const message = document.getElementById("parentLinkRequestsMessage");
+  const list = document.getElementById("parentLinkRequestsList");
+
+  message.textContent = "جاري تحميل الطلبات...";
+  list.innerHTML = "";
+
+  const { data, error } = await db.rpc("admin_get_parent_link_requests");
+
+  if(error){
+    message.textContent = error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    message.textContent = "لا توجد طلبات ربط معلقة حالياً.";
+    return;
+  }
+
+  message.textContent = "طلبات الربط المعلقة: " + data.length;
+
+  data.forEach(request => {
+    list.innerHTML += `
+      <div class="admin-card">
+        <p>ولي الأمر: ${escapeParentLinkText(request.parent_email)}</p>
+        <p>الطالب: ${escapeParentLinkText(request.student_email)}</p>
+        <p>تاريخ الطلب: ${escapeParentLinkText(request.created_at)}</p>
+
+        <button type="button"
+          onclick="approveParentLink(${Number(request.link_id)})">
+          موافقة
+        </button>
+
+        <button type="button"
+          onclick="rejectParentLink(${Number(request.link_id)})">
+          رفض
+        </button>
+      </div>
+    `;
+  });
+}
+
+async function approveParentLink(id){
+  if(!confirm("هل أنت متأكد من الموافقة على طلب الربط؟")) return;
+
+  const { data, error } = await db.rpc("admin_approve_parent_link", {
+    p_link_id: id
+  });
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  alert(data.message);
+  await loadParentLinkRequests();
+}
+
+async function rejectParentLink(id){
+  if(!confirm("هل أنت متأكد من رفض طلب الربط؟")) return;
+
+  const { data, error } = await db.rpc("admin_reject_parent_link", {
+    p_link_id: id
+  });
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  alert(data.message);
+  await loadParentLinkRequests();
+}
 </script>
 
 </body>
