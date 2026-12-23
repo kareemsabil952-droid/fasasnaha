@@ -3872,6 +3872,33 @@ textarea.addEventListener("change", async function(){
     </div>
   `;
   }
+  async function submitParentLinkCode(){
+  const code = document.getElementById("parentLinkCode").value.trim();
+  const message = document.getElementById("parentSubmitMessage");
+
+  if(!code){
+    message.textContent = "اكتب كود الربط أولاً.";
+    return;
+  }
+
+  message.textContent = "جاري إرسال طلب الربط...";
+
+  const { data, error } = await db.rpc("submit_parent_link_code", {
+    p_code: code
+  });
+
+  if(error){
+    message.textContent = error.message;
+    return;
+  }
+
+  if(!data || !data.success){
+    message.textContent = data?.message || "تعذر إرسال طلب الربط.";
+    return;
+  }
+
+  message.textContent = data.message || "تم إرسال طلب الربط، وفي انتظار موافقة الإدارة.";
+  }
 </script>
 
 </body>
