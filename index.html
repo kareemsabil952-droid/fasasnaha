@@ -1492,7 +1492,7 @@ async function login(){
     console.error("Login error:",error);
   }
 }
-
+console.log("LOGIN FUNCTION LOADED");
 
 async function logout(){
   const {error} = await db.auth.signOut();
