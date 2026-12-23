@@ -3483,6 +3483,21 @@ list.appendChild(card);
         input.name = "question_" + question.question_id;
         input.value = optionIndex;
 
+input.addEventListener("change", async function(){
+  const {error} = await db.rpc("save_exam_answer", {
+    p_attempt_id: attemptId,
+    p_question_id: question.question_id,
+    p_selected_option: optionIndex,
+    p_answer_text: null
+  });
+
+  if(error){
+    message.textContent = "تعذر حفظ الإجابة: " + error.message;
+  }else{
+    message.textContent = "تم حفظ الإجابة.";
+  }
+});
+
         label.appendChild(input);
         label.appendChild(document.createTextNode(" " + option));
         card.appendChild(label);
