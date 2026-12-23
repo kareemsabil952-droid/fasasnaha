@@ -888,14 +888,25 @@ const IMPORT_COUNTRIES = [
 // بيانات ملف الاستيراد الحالي
 let curriculumImportRows = [];
 let curriculumImportBatchId = null;
+
 async function signup(){
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
-  
   const country = document.getElementById("signupCountry").value;
+  const role = document.getElementById("signupRole").value;
 
   if(!email || !password){
     showMessage("authMessage","اكتب البريد الإلكتروني وكلمة المرور.",true);
+    return;
+  }
+
+  if(!role){
+    showMessage("authMessage","اختار نوع الحساب أولاً.",true);
+    return;
+  }
+
+  if(!["student","parent"].includes(role)){
+    showMessage("authMessage","نوع الحساب غير صحيح.",true);
     return;
   }
 
@@ -909,23 +920,25 @@ async function signup(){
     password,
     options:{
       data:{
-        country: country
+        country: country,
+        role: role
       },
       emailRedirectTo:"https://kareemsabil952-droid.github.io/fasasnaha/"
     }
   });
 
- if(error){
-  alert("خطأ التسجيل: " + error.message);
-  showMessage("authMessage",error.message,true);
-  return;
-}
+  if(error){
+    alert("خطأ التسجيل: " + error.message);
+    showMessage("authMessage",error.message,true);
+    return;
+  }
 
   showMessage(
     "authMessage",
     "تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيد الحساب إذا طُلب منك ذلك."
   );
 }
+
 
 async function readCurriculumFile(file) {
   const extension = file.name.split(".").pop().toLowerCase();
