@@ -4034,6 +4034,49 @@ async function rejectParentLink(id){
   alert(data.message);
   await loadParentLinkRequests();
 }
+  async function loadMyLinkedStudents(){
+  const message = document.getElementById("linkedStudentsMessage");
+  const list = document.getElementById("linkedStudentsList");
+  const select = document.getElementById("linkedStudentSelect");
+
+  message.textContent = "جاري تحميل الأبناء...";
+  list.innerHTML = "";
+  select.innerHTML = '<option value="">اختر الطالب أولاً</option>';
+
+  const { data, error } = await db.rpc("get_my_linked_students");
+
+  if(error){
+    message.textContent = error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    message.textContent = "لا يوجد أبناء مرتبطون بحسابك حتى الآن.";
+    return;
+  }
+
+  data.forEach(student => {
+    const option = document.createElement("option");
+    option.value = student.student_id;
+    option.textContent = student.student_name || student.student_email;
+    select.appendChild(option);
+
+    const card = document.createElement("div");
+    card.className = "admin-card";
+
+    const name = document.createElement("h4");
+    name.textContent = student.student_name || "طالب";
+
+    const email = document.createElement("p");
+    email.textContent = student.student_email;
+
+    card.appendChild(name);
+    card.appendChild(email);
+    list.appendChild(card);
+  });
+
+  message.textContent = "تم تحميل الأبناء المرتبطين بنجاح.";
+  }
 </script>
 
 </body>
