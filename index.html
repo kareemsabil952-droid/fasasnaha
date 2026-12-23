@@ -4077,6 +4077,59 @@ async function rejectParentLink(id){
 
   message.textContent = "تم تحميل الأبناء المرتبطين بنجاح.";
   }
+  async function loadLinkedStudentResults(){
+  const studentId = document.getElementById("linkedStudentSelect").value;
+  const message = document.getElementById("linkedStudentResultsMessage");
+  const list = document.getElementById("linkedStudentResultsList");
+
+  list.innerHTML = "";
+
+  if(!studentId){
+    message.textContent = "اختر الطالب أولاً.";
+    return;
+  }
+
+  message.textContent = "جاري تحميل النتائج...";
+
+  const { data, error } = await db.rpc(
+    "get_linked_student_exam_results",
+    { p_student_id: studentId }
+  );
+
+  if(error){
+    message.textContent = error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    message.textContent = "لا توجد نتائج اختبارات لهذا الطالب حتى الآن.";
+    return;
+  }
+
+  data.forEach(result => {
+    const card = document.createElement("div");
+    card.className = "admin-card";
+
+    const title = document.createElement("h4");
+    title.textContent = result.exam_title || "اختبار";
+
+    const score = document.createElement("p");
+    score.textContent = `الدرجة: ${result.score ?? "لم يتم التصحيح"} من ${result.total_score}`;
+
+    const status = document.createElement("p");
+    status.textContent =
+      result.attempt_status === "graded"
+        ? (result.passed ? "الحالة: ناجح" : "الحالة: لم يحقق درجة النجاح")
+        : "الحالة: في انتظار التصحيح";
+
+    card.appendChild(title);
+    card.appendChild(score);
+    card.appendChild(status);
+    list.appendChild(card);
+  });
+
+  message.textContent = "تم تحميل نتائج الطالب بنجاح.";
+  }
 </script>
 
 </body>
