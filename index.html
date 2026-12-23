@@ -566,6 +566,25 @@ footer{
   </button>
 
   <div id="newQuestionMessage"></div>
+
+<hr>
+
+<h4>🎯 تحديد درجة النجاح</h4>
+
+<label for="examPassScore">درجة النجاح</label>
+<input
+  type="number"
+  id="examPassScore"
+  min="0"
+  step="0.5"
+  value="2"
+>
+
+<button type="button" onclick="setExamPassScore()">
+  حفظ درجة النجاح
+</button>
+
+<div id="examPassScoreMessage"></div>
   </section>
   <section id="examArchiveManagement" class="admin-card">
   <h3>📚 أرشيف الامتحانات ومحاولات الطلاب</h3>
@@ -3210,6 +3229,44 @@ async function addNewExamQuestion() {
     message.textContent = "تعذرت إضافة السؤال: " + error.message;
   }
 }
+  async function setExamPassScore() {
+  const examId = Number(
+    document.getElementById("questionExamId").value
+  );
+
+  const passScore = Number(
+    document.getElementById("examPassScore").value
+  );
+
+  const message = document.getElementById("examPassScoreMessage");
+
+  message.textContent = "";
+
+  if (!examId || examId <= 0 || passScore < 0) {
+    message.textContent = "تأكد من رقم الامتحان ودرجة النجاح.";
+    return;
+  }
+
+  message.textContent = "جاري حفظ درجة النجاح...";
+
+  try {
+    const { data, error } = await db.rpc(
+      "admin_set_exam_pass_score",
+      {
+        p_exam_id: examId,
+        p_pass_score: passScore
+      }
+    );
+
+    if (error) throw error;
+
+    message.textContent = "تم حفظ درجة النجاح بنجاح.";
+
+  } catch (error) {
+    message.textContent =
+      "تعذر حفظ درجة النجاح: " + error.message;
+  }
+  }
 </script>
 
 </body>
