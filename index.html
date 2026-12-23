@@ -1512,10 +1512,12 @@ async function refreshUser(sessionOverride){
   const userBox = document.getElementById("userBox");
   const adminPanel = document.getElementById("adminPanel");
   const studentPanel = document.getElementById("studentPanel");
+  const parentPanel = document.getElementById("parentPanel");
   const accountRequestSection = document.getElementById("accountRequestSection");
 
   adminPanel.classList.add("hidden");
   studentPanel.classList.add("hidden");
+  parentPanel.classList.add("hidden");
 document.querySelectorAll(".admin-only").forEach(section => {
   section.classList.add("hidden");
 });
@@ -1588,6 +1590,14 @@ if(isStudent){
   studentPanel.classList.remove("hidden");
 }else{
   studentPanel.classList.add("hidden");
+}
+
+const isParent = (roles || []).some(r => r.role === "parent");
+
+if(isParent){
+  parentPanel.classList.remove("hidden");
+}else{
+  parentPanel.classList.add("hidden");
 }
   }
 }
