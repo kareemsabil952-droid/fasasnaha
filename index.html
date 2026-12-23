@@ -422,6 +422,20 @@ footer{
   </div>
 </section>
 
+<section id="subjectPerformanceManagement" class="admin-card">
+  <h3>📊 تقارير أداء المواد</h3>
+
+  <button type="button" onclick="loadSubjectPerformance()">
+    تحديث التقارير
+  </button>
+
+  <div id="subjectPerformanceMessage"></div>
+
+  <div id="subjectPerformanceList">
+    اضغط تحديث التقارير لعرض النتائج.
+  </div>
+</section>
+
 <section id="curriculumImportSection"
   <h3>📥 استيراد المناهج للدول الخمس</h3>
 
@@ -2731,6 +2745,57 @@ async function markPerformanceAlertRead(alertId) {
   } catch (error) {
     document.getElementById("performanceAlertsMessage").textContent =
       error.message;
+  }
+}
+
+async function loadSubjectPerformance() {
+  const list = document.getElementById("subjectPerformanceList");
+  const message = document.getElementById("subjectPerformanceMessage");
+
+  list.textContent = "جاري تحميل التقارير...";
+  message.textContent = "";
+
+  try {
+    const { data, error } = await db.rpc(
+      "admin_get_subject_performance"
+    );
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      list.textContent = "لا توجد بيانات متاحة حتى الآن.";
+      return;
+    }
+
+    list.innerHTML = "";
+
+    data.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "admin-card";
+
+      const details = document.createElement("p");
+
+      details.textContent =
+        "المادة: " + item.subject_name +
+        " | الدولة: " + item.country +
+        " | المرحلة: " + item.stage +
+        " | الصف: " + item.grade +
+        " | إجمالي المحاولات: " + item.total_attempts +
+        " | المصححة: " + item.graded_attempts +
+        " | المعلقة: " + item.pending_attempts +
+        " | متوسط الدرجات: " + (item.average_score ?? "—") +
+        " | متوسط النسبة: " + (item.average_percentage ?? "—") + "%" +
+        " | الناجحون: " + item.passed_count +
+        " | الراسبون: " + item.failed_count +
+        " | نسبة النجاح: " + (item.pass_rate ?? "—") + "%";
+
+      card.appendChild(details);
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    list.textContent = "حدث خطأ أثناء تحميل التقارير.";
+    message.textContent = error.message;
   }
 }
 </script>
