@@ -3512,6 +3512,21 @@ input.addEventListener("change", async function(){
       textarea.style.width = "100%";
 
       card.appendChild(textarea);
+
+textarea.addEventListener("change", async function(){
+  const {error} = await db.rpc("save_exam_answer", {
+    p_attempt_id: attemptId,
+    p_question_id: question.question_id,
+    p_selected_option: null,
+    p_answer_text: textarea.value
+  });
+
+  if(error){
+    message.textContent = "تعذر حفظ الإجابة المقالية: " + error.message;
+  }else{
+    message.textContent = "تم حفظ الإجابة المقالية.";
+  }
+});
     }
 
     list.appendChild(card);
