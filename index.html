@@ -3529,8 +3529,38 @@ textarea.addEventListener("change", async function(){
 });
     }
 
-    list.appendChild(card);
+        list.appendChild(card);
   });
+
+  const submitButton = document.createElement("button");
+  submitButton.type = "button";
+  submitButton.textContent = "تسليم الاختبار";
+
+  submitButton.onclick = async function(){
+    const confirmed = confirm(
+      "هل أنت متأكد من تسليم الاختبار؟ لن تتمكن من تعديل إجاباتك بعد التسليم."
+    );
+
+    if(!confirmed) return;
+
+    submitButton.disabled = true;
+    message.textContent = "جاري تسليم الاختبار...";
+
+    const {data, error} = await db.rpc("submit_exam", {
+      p_attempt_id: attemptId
+    });
+
+    if(error){
+      message.textContent = "تعذر تسليم الاختبار: " + error.message;
+      submitButton.disabled = false;
+      return;
+    }
+
+    message.textContent = "تم تسليم الاختبار بنجاح.";
+    submitButton.remove();
+  };
+
+  list.appendChild(submitButton);
 }
 </script>
 
