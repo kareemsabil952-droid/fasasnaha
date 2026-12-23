@@ -403,7 +403,26 @@ footer{
     اضغط تحديث الطلبات لعرض الطلبات.
   </div>
 </section>
-  <section id="curriculumImportSection" class="admin-card">
+
+<section id="performanceAlertsManagement" class="admin-card">
+  <h3>⚠️ تنبيهات انخفاض مستوى الطلاب</h3>
+
+  <div id="performanceAlertsCount">
+    عدد التنبيهات غير المقروءة: ...
+  </div>
+
+  <button type="button" onclick="loadPerformanceAlerts()">
+    تحديث التنبيهات
+  </button>
+
+  <div id="performanceAlertsMessage"></div>
+
+  <div id="performanceAlertsList">
+    اضغط تحديث التنبيهات لعرض التنبيهات.
+  </div>
+</section>
+
+<section id="curriculumImportSection"
   <h3>📥 استيراد المناهج للدول الخمس</h3>
 
   <p>
@@ -2624,6 +2643,94 @@ async function processAccountRequest(requestId, action) {
       "تعذر تنفيذ العملية: " + error.message,
       true
     );
+  }
+}
+async function loadPerformanceAlerts() {
+  const list = document.getElementById("performanceAlertsList");
+  const countBox = document.getElementById("performanceAlertsCount");
+  const message = document.getElementById("performanceAlertsMessage");
+
+  list.textContent = "جاري تحميل التنبيهات...";
+  message.textContent = "";
+
+  try {
+    const [alertsResult, countResult] = await Promise.all([
+      db.rpc("admin_get_performance_alerts"),
+      db.rpc("admin_get_unread_performance_alerts_count")
+    ]);
+
+    if (alertsResult.error) throw alertsResult.error;
+    if (countResult.error) throw countResult.error;
+
+    countBox.textContent =
+      "عدد التنبيهات غير المقروءة: " + countResult.data;
+
+    const alerts = alertsResult.data || [];
+
+    if (alerts.length === 0) {
+      list.textContent = "لا توجد تنبيهات حتى الآن.";
+      return;
+    }
+
+    list.innerHTML = "";
+
+    alerts.forEach(alert => {
+      const card = document.createElement("div");
+      card.className = "admin-card";
+
+      const details = document.createElement("p");
+      details.textContent =
+        "الطالب: " + alert.student_name +
+        " | المادة: " + alert.subject_name +
+        " | الامتحان السابق: " + alert.previous_exam_title +
+        " | الامتحان الحالي: " + alert.current_exam_title +
+        " | النتيجة السابقة: " + alert.previous_percentage + "%" +
+        " | النتيجة الحالية: " + alert.current_percentage + "%" +
+        " | نسبة الانخفاض: " + alert.decline_percentage + "%";
+
+      card.appendChild(details);
+
+      const status = document.createElement("p");
+      status.textContent = alert.is_read
+        ? "تمت القراءة"
+        : "تنبيه غير مقروء";
+
+      card.appendChild(status);
+
+      if (!alert.is_read) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "تحديد كمقروء";
+
+        button.onclick = () =>
+          markPerformanceAlertRead(alert.alert_id);
+
+        card.appendChild(button);
+      }
+
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    list.textContent = "حدث خطأ أثناء تحميل التنبيهات.";
+    message.textContent = error.message;
+  }
+}
+
+async function markPerformanceAlertRead(alertId) {
+  try {
+    const { error } = await db.rpc(
+      "admin_mark_performance_alert_read",
+      { p_alert_id: alertId }
+    );
+
+    if (error) throw error;
+
+    await loadPerformanceAlerts();
+
+  } catch (error) {
+    document.getElementById("performanceAlertsMessage").textContent =
+      error.message;
   }
 }
 </script>
