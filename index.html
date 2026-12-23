@@ -4141,6 +4141,74 @@ async function rejectParentLink(id){
 
 message.textContent = "تم تحميل نتائج الطالب بنجاح.";
 }
+  async function loadLinkedAttemptDetails(attemptId) {
+  const details = document.getElementById(`attemptDetails-${attemptId}`);
+
+  if (!details) return;
+
+  details.textContent = "جاري تحميل تفاصيل الإجابات...";
+
+  const { data, error } = await db.rpc(
+    "get_linked_student_attempt_details",
+    { p_attempt_id: attemptId }
+  );
+
+  if (error) {
+    details.textContent = error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    details.textContent = "لا توجد تفاصيل متاحة لهذه المحاولة.";
+    return;
+  }
+
+  details.innerHTML = "";
+
+  data.forEach(item => {
+    const questionCard = document.createElement("div");
+    questionCard.className = "admin-card";
+
+    const question = document.createElement("h4");
+    question.textContent = item.question_text;
+
+    const answer = document.createElement("p");
+    answer.textContent =
+      "إجابة الطالب: " +
+      (item.question_type === "essay"
+        ? (item.student_answer || "لا توجد إجابة")
+        : item.selected_option === null
+          ? "لا توجد إجابة"
+          : item.question_type === "true_false"
+            ? (item.selected_option === 1 ? "صح" : "خطأ")
+            : (item.options?.[item.selected_option] ?? "إجابة محددة"));
+
+    const score = document.createElement("p");
+    score.textContent =
+      `الدرجة: ${item.awarded_score} من ${item.question_score}`;
+
+    questionCard.appendChild(question);
+    questionCard.appendChild(answer);
+
+    if (item.is_correct !== null) {
+      const correctness = document.createElement("p");
+      correctness.textContent = item.is_correct
+        ? "الإجابة صحيحة"
+        : "الإجابة غير صحيحة";
+      questionCard.appendChild(correctness);
+    }
+
+    questionCard.appendChild(score);
+
+    if (item.teacher_feedback) {
+      const feedback = document.createElement("p");
+      feedback.textContent = "ملاحظة المصحح: " + item.teacher_feedback;
+      questionCard.appendChild(feedback);
+    }
+
+    details.appendChild(questionCard);
+  });
+  }
 </script>
 
 </body>
