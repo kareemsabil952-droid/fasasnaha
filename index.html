@@ -4551,6 +4551,48 @@ message.textContent = "تم تحميل نتائج الطالب بنجاح.";
 
   return data;
 }
+  let bastatnahaZoomClient = null;
+
+async function joinZoomClass(classId){
+  const message = document.getElementById("zoomRoomMessage");
+  const room = document.getElementById("liveClassRoom");
+
+  try {
+    message.textContent = "جاري تجهيز الاتصال...";
+
+    if(!window.WebVideoSDK || !window.WebVideoSDK.default){
+      throw new Error("مكتبة Zoom لم يتم تحميلها.");
+    }
+
+    const zoomData = await getZoomToken(classId);
+
+    const ZoomVideo = window.WebVideoSDK.default;
+
+    bastatnahaZoomClient = ZoomVideo.createClient();
+
+    await bastatnahaZoomClient.init(
+      "en-US",
+      "Global",
+      {
+        patchJsMedia: true,
+        leaveOnPageUnload: true
+      }
+    );
+
+    await bastatnahaZoomClient.join(
+      zoomData.sessionName,
+      zoomData.token,
+      zoomData.userName,
+      ""
+    );
+
+    room.classList.remove("hidden");
+    message.textContent = "تم دخول الحصة بنجاح.";
+
+  } catch(error) {
+    message.textContent = "تعذر دخول الحصة: " + error.message;
+  }
+}
 </script>
 <script src="https://source.zoom.us/videosdk/zoom-video-2.6.10.min.js"></script>
   <section id="liveClassRoom" class="hidden" style="padding:15px;">
