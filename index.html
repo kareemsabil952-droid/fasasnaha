@@ -4532,7 +4532,18 @@ message.textContent = "تم تحميل نتائج الطالب بنجاح.";
   });
 
   if(error){
-    throw new Error(error.message || "تعذر الاتصال بخدمة Zoom");
+    let details = null;
+
+    if(error.context){
+      details = await error.context.clone().json().catch(() => null);
+    }
+
+    throw new Error(
+      details?.error ||
+      details?.message ||
+      error.message ||
+      "تعذر الاتصال بخدمة Zoom"
+    );
   }
 
   if(!data || !data.token){
