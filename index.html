@@ -4590,7 +4590,21 @@ async function joinZoomClass(classId){
     message.textContent = "تم دخول الحصة بنجاح.";
 
   } catch(error) {
-    message.textContent = "تعذر دخول الحصة: " + error.message;
+ } catch(error) {
+    let errorDetails;
+
+    if(error && typeof error === "object"){
+      errorDetails = JSON.stringify(
+        error,
+        Object.getOwnPropertyNames(error)
+      );
+    } else {
+      errorDetails = String(error);
+    }
+
+    message.textContent =
+      "تعذر دخول الحصة: " +
+      (error?.message || errorDetails || "خطأ غير معروف");
   }
 }
 </script>
