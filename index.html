@@ -4550,7 +4550,7 @@ message.textContent = "تم تحميل نتائج الطالب بنجاح.";
 
   return data;
 }
-  let bastatnahaZoomClient = null;
+  let bastatnahaZoomStream = null;
 
 async function joinZoomClass(classId){
   const message = document.getElementById("zoomRoomMessage");
@@ -4586,7 +4586,30 @@ async function joinZoomClass(classId){
       zoomData.userName,
       ""
     );
+bastatnahaZoomStream = bastatnahaZoomClient.getMediaStream();
 
+bastatnahaZoomClient.on("peer-video-state-change", async (payload) => {
+  if(payload.action === "Start"){
+    const videoElement = await bastatnahaZoomStream.attachVideo(
+      payload.userId,
+      3
+    );
+
+    document.getElementById("zoomVideoContainer").appendChild(videoElement);
+  }
+});
+    const currentUserId = bastatnahaZoomClient.getCurrentUserInfo().userId;
+
+for (const user of bastatnahaZoomClient.getAllUser()) {
+  if (user.userId !== currentUserId && user.bVideoOn) {
+    const videoElement = await bastatnahaZoomStream.attachVideo(
+      user.userId,
+      3
+    );
+
+    document.getElementById("zoomVideoContainer").appendChild(videoElement);
+  }
+}
     message.textContent = "تم دخول الحصة بنجاح.";
 
   } catch(error) {
@@ -4611,11 +4634,11 @@ async function joinZoomClass(classId){
 
     message.textContent = "جاري تشغيل الكاميرا...";
 
-    const videoTrack = bastatnahaZoomClient.getMediaStream();
+    bastatnahaZoomStream = bastatnahaZoomClient.getMediaStream();
 
-    await videoTrack.startVideo();
+    await bastatnahaZoomStream.startVideo();
 
-    const videoElement = await videoTrack.attachVideo(
+    const videoElement = await bastatnahaZoomStream.attachVideo(
       bastatnahaZoomClient.getCurrentUserInfo().userId,
       3
     );
