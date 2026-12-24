@@ -4278,7 +4278,28 @@ if(item.status === "scheduled"){
 list.appendChild(card);
   });
   }
+async function startTeacherLiveClass(classId){
+  const message = document.getElementById("teacherLiveClassesMessage");
 
+  if(!confirm("هل تريد بدء هذه الحصة الآن؟")){
+    return;
+  }
+
+  message.textContent = "جاري بدء الحصة...";
+
+  const { data, error } = await db.rpc("teacher_start_live_class", {
+    p_class_id: classId
+  });
+
+  if(error){
+    message.textContent = "تعذر بدء الحصة: " + error.message;
+    return;
+  }
+
+  message.textContent = "تم بدء الحصة بنجاح.";
+
+  await loadTeacherLiveClasses();
+}
 
 async function approveParentLink(id){
   if(!confirm("هل أنت متأكد من الموافقة على طلب الربط؟")) return;
