@@ -4629,8 +4629,9 @@ message.textContent = "تم تحميل نتائج الطالب بنجاح.";
 
   return data;
 }
-  let bastatnahaZoomStream = null;
-
+  let bastatnahaZoomClient = null;
+let bastatnahaZoomStream = null;
+let bastatnahaCurrentClassId = null;
 async function joinZoomClass(classId){
   const message = document.getElementById("zoomRoomMessage");
   const room = document.getElementById("liveClassRoom");
@@ -4645,12 +4646,24 @@ async function joinZoomClass(classId){
     }
 
     const zoomData = await getZoomToken(classId);
+    bastatnahaCurrentClassId = classId;
+
+const micButton = document.getElementById("zoomRequestMicButton");
+
+if(micButton){
+  micButton.hidden = zoomData.roleType !== 0;
+}
     const startVideoButton = document.getElementById("zoomStartVideoButton");
 
 if(startVideoButton){
   startVideoButton.hidden = zoomData.roleType !== 1;
 }
 
+    const teacherMicPanel = document.getElementById("teacherMicRequestsPanel");
+
+if(teacherMicPanel){
+  teacherMicPanel.hidden = zoomData.roleType !== 1;
+}
     const ZoomVideo = window.WebVideoSDK.default;
 
     bastatnahaZoomClient = ZoomVideo.createClient();
@@ -4708,6 +4721,105 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
     message.textContent = "تعذر دخول الحصة: " + details;
   }
 }
+  async function requestLiveMic(){
+  const message = document.getElementById("zoomMicMessage");
+
+  try {
+    if(!bastatnahaCurrentClassId){
+      throw new Error("لم يتم تحديد الحصة الحالية.");
+    }
+
+    message.textContent = "جاري إرسال طلب الميكروفون...";
+
+    const { data, error } = await db.rpc(
+      "student_request_live_mic",
+      { p_live_class_id: bastatnahaCurrentClassId }
+    );
+
+    if(error) throw error;
+
+    message.textContent = "تم إرسال الطلب، انتظر موافقة المدرس.";
+
+  } catch(error) {
+    message.textContent = "تعذر إرسال الطلب: " + error.message;
+  }
+  }
+  async function loadTeacherMicRequests(){
+  const list = document.getElementById("teacherMicRequestsList");
+  list.textContent = "جاري تحميل الطلبات...";
+
+  try {
+    if(!bastatnahaCurrentClassId){
+      throw new Error("لم يتم تحديد الحصة.");
+    }
+
+    const { data, error } = await db.rpc(
+      "teacher_get_live_mic_requests",
+      { p_live_class_id: bastatnahaCurrentClassId }
+    );
+
+    if(error) throw error;
+
+    list.innerHTML = "";
+
+    if(!data || data.length === 0){
+      list.textContent = "لا توجد طلبات ميكروفون حاليًا.";
+      return;
+    }
+
+    data.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "admin-card";
+
+      const name = document.createElement("p");
+      name.textContent = "الطالب: " + item.student_name;
+
+      const status = document.createElement("p");
+      status.textContent = "الحالة: " + item.status;
+
+      card.appendChild(name);
+      card.appendChild(status);
+
+      if(item.status === "pending"){
+        const approve = document.createElement("button");
+        approve.textContent = "موافقة";
+        approve.onclick = () => reviewMicRequest(item.request_id, true);
+
+        const reject = document.createElement("button");
+        reject.textContent = "رفض";
+        reject.onclick = () => reviewMicRequest(item.request_id, false);
+
+        card.appendChild(approve);
+        card.appendChild(reject);
+      }
+
+      list.appendChild(card);
+    });
+
+  } catch(error) {
+    list.textContent = "حدث خطأ: " + error.message;
+  }
+  }
+  async function reviewMicRequest(requestId, approve){
+  const list = document.getElementById("teacherMicRequestsList");
+
+  try {
+    const { data, error } = await db.rpc(
+      "teacher_review_live_mic_request",
+      {
+        p_request_id: requestId,
+        p_approve: approve
+      }
+    );
+
+    if(error) throw error;
+
+    await loadTeacherMicRequests();
+
+  } catch(error) {
+    list.textContent = "تعذر تنفيذ القرار: " + error.message;
+  }
+  }
   async function startZoomVideo(){
   const message = document.getElementById("zoomRoomMessage");
 
@@ -4788,7 +4900,22 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
   onclick="startZoomVideo()">
   تشغيل الكاميرا وعرض صورتي
 </button>
+<button
+  type="button"
+  id="zoomRequestMicButton"
+  hidden
+  onclick="requestLiveMic()">
+  طلب تشغيل الميكروفون
+</button>
 
+<div id="zoomMicMessage" class="message"></div>
+    <div id="teacherMicRequestsPanel" hidden>
+  <h3>🎙️ طلبات تشغيل الميكروفون</h3>
+  <button type="button" onclick="loadTeacherMicRequests()">
+    تحديث طلبات الطلاب
+  </button>
+  <div id="teacherMicRequestsList"></div>
+    </div>
   <button
   type="button"
   id="zoomLeaveButton"
