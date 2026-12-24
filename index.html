@@ -4651,18 +4651,18 @@ async function joinZoomClass(classId){
 const micButton = document.getElementById("zoomRequestMicButton");
 
 if(micButton){
-  micButton.hidden = zoomData.roleType !== 0;
+  micButton.hidden = zoomData.role_type !== 0;
 }
     const startVideoButton = document.getElementById("zoomStartVideoButton");
 
 if(startVideoButton){
-  startVideoButton.hidden = zoomData.roleType !== 1;
+  startVideoButton.hidden = zoomData.role_type !== 1;
 }
 
     const teacherMicPanel = document.getElementById("teacherMicRequestsPanel");
 
 if(teacherMicPanel){
-  teacherMicPanel.hidden = zoomData.roleType !== 1;
+  teacherMicPanel.hidden = zoomData.role_type !== 1;
 }
     const ZoomVideo = window.WebVideoSDK.default;
 
@@ -4684,6 +4684,9 @@ if(teacherMicPanel){
       ""
     );
 bastatnahaZoomStream = bastatnahaZoomClient.getMediaStream();
+    if(zoomData.role_type === 1){
+  await bastatnahaZoomStream.allowAudioUnmutedBySelf(false);
+}
 
 bastatnahaZoomClient.on("peer-video-state-change", async (payload) => {
   if(payload.action === "Start"){
@@ -4695,6 +4698,27 @@ bastatnahaZoomClient.on("peer-video-state-change", async (payload) => {
     document.getElementById("zoomVideoContainer").appendChild(videoElement);
   }
 });
+    
+bastatnahaZoomClient.on("host-ask-unmute-audio", async () => {
+  const message = document.getElementById("zoomMicMessage");
+
+  const accepted = window.confirm(
+    "المدرس يطلب تشغيل الميكروفون. هل توافق؟"
+  );
+
+  if(!accepted){
+    message.textContent = "رفضت طلب تشغيل الميكروفون.";
+    return;
+  }
+
+  try {
+    await bastatnahaZoomStream.unmuteAudio();
+    message.textContent = "تم تشغيل الميكروفون.";
+  } catch(error) {
+    message.textContent = "تعذر تشغيل الميكروفون: " + error.message;
+  }
+});
+
     const currentUserId = bastatnahaZoomClient.getCurrentUserInfo().userId;
 
 for (const user of bastatnahaZoomClient.getAllUser()) {
@@ -4738,7 +4762,20 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
 
     if(error) throw error;
 
-    message.textContent = "تم إرسال الطلب، انتظر موافقة المدرس.";
+const zoomUserId = bastatnahaZoomClient
+  .getCurrentUserInfo().userId;
+
+const { error: saveError } = await db.rpc(
+  "student_save_zoom_user_id",
+  {
+    p_live_class_id: bastatnahaCurrentClassId,
+    p_zoom_user_id: zoomUserId
+  }
+);
+
+if(saveError) throw saveError;
+
+message.textContent = "تم إرسال الطلب، انتظر موافقة المدرس.";
 
   } catch(error) {
     message.textContent = "تعذر إرسال الطلب: " + error.message;
@@ -4800,11 +4837,37 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
     list.textContent = "حدث خطأ: " + error.message;
   }
   }
-  async function reviewMicRequest(requestId, approve){
+  
+async function reviewMicRequest(requestId, approve){
   const list = document.getElementById("teacherMicRequestsList");
 
   try {
-    const { data, error } = await db.rpc(
+    if(approve){
+      if(!bastatnahaZoomStream){
+        throw new Error("اتصال Zoom غير جاهز.");
+      }
+
+      const { data, error: fetchError } = await db.rpc(
+        "teacher_get_live_mic_requests",
+        { p_live_class_id: bastatnahaCurrentClassId }
+      );
+
+      if(fetchError) throw fetchError;
+
+      const request = data.find(
+        item => item.request_id === requestId
+      );
+
+      if(!request || !request.zoom_user_id){
+        throw new Error("لم يتم العثور على رقم الطالب في Zoom.");
+      }
+
+      await bastatnahaZoomStream.unmuteAudio(
+        Number(request.zoom_user_id)
+      );
+    }
+
+    const { error } = await db.rpc(
       "teacher_review_live_mic_request",
       {
         p_request_id: requestId,
@@ -4819,36 +4882,8 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
   } catch(error) {
     list.textContent = "تعذر تنفيذ القرار: " + error.message;
   }
-  }
-  async function startZoomVideo(){
-  const message = document.getElementById("zoomRoomMessage");
-
-  try {
-    if(!bastatnahaZoomClient){
-      throw new Error("يجب دخول الحصة أولاً.");
-    }
-
-    message.textContent = "جاري تشغيل الكاميرا...";
-
-    bastatnahaZoomStream = bastatnahaZoomClient.getMediaStream();
-
-    await bastatnahaZoomStream.startVideo();
-
-    const videoElement = await bastatnahaZoomStream.attachVideo(
-      bastatnahaZoomClient.getCurrentUserInfo().userId,
-      3
-    );
-
-    document.getElementById("zoomVideoContainer").appendChild(videoElement);
-
-    message.textContent = "الكاميرا تعمل بنجاح.";
-
-  } catch(error) {
-    message.textContent =
-      "تعذر تشغيل الكاميرا: " +
-      (error?.message || String(error));
-  }
 }
+
   async function leaveZoomClass(){
   const message = document.getElementById("zoomRoomMessage");
 
@@ -4856,6 +4891,13 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
     if(bastatnahaZoomClient){
 
       if(bastatnahaZoomStream){
+
+        try {
+          await bastatnahaZoomStream.stopAudio();
+        } catch(e) {
+          console.log("Audio already stopped", e);
+        }
+
         try {
           await bastatnahaZoomStream.stopVideo();
         } catch(e) {
@@ -4867,12 +4909,13 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
 
       bastatnahaZoomClient = null;
       bastatnahaZoomStream = null;
+      bastatnahaCurrentClassId = null;
     }
 
     document.getElementById("zoomVideoContainer").innerHTML = "";
     document.getElementById("liveClassRoom").classList.add("hidden");
 
-    message.textContent = "تم مغادرة الحصة وإيقاف الكاميرا.";
+    message.textContent = "تم مغادرة الحصة وإيقاف الصوت والكاميرا.";
 
   } catch(error) {
     message.textContent =
