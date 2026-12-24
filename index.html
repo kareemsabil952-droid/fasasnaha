@@ -4278,14 +4278,13 @@ if(item.status === "scheduled"){
 if(item.status === "live"){
   const zoomButton = document.createElement("button");
   zoomButton.type = "button";
-  zoomButton.textContent = "اختبار الاتصال بـ Zoom";
+  zoomButton.textContent = "دخول الحصة المباشرة";
 
   zoomButton.onclick = async () => {
     message.textContent = "جاري الاتصال بخدمة Zoom...";
 
     try {
-      await getZoomToken(item.id);
-      message.textContent = "نجح الاتصال! تم إصدار رمز دخول Zoom.";
+      await joinZoomClass(item.id);
     } catch(error) {
       message.textContent = "فشل الاتصال: " + error.message;
     }
