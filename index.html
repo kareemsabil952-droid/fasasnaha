@@ -4555,6 +4555,7 @@ message.textContent = "تم تحميل نتائج الطالب بنجاح.";
 async function joinZoomClass(classId){
   const message = document.getElementById("zoomRoomMessage");
   const room = document.getElementById("liveClassRoom");
+
   room.classList.remove("hidden");
 
   try {
@@ -4586,25 +4587,12 @@ async function joinZoomClass(classId){
       ""
     );
 
-    room.classList.remove("hidden");
     message.textContent = "تم دخول الحصة بنجاح.";
 
   } catch(error) {
- } catch(error) {
-    let errorDetails;
-
-    if(error && typeof error === "object"){
-      errorDetails = JSON.stringify(
-        error,
-        Object.getOwnPropertyNames(error)
-      );
-    } else {
-      errorDetails = String(error);
-    }
-
     message.textContent =
       "تعذر دخول الحصة: " +
-      (error?.message || errorDetails || "خطأ غير معروف");
+      (error?.message || String(error));
   }
 }
 </script>
