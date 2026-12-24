@@ -4150,6 +4150,55 @@ async function createLiveClass(){
   document.getElementById("liveClassEnd").value = "";
 }
 
+async function loadAdminLiveClasses(){
+  const list = document.getElementById("adminLiveClassesList");
+
+  list.textContent = "جاري تحميل الحصص...";
+
+  const { data, error } = await db.rpc("admin_get_live_classes");
+
+  if(error){
+    list.textContent = "حدث خطأ: " + error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    list.textContent = "لا توجد حصص مباشرة حالياً.";
+    return;
+  }
+
+  list.innerHTML = "";
+
+  data.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "admin-card";
+
+    const title = document.createElement("h4");
+    title.textContent = item.title;
+
+    const lesson = document.createElement("p");
+    lesson.textContent = "الدرس: " + item.lesson_title;
+
+    const teacher = document.createElement("p");
+    teacher.textContent = "المدرس: " + item.teacher_name;
+
+    const start = document.createElement("p");
+    start.textContent = "البداية: " + new Date(item.scheduled_at).toLocaleString("ar-EG");
+
+    const end = document.createElement("p");
+    end.textContent = "النهاية: " +
+      (item.ends_at
+        ? new Date(item.ends_at).toLocaleString("ar-EG")
+        : "غير محددة");
+
+    const status = document.createElement("p");
+    status.textContent = "الحالة: " + item.status;
+
+    card.append(title, lesson, teacher, start, end, status);
+    list.appendChild(card);
+  });
+}
+
 
 async function approveParentLink(id){
   if(!confirm("هل أنت متأكد من الموافقة على طلب الربط؟")) return;
