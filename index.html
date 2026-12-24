@@ -4611,9 +4611,9 @@ async function joinZoomClass(classId){
 
     message.textContent = "جاري تشغيل الكاميرا...";
 
-    await bastatnahaZoomClient.startVideo();
-
     const videoTrack = bastatnahaZoomClient.getMediaStream();
+
+    await videoTrack.startVideo();
 
     const videoElement = await videoTrack.attachVideo(
       bastatnahaZoomClient.getCurrentUserInfo().userId,
@@ -4627,9 +4627,9 @@ async function joinZoomClass(classId){
   } catch(error) {
     message.textContent =
       "تعذر تشغيل الكاميرا: " +
-      (error?.message || JSON.stringify(error));
+      (error?.message || String(error));
   }
-  }
+}
 </script>
 <script src="https://source.zoom.us/videosdk/zoom-video-2.6.10.min.js"></script>
   <section id="liveClassRoom" class="hidden" style="padding:15px;">
