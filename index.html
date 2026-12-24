@@ -4646,7 +4646,7 @@ async function joinZoomClass(classId){
     }
 
     const zoomData = await getZoomToken(classId);
-    alert("role_type = " + zoomData.role_type);
+    alert(JSON.stringify(zoomData, null, 2));
     bastatnahaCurrentClassId = classId;
 
 const micButton = document.getElementById("zoomRequestMicButton");
