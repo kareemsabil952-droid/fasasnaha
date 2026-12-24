@@ -4610,10 +4610,10 @@ async function joinZoomClass(classId){
     جاري تجهيز غرفة الحصة...
   </div>
 
-  <video-player-container
-    id="zoomVideoContainer"
-    style="display:block;width:100%;min-height:300px;background:#111;border-radius:12px;">
-  </video-player-container>
+  <button type="button" id="zoomStartVideoButton"
+  onclick="startZoomVideo()">
+  تشغيل الكاميرا وعرض صورتي
+</button>
 
   <button type="button" id="zoomLeaveButton">
     مغادرة الحصة
