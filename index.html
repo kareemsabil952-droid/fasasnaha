@@ -4539,11 +4539,10 @@ message.textContent = "تم تحميل نتائج الطالب بنجاح.";
     }
 
     throw new Error(
-      details?.error ||
-      details?.message ||
-      error.message ||
-      "تعذر الاتصال بخدمة Zoom"
-    );
+  details
+    ? JSON.stringify(details)
+    : error.message || "تعذر الاتصال بخدمة Zoom"
+);
   }
 
   if(!data || !data.token){
