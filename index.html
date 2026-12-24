@@ -4742,7 +4742,17 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
 
   try {
     if(bastatnahaZoomClient){
+
+      if(bastatnahaZoomStream){
+        try {
+          await bastatnahaZoomStream.stopVideo();
+        } catch(e) {
+          console.log("Video already stopped", e);
+        }
+      }
+
       await bastatnahaZoomClient.leave();
+
       bastatnahaZoomClient = null;
       bastatnahaZoomStream = null;
     }
@@ -4750,10 +4760,11 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
     document.getElementById("zoomVideoContainer").innerHTML = "";
     document.getElementById("liveClassRoom").classList.add("hidden");
 
-    message.textContent = "تم مغادرة الحصة بنجاح.";
+    message.textContent = "تم مغادرة الحصة وإيقاف الكاميرا.";
 
   } catch(error) {
-    message.textContent = "تعذر مغادرة الحصة: " +
+    message.textContent =
+      "تعذر مغادرة الحصة: " +
       (error?.message || String(error));
   }
 }
