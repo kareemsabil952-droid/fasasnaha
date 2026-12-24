@@ -4907,7 +4907,7 @@ async function reviewMicRequest(requestId, approve){
     await loadTeacherMicRequests();
 
   } catch(error) {
-    list.textContent = "تعذر تنفيذ القرار: " + error.message;
+    list.textContent = "تفاصيل الخطأ: " + String(error) + " | " + JSON.stringify(error, Object.getOwnPropertyNames(error));
   }
 }
 
