@@ -4555,6 +4555,7 @@ message.textContent = "تم تحميل نتائج الطالب بنجاح.";
 async function joinZoomClass(classId){
   const message = document.getElementById("zoomRoomMessage");
   const room = document.getElementById("liveClassRoom");
+  room.classList.remove("hidden");
 
   try {
     message.textContent = "جاري تجهيز الاتصال...";
