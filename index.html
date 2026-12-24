@@ -4737,6 +4737,28 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
       (error?.message || String(error));
   }
 }
+  async function leaveZoomClass(){
+  const message = document.getElementById("zoomRoomMessage");
+
+  try {
+    if(bastatnahaZoomClient){
+      await bastatnahaZoomClient.leave();
+      bastatnahaZoomClient = null;
+      bastatnahaZoomStream = null;
+    }
+
+    document.getElementById("zoomVideoContainer").innerHTML = "";
+    document.getElementById("liveClassRoom").classList.add("hidden");
+
+    message.textContent = "تم مغادرة الحصة بنجاح.";
+
+  } catch(error) {
+    message.textContent = "تعذر مغادرة الحصة: " +
+      (error?.message || String(error));
+  }
+}
+
+document.getElementById("zoomLeaveButton").onclick = leaveZoomClass;
 </script>
 <script src="https://source.zoom.us/videosdk/zoom-video-2.6.10.min.js"></script>
   <section id="liveClassRoom" class="hidden" style="padding:15px;">
