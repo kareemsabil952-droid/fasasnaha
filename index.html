@@ -4645,9 +4645,11 @@ async function joinZoomClass(classId){
       throw new Error("مكتبة Zoom لم يتم تحميلها.");
     }
 
-    alert("الحقول: " + Object.keys(zoomData).join(" - "));
-    alert(JSON.stringify(zoomData, null, 2));
-    bastatnahaCurrentClassId = classId;
+    const zoomData = await getZoomToken(classId);
+
+alert("الحقول: " + Object.keys(zoomData).join(" - "));
+
+bastatnahaCurrentClassId = classId;
 
 const micButton = document.getElementById("zoomRequestMicButton");
 
