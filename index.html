@@ -4264,7 +4264,18 @@ async function loadAdminLiveClasses(){
     status.textContent = "الحالة: " + item.status;
 
     card.append(title, lesson, start, status);
-    list.appendChild(card);
+
+if(item.status === "scheduled"){
+  const startButton = document.createElement("button");
+  startButton.type = "button";
+  startButton.textContent = "بدء الحصة";
+
+  startButton.onclick = () => startTeacherLiveClass(item.id);
+
+  card.appendChild(startButton);
+}
+
+list.appendChild(card);
   });
   }
 
