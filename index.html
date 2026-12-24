@@ -1729,6 +1729,13 @@ if(isParent){
 }else{
   parentPanel.classList.add("hidden");
 }
+    const isTeacher = (roles || []).some(r => r.role === "teacher");
+
+if(isTeacher){
+  teacherPanel.classList.remove("hidden");
+}else{
+  teacherPanel.classList.add("hidden");
+}
   }
 }
 
@@ -4218,6 +4225,48 @@ async function loadAdminLiveClasses(){
     list.appendChild(card);
   });
 }
+  async function loadTeacherLiveClasses(){
+  const message = document.getElementById("teacherLiveClassesMessage");
+  const list = document.getElementById("teacherLiveClassesList");
+
+  message.textContent = "جاري تحميل حصصك...";
+  list.innerHTML = "";
+
+  const { data, error } = await db.rpc("teacher_get_my_live_classes");
+
+  if(error){
+    message.textContent = "حدث خطأ: " + error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    message.textContent = "لا توجد حصص مسندة إليك حالياً.";
+    return;
+  }
+
+  message.textContent = "تم تحميل حصصك بنجاح.";
+
+  data.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "admin-card";
+
+    const title = document.createElement("h4");
+    title.textContent = item.title;
+
+    const lesson = document.createElement("p");
+    lesson.textContent = "الدرس: " + item.lesson_title;
+
+    const start = document.createElement("p");
+    start.textContent = "البداية: " +
+      new Date(item.scheduled_at).toLocaleString("ar-EG");
+
+    const status = document.createElement("p");
+    status.textContent = "الحالة: " + item.status;
+
+    card.append(title, lesson, start, status);
+    list.appendChild(card);
+  });
+  }
 
 
 async function approveParentLink(id){
