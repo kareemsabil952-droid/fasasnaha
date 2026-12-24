@@ -4632,6 +4632,7 @@ message.textContent = "تم تحميل نتائج الطالب بنجاح.";
   let bastatnahaZoomClient = null;
 let bastatnahaZoomStream = null;
 let bastatnahaCurrentClassId = null;
+  
 async function joinZoomClass(classId){
   const message = document.getElementById("zoomRoomMessage");
   const room = document.getElementById("liveClassRoom");
@@ -4647,25 +4648,25 @@ async function joinZoomClass(classId){
 
     const zoomData = await getZoomToken(classId);
 
-alert("الحقول: " + Object.keys(zoomData).join(" - "));
+alert("Roletype=" + zoomData.Roletype + " | roleType=" + zoomData.roleType + " | role_type=" + zoomData.role_type);
 
 bastatnahaCurrentClassId = classId;
 
 const micButton = document.getElementById("zoomRequestMicButton");
 
 if(micButton){
-  micButton.hidden = zoomData.role_type !== 0;
+  micButton.hidden = zoomData.roleType !== 0;
 }
     const startVideoButton = document.getElementById("zoomStartVideoButton");
 
 if(startVideoButton){
-  startVideoButton.hidden = zoomData.role_type !== 1;
+  startVideoButton.hidden = zoomData.roleType !== 1;
 }
 
     const teacherMicPanel = document.getElementById("teacherMicRequestsPanel");
 
 if(teacherMicPanel){
-  teacherMicPanel.hidden = zoomData.role_type !== 1;
+  teacherMicPanel.hidden = zoomData.roleType !== 1;
 }
     const ZoomVideo = window.WebVideoSDK.default;
 
