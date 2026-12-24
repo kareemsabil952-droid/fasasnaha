@@ -4508,35 +4508,20 @@ message.textContent = "تم تحميل نتائج الطالب بنجاح.";
   });
   }
   async function getZoomToken(classId){
-  const { data: sessionData } = await db.auth.getSession();
+  const { data, error } = await db.functions.invoke("zoom-token", {
+    body: { classId }
+  });
 
-  const accessToken = sessionData.session?.access_token;
-
-  if(!accessToken){
-    throw new Error("يجب تسجيل الدخول أولاً.");
+  if(error){
+    throw new Error(error.message || "تعذر الاتصال بخدمة Zoom");
   }
 
-  const response = await fetch(
-    "https://ldalibjvlxtlqtpstoef.supabase.co/functions/v1/zoom-token",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + accessToken,
-        "apikey": SUPABASE_ANON_KEY
-      },
-      body: JSON.stringify({ classId })
-    }
-  );
-
-  const result = await response.json();
-
-  if(!response.ok){
-    throw new Error(result.error || result.message || "تعذر الحصول على بيانات Zoom.");
+  if(!data || !data.token){
+    throw new Error(data?.error || "لم يتم إنشاء رمز Zoom");
   }
 
-  return result;
-  }
+  return data;
+}
 </script>
 
 </body>
