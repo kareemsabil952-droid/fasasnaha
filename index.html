@@ -4103,6 +4103,53 @@ async function loadLiveClassOptions(){
   message.textContent = "تم تحميل الدروس والمدرسين بنجاح.";
 }
 
+async function createLiveClass(){
+  const title = document.getElementById("liveClassTitle").value.trim();
+  const lessonId = document.getElementById("liveClassLesson").value;
+  const teacherId = document.getElementById("liveClassTeacher").value;
+  const startValue = document.getElementById("liveClassStart").value;
+  const endValue = document.getElementById("liveClassEnd").value;
+  const message = document.getElementById("liveClassMessage");
+
+  if(!title || !lessonId || !teacherId || !startValue || !endValue){
+    message.textContent = "من فضلك أكمل جميع البيانات.";
+    return;
+  }
+
+  const startDate = new Date(startValue);
+  const endDate = new Date(endValue);
+
+  if(
+    isNaN(startDate.getTime()) ||
+    isNaN(endDate.getTime()) ||
+    endDate <= startDate
+  ){
+    message.textContent = "موعد نهاية الحصة يجب أن يكون بعد بدايتها.";
+    return;
+  }
+
+  message.textContent = "جاري إنشاء الحصة...";
+
+  const { data, error } = await db.rpc("admin_create_live_class", {
+    p_lesson_id: lessonId,
+    p_teacher_id: teacherId,
+    p_title: title,
+    p_scheduled_at: startDate.toISOString(),
+    p_ends_at: endDate.toISOString()
+  });
+
+  if(error){
+    message.textContent = "تعذر إنشاء الحصة: " + error.message;
+    return;
+  }
+
+  message.textContent = "تم إنشاء الحصة بنجاح. رقم الحصة: " + data;
+
+  document.getElementById("liveClassTitle").value = "";
+  document.getElementById("liveClassStart").value = "";
+  document.getElementById("liveClassEnd").value = "";
+}
+
 
 async function approveParentLink(id){
   if(!confirm("هل أنت متأكد من الموافقة على طلب الربط؟")) return;
