@@ -402,6 +402,9 @@ footer{
   <h3>🎥 إدارة الحصص المباشرة</h3>
 
   <h4>إنشاء حصة مباشرة جديدة</h4>
+  <button type="button" onclick="loadLiveClassOptions()">
+  تحميل الدروس والمدرسين
+</button>
 
   <label>عنوان الحصة</label>
   <input
@@ -4067,6 +4070,39 @@ async function loadParentLinkRequests(){
     `;
   });
 }
+  
+async function loadLiveClassOptions(){
+  const lessonSelect = document.getElementById("liveClassLesson");
+  const teacherSelect = document.getElementById("liveClassTeacher");
+  const message = document.getElementById("liveClassMessage");
+
+  message.textContent = "جاري تحميل الدروس والمدرسين...";
+
+  const { data, error } = await db.rpc("admin_get_live_class_options");
+
+  if(error){
+    message.textContent = error.message;
+    return;
+  }
+
+  lessonSelect.innerHTML = '<option value="">اختر الدرس</option>';
+  teacherSelect.innerHTML = '<option value="">اختر المدرس</option>';
+
+  (data || []).forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.item_id;
+    option.textContent = item.item_name;
+
+    if(item.option_type === "lesson"){
+      lessonSelect.appendChild(option);
+    } else if(item.option_type === "teacher"){
+      teacherSelect.appendChild(option);
+    }
+  });
+
+  message.textContent = "تم تحميل الدروس والمدرسين بنجاح.";
+}
+
 
 async function approveParentLink(id){
   if(!confirm("هل أنت متأكد من الموافقة على طلب الربط؟")) return;
