@@ -4645,6 +4645,11 @@ async function joinZoomClass(classId){
     }
 
     const zoomData = await getZoomToken(classId);
+    const startVideoButton = document.getElementById("zoomStartVideoButton");
+
+if(startVideoButton){
+  startVideoButton.hidden = zoomData.roleType !== 1;
+}
 
     const ZoomVideo = window.WebVideoSDK.default;
 
@@ -4744,6 +4749,8 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
      style="display:block;width:100%;min-height:300px;background:#111;border-radius:12px;margin:15px 0;">
 </div>
   <button type="button" id="zoomStartVideoButton"
+  hidden
+  onclick="startZoomVideo()">
   onclick="startZoomVideo()">
   تشغيل الكاميرا وعرض صورتي
 </button>
