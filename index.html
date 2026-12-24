@@ -1641,11 +1641,13 @@ async function refreshUser(sessionOverride){
   const adminPanel = document.getElementById("adminPanel");
   const studentPanel = document.getElementById("studentPanel");
   const parentPanel = document.getElementById("parentPanel");
+  const teacherPanel = document.getElementById("teacherPanel");
   const accountRequestSection = document.getElementById("accountRequestSection");
 
   adminPanel.classList.add("hidden");
   studentPanel.classList.add("hidden");
   parentPanel.classList.add("hidden");
+  teacherPanel.classList.add("hidden");
 document.querySelectorAll(".admin-only").forEach(section => {
   section.classList.add("hidden");
 });
