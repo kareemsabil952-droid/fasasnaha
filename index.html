@@ -4307,6 +4307,74 @@ if(item.status === "live"){
 list.appendChild(card);
   });
   }
+  async function loadStudentLiveClasses(){
+  const message = document.getElementById("studentLiveClassesMessage");
+  const list = document.getElementById("studentLiveClassesList");
+
+  message.textContent = "جاري تحميل الحصص المباشرة...";
+  list.innerHTML = "";
+
+  try {
+    const { data, error } = await db.rpc(
+      "student_get_available_live_classes"
+    );
+
+    if(error) throw error;
+
+    if(!data || data.length === 0){
+      message.textContent = "لا توجد حصص مباشرة متاحة لك حاليًا.";
+      return;
+    }
+
+    message.textContent = "";
+
+    data.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "admin-card";
+
+      const title = document.createElement("h4");
+      title.textContent = item.title;
+
+      const lesson = document.createElement("p");
+      lesson.textContent = "الدرس: " + item.lesson_title;
+
+      const date = document.createElement("p");
+      date.textContent = "موعد الحصة: " +
+        new Date(item.scheduled_at).toLocaleString("ar-EG");
+
+      const status = document.createElement("p");
+      status.textContent =
+        item.status === "live" ? "الحصة مباشرة الآن" : "الحصة مجدولة";
+
+      card.appendChild(title);
+      card.appendChild(lesson);
+      card.appendChild(date);
+      card.appendChild(status);
+
+      if(item.status === "live"){
+        const joinButton = document.createElement("button");
+        joinButton.type = "button";
+        joinButton.textContent = "دخول الحصة المباشرة";
+
+        joinButton.onclick = async () => {
+          try {
+            await joinZoomClass(item.id);
+          } catch(error) {
+            message.textContent = "تعذر دخول الحصة: " + error.message;
+          }
+        };
+
+        card.appendChild(joinButton);
+      }
+
+      list.appendChild(card);
+    });
+
+  } catch(error) {
+    message.textContent = "حدث خطأ أثناء تحميل الحصص: " +
+      (error.message || String(error));
+  }
+  }
 async function startTeacherLiveClass(classId){
   const message = document.getElementById("teacherLiveClassesMessage");
 
