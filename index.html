@@ -4275,6 +4275,25 @@ if(item.status === "scheduled"){
   card.appendChild(startButton);
 }
 
+if(item.status === "live"){
+  const zoomButton = document.createElement("button");
+  zoomButton.type = "button";
+  zoomButton.textContent = "اختبار الاتصال بـ Zoom";
+
+  zoomButton.onclick = async () => {
+    message.textContent = "جاري الاتصال بخدمة Zoom...";
+
+    try {
+      await getZoomToken(item.id);
+      message.textContent = "نجح الاتصال! تم إصدار رمز دخول Zoom.";
+    } catch(error) {
+      message.textContent = "فشل الاتصال: " + error.message;
+    }
+  };
+
+  card.appendChild(zoomButton);
+}
+
 list.appendChild(card);
   });
   }
