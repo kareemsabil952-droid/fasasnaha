@@ -4601,6 +4601,35 @@ async function joinZoomClass(classId){
     message.textContent = "تعذر دخول الحصة: " + details;
   }
 }
+  async function startZoomVideo(){
+  const message = document.getElementById("zoomRoomMessage");
+
+  try {
+    if(!bastatnahaZoomClient){
+      throw new Error("يجب دخول الحصة أولاً.");
+    }
+
+    message.textContent = "جاري تشغيل الكاميرا...";
+
+    await bastatnahaZoomClient.startVideo();
+
+    const videoTrack = bastatnahaZoomClient.getMediaStream();
+
+    const videoElement = await videoTrack.attachVideo(
+      bastatnahaZoomClient.getCurrentUserInfo().userId,
+      3
+    );
+
+    document.getElementById("zoomVideoContainer").appendChild(videoElement);
+
+    message.textContent = "الكاميرا تعمل بنجاح.";
+
+  } catch(error) {
+    message.textContent =
+      "تعذر تشغيل الكاميرا: " +
+      (error?.message || JSON.stringify(error));
+  }
+  }
 </script>
 <script src="https://source.zoom.us/videosdk/zoom-video-2.6.10.min.js"></script>
   <section id="liveClassRoom" class="hidden" style="padding:15px;">
