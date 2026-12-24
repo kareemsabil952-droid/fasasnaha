@@ -4884,6 +4884,16 @@ async function reviewMicRequest(requestId, approve){
       const request = data.find(
         item => item.request_id === requestId
       );
+      alert(
+  "رقم الطالب المخزن: " + request?.zoom_user_id +
+  "\nالمشاركون الحاليون: " +
+  JSON.stringify(
+    bastatnahaZoomClient.getAllUser().map(user => ({
+      userId: user.userId,
+      displayName: user.displayName
+    }))
+  )
+);
 
       if(!request || !request.zoom_user_id){
         throw new Error("لم يتم العثور على رقم الطالب في Zoom.");
