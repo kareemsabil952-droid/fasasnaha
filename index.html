@@ -396,6 +396,56 @@ footer{
   </div>
 
   </section>
+  
+<section id="liveClassesManagement" class="admin-card admin-only hidden">
+
+  <h3>🎥 إدارة الحصص المباشرة</h3>
+
+  <h4>إنشاء حصة مباشرة جديدة</h4>
+
+  <label>عنوان الحصة</label>
+  <input
+    type="text"
+    id="liveClassTitle"
+    placeholder="اكتب عنوان الحصة"
+  >
+
+  <label>اختر الدرس</label>
+  <select id="liveClassLesson">
+    <option value="">اختر الدرس</option>
+  </select>
+
+  <label>اختر المدرس</label>
+  <select id="liveClassTeacher">
+    <option value="">اختر المدرس</option>
+  </select>
+
+  <label>موعد بداية الحصة</label>
+  <input type="datetime-local" id="liveClassStart">
+
+  <label>موعد نهاية الحصة</label>
+  <input type="datetime-local" id="liveClassEnd">
+
+  <button type="button" onclick="createLiveClass()">
+    إنشاء الحصة
+  </button>
+
+  <div id="liveClassMessage" class="message"></div>
+
+  <hr>
+
+  <h4>الحصص المباشرة</h4>
+
+  <button type="button" onclick="loadAdminLiveClasses()">
+    تحديث الحصص
+  </button>
+
+  <div id="adminLiveClassesList">
+    اضغط تحديث الحصص لعرض الحصص المباشرة.
+  </div>
+
+</section>
+
 <section id="studentPanel" class="hidden">
   <div class="admin-card">
   <h3>👨‍👩‍👦 ربط ولي الأمر</h3>
