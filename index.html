@@ -267,30 +267,21 @@ footer{
 @keyframes confettiFall{
   to{transform:translateY(110vh) rotate(900deg);opacity:0}
 }
-  /* تنسيق الحصة عند ملء الشاشة */
-#liveClassRoom:fullscreen {
-  width:100%;
-  height:100vh;
-  height:100dvh;
-  max-width:none;
-  margin:0;
-  padding:12px;
-  border-radius:0;
-  overflow-y:auto;
-  background:#f3f7fc;
-  display:flex;
-  flex-direction:column;
+  /* ملء الشاشة للفيديو فقط */
+#zoomVideoContainer:fullscreen {
+  width:100vw !important;
+  height:100vh !important;
+  height:100dvh !important;
+  min-height:100vh !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:#000 !important;
+  overflow:hidden !important;
 }
 
-#liveClassRoom:fullscreen #zoomVideoContainer {
-  flex:1;
-  min-height:200px;
-  height:calc(100dvh - 220px);
-  overflow:hidden;
-  border-radius:12px;
-}
-
-#liveClassRoom:fullscreen #zoomVideoContainer video {
+#zoomVideoContainer:fullscreen video {
   width:100% !important;
   height:100% !important;
   object-fit:contain !important;
