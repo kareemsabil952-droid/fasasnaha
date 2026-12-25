@@ -4673,6 +4673,12 @@ if(listenButton){
   listenButton.hidden = zoomData.roleType !== 0;
 }
 
+const studentMicButton = document.getElementById("studentMicToggleButton");
+
+if(studentMicButton){
+  studentMicButton.hidden = zoomData.roleType !== 0;
+}
+
     const teacherMicPanel = document.getElementById("teacherMicRequestsPanel");
 
 if(teacherMicPanel){
@@ -4801,8 +4807,10 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
       "تعذر تفعيل صوت المدرس: " + (error?.message || String(error));
   }
   }
-  async function startStudentAudio(){
+
+async function startStudentAudio(){
   const message = document.getElementById("zoomRoomMessage");
+  const micButton = document.getElementById("studentMicToggleButton");
 
   try {
     if(!bastatnahaZoomStream){
@@ -4812,13 +4820,39 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
     await bastatnahaZoomStream.startAudio();
     await bastatnahaZoomStream.muteAudio();
 
-    message.textContent = "تم تفعيل الاستماع لصوت المدرس، والميكروفون مكتوم.";
+    if(micButton){
+      micButton.hidden = false;
+      micButton.textContent = "🎤 طلب تشغيل الميكروفون";
+    }
+
+    message.textContent =
+      "تم تفعيل الاستماع لصوت المدرس، والميكروفون مكتوم.";
 
   } catch(error) {
     message.textContent =
       "تعذر تفعيل الاستماع: " + (error?.message || String(error));
   }
+}
+  async function toggleStudentMic(){
+  const message = document.getElementById("zoomMicMessage");
+  const button = document.getElementById("studentMicToggleButton");
+
+  try {
+    if(!bastatnahaZoomStream){
+      throw new Error("اتصال Zoom غير جاهز.");
+    }
+
+    await bastatnahaZoomStream.muteAudio();
+
+    button.textContent = "🎤 الميكروفون مكتوم";
+    message.textContent = "تم كتم الميكروفون.";
+
+  } catch(error) {
+    message.textContent =
+      "تعذر كتم الميكروفون: " + (error?.message || String(error));
   }
+  }
+
   async function requestLiveMic(){
   const message = document.getElementById("zoomMicMessage");
 
@@ -5035,14 +5069,16 @@ async function reviewMicRequest(requestId, approve){
   hidden
   onclick="startStudentAudio()">
   🔊 الاستماع لصوت المدرس
-</button>
+    </button>
 <button
   type="button"
-  id="zoomRequestMicButton"
+  id="studentMicToggleButton"
   hidden
-  onclick="requestLiveMic()">
-  طلب تشغيل الميكروفون
+  onclick="toggleStudentMic()">
+  🎤 كتم ميكروفوني
 </button>
+
+      
 
 <div id="zoomMicMessage" class="message"></div>
     <div id="teacherMicRequestsPanel" hidden>
