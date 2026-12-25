@@ -4900,8 +4900,7 @@ async function reviewMicRequest(requestId, approve){
       }
 
       await bastatnahaZoomStream.unmuteAudio(
-        alert("رقم حساب المدرس الحالي في Zoom: " +
-  bastatnahaZoomClient.getCurrentUserInfo().userId);
+        
         Number(request.zoom_user_id)
       );
     }
