@@ -267,65 +267,48 @@ footer{
 @keyframes confettiFall{
   to{transform:translateY(110vh) rotate(900deg);opacity:0}
 }
-  /* ملء الشاشة للفيديو فقط */
-#zoomVideoContainer:fullscreen {
-  width:100vw !important;
-  height:100vh !important;
-  height:100dvh !important;
-  min-height:100vh !important;
-  margin:0 !important;
-  padding:0 !important;
-  border:0 !important;
-  border-radius:0 !important;
-  background:#000 !important;
-  overflow:hidden !important;
-}
-
-#zoomVideoContainer:fullscreen video {
-  width:100% !important;
-  height:100% !important;
-  object-fit:contain !important;
-}
-  /* شاشة الفيديو وأزرار الطالب */
+/* شاشة الفيديو وأزرار الطالب */
 #zoomFullscreenStage:fullscreen {
+  position:relative !important;
   width:100vw !important;
   height:100vh !important;
   height:100dvh !important;
+  padding:0 !important;
+  margin:0 !important;
   background:#000 !important;
   overflow:hidden !important;
-  display:flex;
-  align-items:center;
-  justify-content:center;
 }
 
 #zoomFullscreenStage:fullscreen #zoomVideoContainer {
+  position:absolute !important;
+  inset:0 !important;
   width:100% !important;
   height:100% !important;
   min-height:100% !important;
   margin:0 !important;
   border-radius:0 !important;
+  z-index:1 !important;
 }
 
 #zoomFullscreenStage:fullscreen #studentFullscreenControls {
-  bottom:25px !important;
-}
-  #zoomFullscreenStage:fullscreen #studentFullscreenControls {
-  position:fixed !important;
+  position:absolute !important;
   display:flex !important;
   visibility:visible !important;
   opacity:1 !important;
-  z-index:2147483647 !important;
+  z-index:99999 !important;
   bottom:25px !important;
   left:50% !important;
   transform:translateX(-50%) !important;
-  width:max-content;
-  max-width:95%;
+  width:max-content !important;
+  max-width:95% !important;
 }
 
 #zoomFullscreenStage:fullscreen #studentFullscreenControls button {
-  display:block;
-  position:relative;
-  z-index:2147483647;
+  display:block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  position:relative !important;
+  z-index:100000 !important;
 }
 </style>
 
