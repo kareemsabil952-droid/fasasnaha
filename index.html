@@ -4772,6 +4772,23 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
     message.textContent = "تعذر تشغيل الكاميرا: " + (error?.message || String(error));
   }
   }
+  async function startTeacherAudio(){
+  const message = document.getElementById("zoomRoomMessage");
+
+  try {
+    if(!bastatnahaZoomStream){
+      throw new Error("اتصال Zoom غير جاهز.");
+    }
+
+    await bastatnahaZoomStream.startAudio();
+
+    message.textContent = "تم تفعيل صوت المدرس بنجاح.";
+
+  } catch(error) {
+    message.textContent =
+      "تعذر تفعيل صوت المدرس: " + (error?.message || String(error));
+  }
+  }
   async function requestLiveMic(){
   const message = document.getElementById("zoomMicMessage");
 
@@ -4981,6 +4998,7 @@ async function reviewMicRequest(requestId, approve){
   onclick="startZoomVideo()">
   تشغيل الكاميرا وعرض صورتي
 </button>
+    <button type="button" id="zoomEnableAudioButton" onclick="startTeacherAudio()">🔊 تفعيل صوت الحصة</button>
 <button
   type="button"
   id="zoomRequestMicButton"
