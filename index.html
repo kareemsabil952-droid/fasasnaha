@@ -4937,13 +4937,22 @@ message.textContent = "تم إرسال الطلب، انتظر موافقة ال
         card.appendChild(reject);
       }
 
+      if(item.status === "approved" && item.zoom_user_id){
+        const muteButton = document.createElement("button");
+        muteButton.textContent = "🔇 كتم ميكروفون الطالب";
+        muteButton.onclick = () =>
+          muteStudentFromTeacher(item.zoom_user_id);
+
+        card.appendChild(muteButton);
+      }
+
       list.appendChild(card);
     });
 
   } catch(error) {
     list.textContent = "حدث خطأ: " + error.message;
   }
-  }
+}
   
 async function reviewMicRequest(requestId, approve){
   const list = document.getElementById("teacherMicRequestsList");
@@ -5001,6 +5010,26 @@ async function reviewMicRequest(requestId, approve){
     list.textContent = "تفاصيل الخطأ: " + String(error) + " | " + JSON.stringify(error, Object.getOwnPropertyNames(error));
   }
 }
+  async function muteStudentFromTeacher(zoomUserId){
+  const message = document.getElementById("zoomMicMessage");
+
+  try {
+    if(!bastatnahaZoomStream){
+      throw new Error("اتصال Zoom غير جاهز.");
+    }
+
+    if(!zoomUserId){
+      throw new Error("رقم الطالب غير موجود.");
+    }
+
+    await bastatnahaZoomStream.muteAudio(Number(zoomUserId));
+
+    message.textContent = "تم كتم ميكروفون الطالب.";
+  } catch(error) {
+    message.textContent =
+      "تعذر كتم الطالب: " + (error?.message || String(error));
+  }
+  }
 
   async function leaveZoomClass(){
   const message = document.getElementById("zoomRoomMessage");
