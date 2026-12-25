@@ -4662,6 +4662,11 @@ if(micButton){
 if(startVideoButton){
   startVideoButton.hidden = zoomData.roleType !== 1;
 }
+    const audioButton = document.getElementById("zoomEnableAudioButton");
+
+if(audioButton){
+  audioButton.hidden = zoomData.roleType !== 1;
+}
 
     const teacherMicPanel = document.getElementById("teacherMicRequestsPanel");
 
