@@ -5030,6 +5030,17 @@ async function reviewMicRequest(requestId, approve){
       "تعذر كتم الطالب: " + (error?.message || String(error));
   }
   }
+  function toggleZoomFullscreen(){
+  const room = document.getElementById("liveClassRoom");
+
+  if(!document.fullscreenElement){
+    room.requestFullscreen().catch(error => {
+      alert("تعذر تشغيل ملء الشاشة: " + error.message);
+    });
+  } else {
+    document.exitFullscreen();
+  }
+  }
 
   async function leaveZoomClass(){
   const message = document.getElementById("zoomRoomMessage");
@@ -5076,6 +5087,12 @@ async function reviewMicRequest(requestId, approve){
 <script src="https://source.zoom.us/videosdk/zoom-video-2.6.10.min.js"></script>
   <section id="liveClassRoom" class="hidden" style="padding:15px;">
   <h2>🎥 الحصة المباشرة</h2>
+    <button
+  type="button"
+  id="zoomFullscreenButton"
+  onclick="toggleZoomFullscreen()">
+  ⛶ ملء الشاشة
+    </button>
 
   <div id="zoomRoomMessage" class="message">
     جاري تجهيز غرفة الحصة...
