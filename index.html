@@ -4657,6 +4657,11 @@ const micButton = document.getElementById("zoomRequestMicButton");
 if(micButton){
   micButton.hidden = zoomData.roleType !== 0;
 }
+    const studentMuteButton = document.getElementById("studentMicMuteButton");
+
+if(studentMuteButton){
+  studentMuteButton.hidden = zoomData.roleType !== 0;
+}
     const startVideoButton = document.getElementById("zoomStartVideoButton");
 
 if(startVideoButton){
@@ -4864,6 +4869,25 @@ message.textContent = "تم إرسال الطلب، انتظر موافقة ال
     message.textContent = "تعذر إرسال الطلب: " + error.message;
   }
   }
+  async function muteStudentMic(){
+  const message = document.getElementById("zoomMicMessage");
+  const button = document.getElementById("studentMicMuteButton");
+
+  try {
+    if(!bastatnahaZoomStream){
+      throw new Error("اتصال Zoom غير جاهز.");
+    }
+
+    await bastatnahaZoomStream.muteAudio();
+
+    button.textContent = "🎤 تم كتم الميكروفون";
+    message.textContent = "تم كتم ميكروفونك.";
+
+  } catch(error) {
+    message.textContent =
+      "تعذر كتم الميكروفون: " + (error?.message || String(error));
+  }
+  }
   async function loadTeacherMicRequests(){
   const list = document.getElementById("teacherMicRequestsList");
   list.textContent = "جاري تحميل الطلبات...";
@@ -5063,6 +5087,13 @@ async function reviewMicRequest(requestId, approve){
   hidden
   onclick="requestLiveMic()">
   🎤 طلب تشغيل الميكروفون
+    </button>
+    <button
+  type="button"
+  id="studentMicMuteButton"
+  hidden
+  onclick="muteStudentMic()">
+  🎤 كتم ميكروفوني
     </button>
   <button
   type="button"
