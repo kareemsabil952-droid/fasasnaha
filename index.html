@@ -309,6 +309,24 @@ footer{
 #zoomFullscreenStage:fullscreen #studentFullscreenControls {
   bottom:25px !important;
 }
+  #zoomFullscreenStage:fullscreen #studentFullscreenControls {
+  position:fixed !important;
+  display:flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  z-index:2147483647 !important;
+  bottom:25px !important;
+  left:50% !important;
+  transform:translateX(-50%) !important;
+  width:max-content;
+  max-width:95%;
+}
+
+#zoomFullscreenStage:fullscreen #studentFullscreenControls button {
+  display:block;
+  position:relative;
+  z-index:2147483647;
+}
 </style>
 
 </head>
