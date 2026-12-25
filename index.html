@@ -5050,16 +5050,16 @@ async function reviewMicRequest(requestId, approve){
   }
   }
   function toggleZoomFullscreen(){
-  const room = document.getElementById("liveClassRoom");
+  const video = document.getElementById("zoomVideoContainer");
 
   if(!document.fullscreenElement){
-    room.requestFullscreen().catch(error => {
+    video.requestFullscreen().catch(error => {
       alert("تعذر تشغيل ملء الشاشة: " + error.message);
     });
   } else {
     document.exitFullscreen();
   }
-  }
+}
 
   async function leaveZoomClass(){
   const message = document.getElementById("zoomRoomMessage");
