@@ -4729,7 +4729,8 @@ bastatnahaZoomClient.on("host-ask-unmute-audio", async () => {
     await bastatnahaZoomStream.unmuteAudio();
     message.textContent = "تم تشغيل الميكروفون.";
   } catch(error) {
-    message.textContent = "تعذر تشغيل الميكروفون: " + error.message;
+    message.textContent = "تعذر تشغيل الميكروفون: " +
+  (error?.reason || error?.message || error?.type || JSON.stringify(error));
   }
 });
 
