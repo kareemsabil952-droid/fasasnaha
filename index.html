@@ -4698,8 +4698,8 @@ if(teacherMicPanel){
       ""
     );
 bastatnahaZoomStream = bastatnahaZoomClient.getMediaStream();
-    if(zoomData.roleType === 1){
-  await bastatnahaZoomStream.allowAudioUnmutedBySelf(false);
+    if(zoomData.roleType === 0){
+  await bastatnahaZoomStream.allowAudioUnmutedBySelf(true);
 }
 
 bastatnahaZoomClient.on("peer-video-state-change", async (payload) => {
