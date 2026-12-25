@@ -286,6 +286,29 @@ footer{
   height:100% !important;
   object-fit:contain !important;
 }
+  /* شاشة الفيديو وأزرار الطالب */
+#zoomFullscreenStage:fullscreen {
+  width:100vw !important;
+  height:100vh !important;
+  height:100dvh !important;
+  background:#000 !important;
+  overflow:hidden !important;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+#zoomFullscreenStage:fullscreen #zoomVideoContainer {
+  width:100% !important;
+  height:100% !important;
+  min-height:100% !important;
+  margin:0 !important;
+  border-radius:0 !important;
+}
+
+#zoomFullscreenStage:fullscreen #studentFullscreenControls {
+  bottom:25px !important;
+}
 </style>
 
 </head>
@@ -5050,10 +5073,10 @@ async function reviewMicRequest(requestId, approve){
   }
   }
   function toggleZoomFullscreen(){
-  const video = document.getElementById("zoomVideoContainer");
+  const stage = document.getElementById("zoomFullscreenStage");
 
   if(!document.fullscreenElement){
-    video.requestFullscreen().catch(error => {
+    stage.requestFullscreen().catch(error => {
       alert("تعذر تشغيل ملء الشاشة: " + error.message);
     });
   } else {
@@ -5116,8 +5139,19 @@ async function reviewMicRequest(requestId, approve){
   <div id="zoomRoomMessage" class="message">
     جاري تجهيز غرفة الحصة...
   </div>
-<div id="zoomVideoContainer"
-     style="display:block;width:100%;min-height:300px;background:#111;border-radius:12px;margin:15px 0;">
+<div id="zoomFullscreenStage"
+     style="position:relative;width:100%;">
+
+  <div id="zoomVideoContainer"
+       style="display:block;width:100%;min-height:300px;background:#111;border-radius:12px;margin:15px 0;">
+  </div>
+
+  <div id="studentFullscreenControls"
+       style="position:absolute;bottom:25px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:9999;">
+
+    
+
+  </div>
 </div>
 <button
   type="button"
