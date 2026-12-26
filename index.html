@@ -4985,6 +4985,12 @@ message.textContent = "تم إرسال الطلب، انتظر موافقة ال
     );
 
     if(error) throw error;
+    const pendingCount = (data || []).filter(
+  item => item.status === "pending"
+).length;
+
+const badge = document.getElementById("fullscreenMicRequestsCount");
+if(badge) badge.textContent = pendingCount;
 
     list.innerHTML = "";
 
@@ -5035,6 +5041,16 @@ message.textContent = "تم إرسال الطلب، انتظر موافقة ال
     list.textContent = "حدث خطأ: " + error.message;
   }
 }
+  function toggleFullscreenMicRequests(){
+  const panel = document.getElementById("teacherMicRequestsPanel");
+  if(!panel) return;
+
+  panel.hidden = !panel.hidden;
+
+  if(!panel.hidden){
+    loadTeacherMicRequests();
+  }
+  }
   
 async function reviewMicRequest(requestId, approve){
   const list = document.getElementById("teacherMicRequestsList");
@@ -5227,17 +5243,27 @@ async function reviewMicRequest(requestId, approve){
      flex-wrap:wrap;justify-content:center;
      max-width:98%;">
 
-  <span id="fullscreenStudentCount"
-        style="background:#222;color:white;padding:7px;
-        border-radius:8px;font-size:13px;">
-    👥 0
-  </span>
-
   <span id="fullscreenLiveDuration"
-        style="background:#222;color:white;padding:7px;
-        border-radius:8px;font-size:13px;">
-    ⏱️ 00:00
+      style="background:#222;color:white;padding:7px;
+      border-radius:8px;font-size:13px;">
+  ⏱️ 00:00
+</span>
+
+<button type="button"
+        id="fullscreenMicRequestsButton"
+        title="طلبات تشغيل الميكروفون"
+        onclick="toggleFullscreenMicRequests()"
+        style="position:relative;">
+  🔔
+  <span id="fullscreenMicRequestsCount"
+        style="background:red;color:white;
+        border-radius:50%;padding:2px 6px;
+        font-size:11px;">
+    0
   </span>
+</button>
+
+  
 
   <button type="button"
         title="كتم أصوات الطلاب"
@@ -5255,6 +5281,22 @@ async function reviewMicRequest(requestId, approve){
 </div>
 
   </div>
+    <div id="teacherMicRequestsPanel"
+     hidden
+     style="position:absolute;top:65px;right:10px;
+     z-index:100001;background:#fff;color:#222;
+     padding:12px;border-radius:10px;
+     width:280px;max-width:90%;
+     max-height:60%;overflow-y:auto;">
+
+  <h3>🎙️ طلبات تشغيل الميكروفون</h3>
+
+  <button type="button" onclick="loadTeacherMicRequests()">
+    تحديث طلبات الطلاب
+  </button>
+
+  <div id="teacherMicRequestsList"></div>
+</div>
 </div>
 <button
   type="button"
@@ -5276,13 +5318,7 @@ async function reviewMicRequest(requestId, approve){
       
 
 <div id="zoomMicMessage" class="message"></div>
-    <div id="teacherMicRequestsPanel" hidden>
-  <h3>🎙️ طلبات تشغيل الميكروفون</h3>
-  <button type="button" onclick="loadTeacherMicRequests()">
-    تحديث طلبات الطلاب
-  </button>
-  <div id="teacherMicRequestsList"></div>
-    </div>
+    
     <button
   type="button"
   id="zoomRequestMicButton"
