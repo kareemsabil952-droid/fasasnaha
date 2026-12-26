@@ -339,6 +339,9 @@ footer{
   #teacherFullscreenControls[hidden] {
   display: none !important;
   }
+  #zoomFullscreenStage:fullscreen #teacherFullscreenControls[hidden] {
+  display: none !important;
+  }
 </style>
 
 </head>
@@ -5202,7 +5205,7 @@ async function reviewMicRequest(requestId, approve){
 <div id="teacherFullscreenControls" hidden
      style="position:absolute;top:15px;left:50%;
      transform:translateX(-50%);z-index:100000;
-     display:flex;align-items:center;gap:8px;
+     align-items:center;gap:8px;
      flex-wrap:wrap;justify-content:center;
      max-width:98%;">
 
