@@ -5123,6 +5123,24 @@ async function reviewMicRequest(requestId, approve){
     document.exitFullscreen();
   }
 }
+  async function muteAllStudents(){
+  const message = document.getElementById("zoomMicMessage");
+
+  try {
+    if(!bastatnahaZoomStream){
+      throw new Error("اتصال Zoom غير جاهز.");
+    }
+
+    await bastatnahaZoomStream.muteAllAudio();
+
+    message.textContent = "تم كتم أصوات الطلاب.";
+
+  } catch(error) {
+    message.textContent =
+      "تعذر كتم الأصوات: " +
+      (error?.message || String(error));
+  }
+  }
 
   async function leaveZoomClass(){
   const message = document.getElementById("zoomRoomMessage");
@@ -5221,7 +5239,11 @@ async function reviewMicRequest(requestId, approve){
     ⏱️ 00:00
   </span>
 
-  <button type="button" title="كتم أصوات الطلاب">🔇</button>
+  <button type="button"
+        title="كتم أصوات الطلاب"
+        onclick="muteAllStudents()">
+  🔇
+</button>
   <button type="button" title="كتم صوت المدرس">🎙️</button>
   <button type="button" title="الطلاب">👥</button>
   <button type="button" title="مشاركة الشاشة">🖥️</button>
