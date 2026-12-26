@@ -5207,52 +5207,168 @@ async function reviewMicRequest(requestId, approve){
 }
 
 
+
 </script>
 <script src="https://source.zoom.us/videosdk/zoom-video-2.6.10.min.js"></script>
-  <section id="liveClassRoom" class="hidden" style="padding:15px;">
+
+<section id="liveClassRoom" class="hidden" style="padding:15px;">
+
   <h2>🎥 الحصة المباشرة</h2>
-    <button
-  type="button"
-  id="zoomFullscreenButton"
-  onclick="toggleZoomFullscreen()">
-  ⛶ ملء الشاشة
-    </button>
+
+  <button
+    type="button"
+    id="zoomFullscreenButton"
+    onclick="toggleZoomFullscreen()">
+    ⛶ ملء الشاشة
+  </button>
 
   <div id="zoomRoomMessage" class="message">
     جاري تجهيز غرفة الحصة...
   </div>
-<div id="zoomFullscreenStage"
-     style="position:relative;width:100%;">
 
-  <div id="zoomVideoContainer"
-       style="display:block;width:100%;min-height:300px;background:#111;border-radius:12px;margin:15px 0;">
+  <div id="zoomFullscreenStage"
+       style="position:relative;width:100%;">
+
+    <div id="zoomVideoContainer"
+         style="display:block;width:100%;min-height:300px;background:#111;border-radius:12px;margin:15px 0;">
+    </div>
+
+    <!-- أزرار الطالب داخل ملء الشاشة -->
+    <div id="studentFullscreenControls"
+         style="position:absolute;bottom:25px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:9999;">
+
+      <button type="button"
+              id="zoomRequestMicButton"
+              hidden
+              onclick="requestLiveMic()">
+        🎤 طلب تشغيل الميكروفون
+      </button>
+
+      <button type="button"
+              id="studentMicMuteButton"
+              hidden
+              onclick="muteStudentMic()">
+        🔇 كتم ميكروفوني
+      </button>
+
+    </div>
+
+    <!-- أدوات المدرس داخل ملء الشاشة -->
+    <div id="teacherFullscreenControls"
+         hidden
+         style="position:absolute;top:15px;left:50%;
+         transform:translateX(-50%);z-index:100000;
+         display:flex;align-items:center;gap:8px;
+         flex-wrap:wrap;justify-content:center;
+         max-width:98%;">
+
+      <span id="fullscreenLiveDuration"
+            style="background:#222;color:white;padding:7px;
+            border-radius:8px;font-size:13px;">
+        ⏱️ 00:00
+      </span>
+
+      <button type="button"
+              id="fullscreenMicRequestsButton"
+              title="طلبات تشغيل الميكروفون"
+              onclick="toggleFullscreenMicRequests()"
+              style="width:38px;height:38px;padding:4px;
+              border:0;border-radius:8px;background:#263746;
+              color:white;font-size:19px;position:relative;">
+        🔔
+        <span id="fullscreenMicRequestsCount"
+              style="position:absolute;top:-5px;right:-5px;
+              background:red;color:white;border-radius:50%;
+              padding:2px 5px;font-size:10px;">
+          0
+        </span>
+      </button>
+
+      <button type="button"
+              title="تحديث طلبات الميكروفون"
+              onclick="loadTeacherMicRequests()"
+              style="width:38px;height:38px;padding:4px;
+              border:0;border-radius:8px;background:#263746;
+              color:white;font-size:21px;">
+        🔄
+      </button>
+
+      <button type="button"
+              title="كتم أصوات الطلاب"
+              onclick="muteAllStudents()">
+        🔇
+      </button>
+
+      <button type="button" title="كتم صوت المدرس">🎙️</button>
+      <button type="button" title="الطلاب">👥</button>
+      <button type="button" title="مشاركة الشاشة">🖥️</button>
+      <button type="button" title="السبورة">📝</button>
+      <button type="button" title="المحادثة">💬</button>
+      <button type="button" title="القلم">🖊️</button>
+      <button type="button" title="غرفة الانتظار">✋</button>
+
+    </div>
+
+    <!-- لوحة طلبات الميكروفون -->
+    <div id="teacherMicRequestsPanel"
+         hidden
+         style="position:absolute;top:65px;right:10px;
+         z-index:100001;background:#fff;color:#222;
+         padding:12px;border-radius:10px;
+         width:280px;max-width:90%;
+         max-height:60%;overflow-y:auto;">
+
+      <div id="teacherMicRequestsList"></div>
+
+    </div>
+
   </div>
 
-  <div id="studentFullscreenControls"
-     style="position:absolute;bottom:25px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:9999;">
-
-  <button type="button" id="zoomRequestMicButton" hidden
-    onclick="requestLiveMic()">
-    🎤 طلب تشغيل الميكروفون
+  <!-- أزرار المدرس خارج ملء الشاشة -->
+  <button
+    type="button"
+    id="zoomStartVideoButton"
+    hidden
+    onclick="startZoomVideo()">
+    تشغيل الكاميرا وعرض صورتي
   </button>
 
-  <button type="button" id="studentMicMuteButton" hidden
-    onclick="muteStudentMic()">
-    🔇 كتم ميكروفوني
+  <button
+    type="button"
+    id="teacherRefreshMicRequestsButton"
+    hidden
+    onclick="loadTeacherMicRequests()">
+    🔄 تحديث طلبات الطلاب
   </button>
 
-</div>
-  
-    <!-- أدوات المدرس داخل ملء الشاشة -->
-<div id="teacherFullscreenControls" hidden
-     style="position:absolute;top:15px;left:50%;
-     transform:translateX(-50%);z-index:100000;
-     align-items:center;gap:8px;
-     flex-wrap:wrap;justify-content:center;
-     max-width:98%;">
+  <button
+    type="button"
+    id="zoomEnableAudioButton"
+    onclick="startTeacherAudio()">
+    🔊 تفعيل صوت الحصة
+  </button>
 
-  <span id="fullscreenLiveDuration"
-      style="background:#222;color:white;padding:7px;
+  <button
+    type="button"
+    id="zoomListenAudioButton"
+    hidden
+    onclick="startStudentAudio()">
+    🔊 الاستماع لصوت المدرس
+  </button>
+
+  <div id="zoomMicMessage" class="message"></div>
+
+  <button
+    type="button"
+    id="zoomLeaveButton"
+    onclick="leaveZoomClass()">
+    مغادرة الحصة
+  </button>
+
+</section>
+</body>
+</html>
+
       border-radius:8px;font-size:13px;">
   ⏱️ 00:00
 </span>
