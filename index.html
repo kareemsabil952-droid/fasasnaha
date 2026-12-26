@@ -310,6 +310,32 @@ footer{
   position:relative !important;
   z-index:100000 !important;
 }
+  /* شريط أدوات المدرس */
+#zoomFullscreenStage:fullscreen #teacherFullscreenControls {
+  position:absolute !important;
+  top:15px !important;
+  left:50% !important;
+  transform:translateX(-50%) !important;
+  display:flex !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  z-index:100000 !important;
+  gap:6px !important;
+  width:max-content !important;
+  max-width:98% !important;
+}
+
+#teacherFullscreenControls button {
+  width:38px;
+  height:38px;
+  padding:4px;
+  border:0;
+  border-radius:8px;
+  background:#263746;
+  color:white;
+  font-size:19px;
+  cursor:pointer;
+}
 </style>
 
 </head>
@@ -4705,6 +4731,13 @@ if(micButton){
 if(studentMuteButton){
   studentMuteButton.hidden = zoomData.roleType !== 0;
 }
+    const teacherControls = document.getElementById(
+  "teacherFullscreenControls"
+);
+
+if(teacherControls){
+  teacherControls.hidden = zoomData.roleType !== 1;
+}
     const startVideoButton = document.getElementById("zoomStartVideoButton");
 
 if(startVideoButton){
@@ -5161,7 +5194,37 @@ async function reviewMicRequest(requestId, approve){
   </button>
 
 </div>
-    
+  
+    <!-- أدوات المدرس داخل ملء الشاشة -->
+<div id="teacherFullscreenControls" hidden
+     style="position:absolute;top:15px;left:50%;
+     transform:translateX(-50%);z-index:100000;
+     display:flex;align-items:center;gap:8px;
+     flex-wrap:wrap;justify-content:center;
+     max-width:98%;">
+
+  <span id="fullscreenStudentCount"
+        style="background:#222;color:white;padding:7px;
+        border-radius:8px;font-size:13px;">
+    👥 0
+  </span>
+
+  <span id="fullscreenLiveDuration"
+        style="background:#222;color:white;padding:7px;
+        border-radius:8px;font-size:13px;">
+    ⏱️ 00:00
+  </span>
+
+  <button type="button" title="كتم أصوات الطلاب">🔇</button>
+  <button type="button" title="كتم صوت المدرس">🎙️</button>
+  <button type="button" title="الطلاب">👥</button>
+  <button type="button" title="مشاركة الشاشة">🖥️</button>
+  <button type="button" title="السبورة">📝</button>
+  <button type="button" title="المحادثة">💬</button>
+  <button type="button" title="القلم">🖊️</button>
+  <button type="button" title="غرفة الانتظار">✋</button>
+
+</div>
 
   </div>
 </div>
