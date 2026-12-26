@@ -4754,6 +4754,11 @@ if(startVideoButton){
 if(audioButton){
   audioButton.hidden = zoomData.roleType !== 1;
 }
+    const refreshMicButton = document.getElementById("teacherRefreshMicRequestsButton");
+
+if(refreshMicButton){
+  refreshMicButton.hidden = zoomData.roleType !== 1;
+}
     const listenButton = document.getElementById("zoomListenAudioButton");
 
 if(listenButton){
@@ -5292,9 +5297,7 @@ async function reviewMicRequest(requestId, approve){
 
   <h3>🎙️ طلبات تشغيل الميكروفون</h3>
 
-  <button type="button" onclick="loadTeacherMicRequests()">
-    تحديث طلبات الطلاب
-  </button>
+  
 
   <div id="teacherMicRequestsList"></div>
 </div>
@@ -5309,11 +5312,19 @@ async function reviewMicRequest(requestId, approve){
     <button type="button" id="zoomEnableAudioButton" onclick="startTeacherAudio()">🔊 تفعيل صوت الحصة</button>
     <button
   type="button"
+  id="teacherRefreshMicRequestsButton"
+  hidden
+  onclick="loadTeacherMicRequests()">
+  🔄 تحديث طلبات الطلاب
+</button>
+
+<button
+  type="button"
   id="zoomListenAudioButton"
   hidden
   onclick="startStudentAudio()">
   🔊 الاستماع لصوت المدرس
-    </button>
+</button>
 
 
       
