@@ -5302,6 +5302,7 @@ async function reviewMicRequest(requestId, approve){
   <div id="teacherMicRequestsList"></div>
 </div>
 </div>
+
 <button
   type="button"
   id="zoomStartVideoButton"
@@ -5309,21 +5310,17 @@ async function reviewMicRequest(requestId, approve){
   onclick="startZoomVideo()">
   تشغيل الكاميرا وعرض صورتي
 </button>
-    <button type="button" id="zoomEnableAudioButton" onclick="startTeacherAudio()">🔊 تفعيل صوت الحصة</button>
-    <button
-  type="button"
-  id="teacherRefreshMicRequestsButton"
-  hidden
-  onclick="loadTeacherMicRequests()">
-  🔄 تحديث طلبات الطلاب
-</button>
 
 <button
   type="button"
-  id="zoomListenAudioButton"
+  id="teacherRefreshMicRequestsButton"
   hidden
-  onclick="startStudentAudio()">
-  🔊 الاستماع لصوت المدرس
+  onclick="loadTeacherMicRequests()"
+  title="تحديث طلبات الطلاب"
+  style="width:38px;height:38px;padding:4px;
+  border:0;border-radius:8px;background:#263746;
+  color:white;font-size:20px;">
+  🔄
 </button>
 
 
