@@ -4815,6 +4815,50 @@ bastatnahaZoomClient.on("peer-video-state-change", async (payload) => {
     document.getElementById("zoomVideoContainer").appendChild(videoElement);
   }
 });
+  bastatnahaZoomClient.on("peer-share-state-change", async (payload) => {
+
+  const shareContainer = document.getElementById(
+    "studentScreenShareContainer"
+  );
+
+  if(!shareContainer || !bastatnahaZoomStream) return;
+
+  try {
+
+    if(payload.action === "Start"){
+
+      const shareElement =
+        await bastatnahaZoomStream.attachShareView(payload.userId);
+
+      if(shareElement){
+        shareContainer.appendChild(shareElement);
+        shareContainer.style.display = "block";
+      }
+
+    } else if(payload.action === "Stop"){
+
+      const shareElement =
+        await bastatnahaZoomStream.detachShareView(payload.userId);
+
+      if(Array.isArray(shareElement)){
+        shareElement.forEach(element => element.remove());
+      } else if(shareElement){
+        shareElement.remove();
+      }
+
+      if(!shareContainer.querySelector("video-player")){
+        shareContainer.style.display = "none";
+      }
+
+    }
+
+  } catch(error) {
+
+    console.error("مشكلة في عرض مشاركة الشاشة:", error);
+
+  }
+
+});  
     
 bastatnahaZoomClient.on("host-ask-unmute-audio", async () => {
   const message = document.getElementById("zoomMicMessage");
@@ -4940,6 +4984,49 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
   } catch(error) {
     alert("تعذر التحكم في الميكروفون: " +
       (error?.reason || error?.message || error));
+  }
+
+  }
+  async function toggleTeacherScreenShare(){
+
+  const button = document.getElementById("teacherShareScreenButton");
+  const area = document.getElementById("teacherScreenShareArea");
+  const canvas = document.getElementById("teacherScreenShareCanvas");
+
+  if(!bastatnahaZoomStream){
+    alert("اتصال الحصة غير جاهز.");
+    return;
+  }
+
+  try {
+
+    if(button.dataset.sharing === "true"){
+
+      await bastatnahaZoomStream.stopShareScreen();
+
+      button.dataset.sharing = "false";
+      button.textContent = "🖥️";
+      button.title = "مشاركة الشاشة";
+      area.style.display = "none";
+
+    } else {
+
+      await bastatnahaZoomStream.startShareScreen(canvas);
+
+      button.dataset.sharing = "true";
+      button.textContent = "⏹️";
+      button.title = "إيقاف مشاركة الشاشة";
+      area.style.display = "block";
+
+    }
+
+  } catch(error) {
+
+    area.style.display = "none";
+
+    alert("تعذرت مشاركة الشاشة: " +
+      (error?.reason || error?.message || error?.type || String(error)));
+
   }
 
   }
@@ -5350,6 +5437,25 @@ function toggleFullscreenMicRequests(){
   <div id="zoomVideoContainer"
        style="display:block;width:100%;min-height:300px;background:#111;border-radius:12px;margin:15px 0;">
   </div>
+  <div id="teacherScreenShareArea"
+     style="display:none;width:100%;background:#111;margin:10px 0;">
+
+  <video id="teacherScreenShareVideo"
+         autoplay
+         playsinline
+         style="width:100%;max-height:70vh;">
+  </video>
+
+  <canvas id="teacherScreenShareCanvas"
+          style="width:100%;max-height:70vh;">
+  </canvas>
+
+</div>
+
+<video-player-container
+  id="studentScreenShareContainer"
+  style="display:none;width:100%;min-height:200px;">
+</video-player-container>
 
   <div id="studentFullscreenControls" hidden
      style="position:absolute;bottom:25px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:9999;">
@@ -5420,7 +5526,12 @@ function toggleFullscreenMicRequests(){
         onclick="toggleTeacherStudentsList()">
   👥
 </button>
-  <button type="button" title="مشاركة الشاشة">🖥️</button>
+  <button type="button"
+        id="teacherShareScreenButton"
+        title="مشاركة الشاشة"
+        onclick="toggleTeacherScreenShare()">
+  🖥️
+  </button>
   <button type="button" title="السبورة">📝</button>
   <button type="button" title="المحادثة">💬</button>
   <button type="button" title="القلم">🖊️</button>
