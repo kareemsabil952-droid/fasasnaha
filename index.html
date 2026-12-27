@@ -4914,6 +4914,35 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
   }
 
   }
+  async function toggleTeacherMic(){
+
+  if(!bastatnahaZoomStream){
+    alert("اتصال الحصة غير جاهز.");
+    return;
+  }
+
+  const button = document.getElementById("teacherMuteButton");
+
+  try {
+
+    const isMuted = bastatnahaZoomStream.isAudioMuted();
+
+    if(isMuted){
+      await bastatnahaZoomStream.unmuteAudio();
+      button.textContent = "🎙️";
+      button.title = "كتم صوت المدرس";
+    } else {
+      await bastatnahaZoomStream.muteAudio();
+      button.textContent = "🔇";
+      button.title = "فتح صوت المدرس";
+    }
+
+  } catch(error) {
+    alert("تعذر التحكم في الميكروفون: " +
+      (error?.reason || error?.message || error));
+  }
+
+  }
   async function startZoomVideo(){
   const message = document.getElementById("zoomRoomMessage");
 
@@ -5379,7 +5408,12 @@ function toggleFullscreenMicRequests(){
     🔇
   </button>
 
-  <button type="button" title="كتم صوت المدرس">🎙️</button>
+  <button type="button"
+        id="teacherMuteButton"
+        title="كتم صوت المدرس"
+        onclick="toggleTeacherMic()">
+  🎙️
+</button>
   <button type="button"
         id="teacherStudentsButton"
         title="الطلاب"
