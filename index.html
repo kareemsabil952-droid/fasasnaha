@@ -5194,6 +5194,48 @@ function toggleFullscreenMicRequests(){
   }
 
 }
+  function moveMicPanelForFullscreen(){
+
+  const panel = document.getElementById("teacherMicRequestsPanel");
+  const stage = document.getElementById("zoomFullscreenStage");
+  const originalPlace = document.getElementById("micPanelOriginalPlace");
+
+  if(!panel || !stage || !originalPlace) return;
+
+  if(document.fullscreenElement === stage){
+
+    stage.appendChild(panel);
+
+    panel.style.position = "absolute";
+    panel.style.top = "65px";
+    panel.style.right = "15px";
+    panel.style.zIndex = "100001";
+    panel.style.background = "#222";
+    panel.style.color = "white";
+    panel.style.padding = "12px";
+    panel.style.borderRadius = "10px";
+    panel.style.maxWidth = "90%";
+
+  } else {
+
+    originalPlace.after(panel);
+
+    panel.style.position = "";
+    panel.style.top = "";
+    panel.style.right = "";
+    panel.style.zIndex = "";
+    panel.style.background = "";
+    panel.style.color = "";
+    panel.style.padding = "";
+    panel.style.borderRadius = "";
+    panel.style.maxWidth = "";
+
+  }
+
+  }
+  document.addEventListener("fullscreenchange", function(){
+  moveMicPanelForFullscreen();
+});
 
 </script>
 <script src="https://source.zoom.us/videosdk/zoom-video-2.6.10.min.js"></script>
@@ -5321,6 +5363,7 @@ function toggleFullscreenMicRequests(){
       
 
 <div id="zoomMicMessage" class="message"></div>
+<div id="micPanelOriginalPlace"></div>
     <div id="teacherMicRequestsPanel" hidden>
   <h3>🎙️ طلبات تشغيل الميكروفون</h3>
   <button type="button" onclick="loadTeacherMicRequests()">
