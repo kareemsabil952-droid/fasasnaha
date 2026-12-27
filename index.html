@@ -5011,7 +5011,13 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
 
     } else {
 
-      await bastatnahaZoomStream.startShareScreen(canvas);
+      const video = document.getElementById("teacherScreenShareVideo");
+
+if(bastatnahaZoomStream.isStartShareScreenWithVideoElement()){
+  await bastatnahaZoomStream.startShareScreen(video);
+} else {
+  await bastatnahaZoomStream.startShareScreen(canvas);
+}
 
       button.dataset.sharing = "true";
       button.textContent = "⏹️";
