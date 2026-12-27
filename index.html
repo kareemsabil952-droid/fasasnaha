@@ -4800,6 +4800,10 @@ if(teacherMicPanel){
       ""
     );
 bastatnahaZoomStream = bastatnahaZoomClient.getMediaStream();
+    console.log(
+  "Zoom User Info:",
+  bastatnahaZoomClient.getCurrentUserInfo()
+);
     if(zoomData.roleType === 1){
   await bastatnahaZoomStream.allowAudioUnmutedBySelf(true);
     }
