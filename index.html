@@ -5219,11 +5219,12 @@ async function reviewMicRequest(requestId, approve){
 
 </div>
   
-    <!-- أدوات المدرس داخل ملء الشاشة -->
+    
+<!-- أدوات المدرس داخل ملء الشاشة -->
 <div id="teacherFullscreenControls" hidden
      style="position:absolute;top:15px;left:50%;
      transform:translateX(-50%);z-index:100000;
-     align-items:center;gap:8px;
+     display:flex;align-items:center;gap:8px;
      flex-wrap:wrap;justify-content:center;
      max-width:98%;">
 
@@ -5240,10 +5241,26 @@ async function reviewMicRequest(requestId, approve){
   </span>
 
   <button type="button"
-        title="كتم أصوات الطلاب"
-        onclick="muteAllStudents()">
-  🔇
-</button>
+          title="طلبات تشغيل ميكروفون الطلاب"
+          onclick="toggleFullscreenMicRequests()"
+          style="width:38px;height:38px;padding:4px;
+          border:0;border-radius:8px;background:#263746;
+          color:white;font-size:19px;position:relative;">
+    🔔
+    <span id="fullscreenMicRequestsCount"
+          style="position:absolute;top:-5px;right:-5px;
+          background:red;color:white;border-radius:50%;
+          padding:2px 5px;font-size:10px;">
+      0
+    </span>
+  </button>
+
+  <button type="button"
+          title="كتم أصوات الطلاب"
+          onclick="muteAllStudents()">
+    🔇
+  </button>
+
   <button type="button" title="كتم صوت المدرس">🎙️</button>
   <button type="button" title="الطلاب">👥</button>
   <button type="button" title="مشاركة الشاشة">🖥️</button>
@@ -5256,6 +5273,7 @@ async function reviewMicRequest(requestId, approve){
 
   </div>
 </div>
+
 <button
   type="button"
   id="zoomStartVideoButton"
@@ -5263,6 +5281,7 @@ async function reviewMicRequest(requestId, approve){
   onclick="startZoomVideo()">
   تشغيل الكاميرا وعرض صورتي
 </button>
+
     <button type="button" id="zoomEnableAudioButton" onclick="startTeacherAudio()">🔊 تفعيل صوت الحصة</button>
     <button
   type="button"
