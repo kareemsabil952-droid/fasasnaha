@@ -5294,14 +5294,28 @@ function toggleFullscreenMicRequests(){
   تشغيل الكاميرا وعرض صورتي
 </button>
 
-    <button type="button" id="zoomEnableAudioButton" onclick="startTeacherAudio()">🔊 تفعيل صوت الحصة</button>
-    <button
+<button
+  type="button"
+  id="teacherRefreshMicRequestsButton"
+  hidden
+  onclick="loadTeacherMicRequests()">
+  🔄 تحديث طلبات الطلاب
+</button>
+
+<button
+  type="button"
+  id="zoomEnableAudioButton"
+  onclick="startTeacherAudio()">
+  🔊 تفعيل صوت الحصة
+</button>
+
+<button
   type="button"
   id="zoomListenAudioButton"
   hidden
   onclick="startStudentAudio()">
   🔊 الاستماع لصوت المدرس
-    </button>
+</button>
 
 
       
