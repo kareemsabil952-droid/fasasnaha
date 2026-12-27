@@ -5181,7 +5181,19 @@ async function reviewMicRequest(requestId, approve){
       (error?.message || String(error));
   }
 }
+function toggleFullscreenMicRequests(){
 
+  const panel = document.getElementById("teacherMicRequestsPanel");
+
+  if(!panel) return;
+
+  panel.hidden = !panel.hidden;
+
+  if(!panel.hidden){
+    loadTeacherMicRequests();
+  }
+
+}
 
 </script>
 <script src="https://source.zoom.us/videosdk/zoom-video-2.6.10.min.js"></script>
