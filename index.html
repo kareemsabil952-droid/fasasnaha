@@ -4868,7 +4868,10 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
   const list = document.getElementById("teacherStudentsList");
   const content = document.getElementById("teacherStudentsListContent");
 
-  if(!list || !content) return;
+  if(!list || !content){
+  alert("عنصر قائمة الطلاب غير موجود في الصفحة.");
+  return;
+  }
 
   list.hidden = !list.hidden;
 
