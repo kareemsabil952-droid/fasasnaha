@@ -4863,6 +4863,54 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
     message.textContent = "تعذر دخول الحصة: " + details;
   }
 }
+  function toggleTeacherStudentsList(){
+
+  const list = document.getElementById("teacherStudentsList");
+  const content = document.getElementById("teacherStudentsListContent");
+
+  if(!list || !content) return;
+
+  list.hidden = !list.hidden;
+
+  if(!list.hidden){
+
+    if(!bastatnahaZoomClient){
+      content.textContent = "اتصال الحصة غير جاهز.";
+      return;
+    }
+
+    const currentUserId =
+      bastatnahaZoomClient.getCurrentUserInfo().userId;
+
+    const users = bastatnahaZoomClient.getAllUser();
+
+    const students = users.filter(user =>
+      user.userId !== currentUserId
+    );
+
+    content.innerHTML = "";
+
+    if(students.length === 0){
+      content.textContent = "لا يوجد طلاب حاليًا.";
+      return;
+    }
+
+    students.forEach(user => {
+
+      const item = document.createElement("div");
+
+      item.style.padding = "8px";
+      item.style.borderBottom = "1px solid #555";
+
+      item.textContent = "👤 " + (user.displayName || "طالب");
+
+      content.appendChild(item);
+
+    });
+
+  }
+
+  }
   async function startZoomVideo(){
   const message = document.getElementById("zoomRoomMessage");
 
@@ -5329,12 +5377,32 @@ function toggleFullscreenMicRequests(){
   </button>
 
   <button type="button" title="كتم صوت المدرس">🎙️</button>
-  <button type="button" title="الطلاب">👥</button>
+  <button type="button"
+        id="teacherStudentsButton"
+        title="الطلاب"
+        onclick="toggleTeacherStudentsList()">
+  👥
+</button>
   <button type="button" title="مشاركة الشاشة">🖥️</button>
   <button type="button" title="السبورة">📝</button>
   <button type="button" title="المحادثة">💬</button>
   <button type="button" title="القلم">🖊️</button>
   <button type="button" title="غرفة الانتظار">✋</button>
+
+</div>
+  <div id="teacherStudentsList"
+     hidden
+     style="position:absolute;top:65px;left:15px;
+     z-index:100001;background:#222;color:white;
+     padding:12px;border-radius:10px;
+     min-width:200px;max-width:85%;
+     max-height:60%;overflow-y:auto;">
+
+  <h3 style="margin:0 0 10px;">👥 الطلاب الموجودون</h3>
+
+  <div id="teacherStudentsListContent">
+    جاري تحميل الطلاب...
+  </div>
 
 </div>
 
