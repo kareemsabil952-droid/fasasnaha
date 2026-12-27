@@ -4732,6 +4732,13 @@ const micButton = document.getElementById("zoomRequestMicButton");
 if(micButton){
   micButton.hidden = zoomData.roleType !== 0;
 }
+    const studentControls = document.getElementById(
+  "studentFullscreenControls"
+);
+
+if(studentControls){
+  studentControls.hidden = zoomData.roleType !== 0;
+}
     const studentMuteButton = document.getElementById("studentMicMuteButton");
 
 if(studentMuteButton){
@@ -5258,7 +5265,7 @@ function toggleFullscreenMicRequests(){
        style="display:block;width:100%;min-height:300px;background:#111;border-radius:12px;margin:15px 0;">
   </div>
 
-  <div id="studentFullscreenControls"
+  <div id="studentFullscreenControls" hidden
      style="position:absolute;bottom:25px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:9999;">
 
   <button type="button" id="zoomRequestMicButton" hidden
