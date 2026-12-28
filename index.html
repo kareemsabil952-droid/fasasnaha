@@ -434,7 +434,7 @@ footer{
 <label>كلمة المرور</label>
 <input id="password" type="password" placeholder="أدخل كلمة المرور">
 
-    <button onclick="alert(typeof window.login)">دخول</button>
+    <button onclick="login()">دخول</button>
     <button onclick="signup()">إنشاء حساب جديد</button>
 
     <div id="authMessage" class="message hidden"></div>
@@ -1096,7 +1096,6 @@ footer{
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <script>
-  <script>
 window.addEventListener("error", function(e){
   alert(
     "خطأ JavaScript: " +
@@ -1105,7 +1104,6 @@ window.addEventListener("error", function(e){
     e.lineno
   );
 });
-</script>
 async function createParentLinkCode(){
 
   message.textContent = "جاري إنشاء الكود...";
