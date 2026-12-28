@@ -4713,7 +4713,13 @@ message.textContent = "تم تحميل نتائج الطالب بنجاح.";
   let bastatnahaZoomClient = null;
 let bastatnahaZoomStream = null;
 let bastatnahaCurrentClassId = null;
-  let bastatnahaBoardChannel = null;
+let bastatnahaBoardChannel = null;
+
+let bastatnahaTeacherBoardHistory = [];
+let bastatnahaStudentBoardHistory = [];
+
+let bastatnahaTeacherBoardActions = [];
+let bastatnahaStudentBoardActions = [];
   
 async function joinZoomClass(classId){
   const message = document.getElementById("zoomRoomMessage");
@@ -4893,12 +4899,33 @@ bastatnahaZoomClient.on("command-channel-message", (payload) => {
 
     const data = JSON.parse(payload.text);
 
-    if(
-  !["board-clear", "board-stroke", "board-color", "board-eraser", "board-close"].includes(data.type)
+if(
+  !["board-clear", "board-stroke", "board-color", "board-eraser", "board-close", "board-undo"].includes(data.type)
 ) return;
 
     // استقبال الرسم عند الطالب فقط
     if(zoomData.roleType !== 0) return;
+    if(data.type === "board-undo"){
+
+  const canvas = document.getElementById("studentBoardCanvas");
+
+  if(
+    canvas &&
+    bastatnahaStudentBoardActions.length > 0
+  ){
+
+    bastatnahaStudentBoardActions.pop();
+
+    redrawBoardFromActions(
+      canvas,
+      bastatnahaStudentBoardActions
+    );
+
+  }
+
+  return;
+}
+    
     
 if(data.type === "board-close"){
 
@@ -4946,13 +4973,38 @@ if(data.type === "board-close"){
         return;
       }
 
-      if(data.type === "board-clear"){
-        ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+            if(data.type === "board-clear"){
+
+        bastatnahaStudentBoardActions.push({
+          type: "clear"
+        });
+
+        if(bastatnahaStudentBoardActions.length > 30){
+          bastatnahaStudentBoardActions.shift();
+        }
+
+        ctx.clearRect(
+          0, 0,
+          canvas.clientWidth,
+          canvas.clientHeight
+        );
+
         return;
       }
 
       if(data.type === "board-stroke" && Array.isArray(data.points)){
+                bastatnahaStudentBoardActions.push({
+          type: "stroke",
+          mode: data.mode,
+          color: data.color,
+          lineWidth: data.lineWidth,
+          points: data.points
+        });
 
+        if(bastatnahaStudentBoardActions.length > 30){
+          bastatnahaStudentBoardActions.shift();
+        }
+        
         ctx.globalCompositeOperation =
           data.mode === "eraser" ? "destination-out" : "source-over";
 
@@ -5198,6 +5250,7 @@ function setupTeacherBoard(){
 
     drawing = true;
     points = [];
+        
 
     drawingMode =
       ctx.globalCompositeOperation === "destination-out"
@@ -5283,6 +5336,17 @@ function setupTeacherBoard(){
       console.warn("خط السبورة أكبر من الحد المسموح.");
       return;
     }
+        bastatnahaTeacherBoardActions.push({
+      type: "stroke",
+      mode: message.mode,
+      color: message.color,
+      lineWidth: message.lineWidth,
+      points: message.points
+    });
+
+    if(bastatnahaTeacherBoardActions.length > 30){
+      bastatnahaTeacherBoardActions.shift();
+    }
 
     bastatnahaBoardChannel.send(text).catch(error => {
       console.error("تعذر إرسال رسم السبورة:", error);
@@ -5296,6 +5360,93 @@ function setupTeacherBoard(){
   });
 
   canvas.dataset.ready = "true";
+
+}
+  function redrawBoardFromActions(canvas, actions){
+
+  if(!canvas) return;
+
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  for(const action of actions){
+
+    if(action.type === "clear"){
+      ctx.clearRect(
+        0, 0,
+        canvas.width / dpr,
+        canvas.height / dpr
+      );
+      continue;
+    }
+
+    if(action.type !== "stroke") continue;
+
+    ctx.globalCompositeOperation =
+      action.mode === "eraser"
+      ? "destination-out"
+      : "source-over";
+
+    ctx.strokeStyle = action.color || "#000000";
+    ctx.lineWidth = action.lineWidth || 3;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    ctx.beginPath();
+
+    action.points.forEach((point, index) => {
+
+      const x = point[0] / 1000 * (canvas.width / dpr);
+      const y = point[1] / 1000 * (canvas.height / dpr);
+
+      if(index === 0){
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
+
+    });
+
+    ctx.stroke();
+
+  }
+
+  ctx.globalCompositeOperation = "source-over";
+
+  }
+
+function undoTeacherBoard(){
+
+  const canvas = document.getElementById("teacherBoardCanvas");
+
+  if(!canvas) return;
+
+  if(bastatnahaTeacherBoardActions.length === 0){
+    return;
+  }
+
+  bastatnahaTeacherBoardActions.pop();
+
+  redrawBoardFromActions(
+    canvas,
+    bastatnahaTeacherBoardActions
+  );
+
+  if(bastatnahaBoardChannel){
+
+    bastatnahaBoardChannel.send(JSON.stringify({
+      type: "board-undo"
+    })).catch(error => {
+      console.error("تعذر إرسال التراجع:", error);
+    });
+
+  }
 
 }
 
@@ -5354,6 +5505,14 @@ function clearTeacherBoard(){
   if(!canvas) return;
 
   const ctx = canvas.getContext("2d");
+
+  bastatnahaTeacherBoardActions.push({
+    type: "clear"
+  });
+
+  if(bastatnahaTeacherBoardActions.length > 30){
+    bastatnahaTeacherBoardActions.shift();
+  }
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -5918,6 +6077,9 @@ function toggleFullscreenMicRequests(){
   <button type="button" onclick="selectBoardEraser()">
     🧽 ممحاة
   </button>
+    <button type="button" onclick="undoTeacherBoard()">
+  ↩️ تراجع
+    </button>
 
   <button type="button" onclick="clearTeacherBoard()">
     🗑️ مسح الكل
