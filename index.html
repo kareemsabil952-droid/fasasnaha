@@ -4722,6 +4722,7 @@ let bastatnahaTeacherBoardActions = [];
 let bastatnahaStudentBoardActions = [];
   let bastatnahaTeacherBoardRedo = [];
 let bastatnahaStudentBoardRedo = [];
+  let bastatnahaBoardTextMode = false;
   
 async function joinZoomClass(classId){
   const message = document.getElementById("zoomRoomMessage");
@@ -4910,6 +4911,7 @@ if(
     "board-close",
     "board-undo",
     "board-redo"
+    "board-text"
   ].includes(data.type)
 ) return;
     // استقبال الرسم عند الطالب فقط
@@ -5004,6 +5006,34 @@ if(data.type === "board-close"){
         ctx.lineWidth = 25;
         return;
       }
+            if(data.type === "board-text"){
+
+        bastatnahaStudentBoardRedo = [];
+
+        bastatnahaStudentBoardActions.push({
+          type: "text",
+          text: data.text,
+          x: data.x,
+          y: data.y,
+          color: data.color || "#000000",
+          fontSize: data.fontSize || 24
+        });
+
+        if(bastatnahaStudentBoardActions.length > 30){
+          bastatnahaStudentBoardActions.shift();
+        }
+
+        ctx.globalCompositeOperation = "source-over";
+        ctx.fillStyle = data.color || "#000000";
+        ctx.font = (data.fontSize || 24) + "px Arial";
+
+        const x = data.x / 1000 * rect.width;
+        const y = data.y / 1000 * rect.height;
+
+        ctx.fillText(data.text, x, y);
+
+        return;
+            }
 
             if(data.type === "board-clear"){
               
@@ -5253,6 +5283,17 @@ function toggleTeacherBoard(){
   }
 
 }
+  function selectBoardText(){
+
+  bastatnahaBoardTextMode = true;
+
+  const canvas = document.getElementById("teacherBoardCanvas");
+
+  if(canvas){
+    canvas.style.cursor = "text";
+  }
+
+}
 
 
 function setupTeacherBoard(){
@@ -5279,8 +5320,66 @@ function setupTeacherBoard(){
   let drawing = false;
   let points = [];
   let drawingMode = "pen";
+  
 
   canvas.addEventListener("pointerdown", function(e){
+        if(bastatnahaBoardTextMode){
+
+      const text = window.prompt("اكتب النص الذي تريد إضافته:");
+
+      if(!text || !text.trim()) return;
+
+      const r = canvas.getBoundingClientRect();
+
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+
+      const color = ctx.strokeStyle || "#000000";
+
+      const message = {
+        type: "board-text",
+        text: text.trim(),
+        x: Math.round(x / r.width * 1000),
+        y: Math.round(y / r.height * 1000),
+        color: color,
+        fontSize: 24
+      };
+
+      const textMessage = JSON.stringify(message);
+
+      if(textMessage.length > 512){
+        alert("النص طويل جدًا، اختصره قليلًا.");
+        return;
+      }
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = color;
+      ctx.font = "24px Arial";
+      ctx.fillText(text.trim(), x, y);
+
+      bastatnahaTeacherBoardActions.push({
+        type: "text",
+        text: text.trim(),
+        x: message.x,
+        y: message.y,
+        color: color,
+        fontSize: 24
+      });
+
+      if(bastatnahaTeacherBoardActions.length > 30){
+        bastatnahaTeacherBoardActions.shift();
+      }
+
+      bastatnahaTeacherBoardRedo = [];
+
+      if(bastatnahaBoardChannel){
+        bastatnahaBoardChannel.send(textMessage).catch(error => {
+          console.error("تعذر إرسال النص:", error);
+        });
+      }
+
+      return;
+        }
 
     drawing = true;
     points = [];
@@ -5412,13 +5511,30 @@ function setupTeacherBoard(){
 
   for(const action of actions){
 
-    if(action.type === "clear"){
+        if(action.type === "clear"){
       ctx.clearRect(
         0, 0,
         canvas.width / dpr,
         canvas.height / dpr
       );
       continue;
+    }
+
+    if(action.type === "text"){
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = action.color || "#000000";
+      ctx.font = (action.fontSize || 24) + "px Arial";
+
+      const x = action.x / 1000 * (canvas.width / dpr);
+      const y = action.y / 1000 * (canvas.height / dpr);
+
+      ctx.fillText(action.text, x, y);
+
+      continue;
+    }
+
+    if(action.type !== "stroke") continue;
     }
 
     if(action.type !== "stroke") continue;
@@ -5520,6 +5636,10 @@ bastatnahaTeacherBoardRedo.push(undoneAction);
 
 
 function selectBoardPen(){
+  bastatnahaBoardTextMode = false;
+
+const boardCanvas = document.getElementById("teacherBoardCanvas");
+if(boardCanvas) boardCanvas.style.cursor = "crosshair";
 
   const canvas = document.getElementById("teacherBoardCanvas");
   if(!canvas) return;
@@ -5545,6 +5665,10 @@ function selectBoardPen(){
 
 
 function selectBoardEraser(){
+    bastatnahaBoardTextMode = false;
+
+  const boardCanvas = document.getElementById("teacherBoardCanvas");
+  if(boardCanvas) boardCanvas.style.cursor = "crosshair";
 
   const canvas = document.getElementById("teacherBoardCanvas");
   if(!canvas) return;
@@ -6141,6 +6265,9 @@ function toggleFullscreenMicRequests(){
   <button type="button" onclick="selectBoardPen()">
     ✏️ قلم
   </button>
+    <button type="button" onclick="selectBoardText()">
+  🔤 كتابة نص
+    </button>
 
   <button type="button" onclick="selectBoardEraser()">
     🧽 ممحاة
