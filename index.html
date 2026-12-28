@@ -1096,6 +1096,16 @@ footer{
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <script>
+  <script>
+window.addEventListener("error", function(e){
+  alert(
+    "خطأ JavaScript: " +
+    e.message +
+    " — السطر: " +
+    e.lineno
+  );
+});
+</script>
 async function createParentLinkCode(){
 
   message.textContent = "جاري إنشاء الكود...";
