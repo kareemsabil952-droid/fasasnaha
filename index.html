@@ -5325,6 +5325,23 @@ function setupTeacherBoard(){
   ctx.lineJoin = "round";
   ctx.lineWidth = 3;
   ctx.strokeStyle = "#000000";
+  const colorPicker = document.getElementById("teacherBoardColor");
+
+colorPicker.addEventListener("input", function(){
+
+  ctx.strokeStyle = this.value;
+  ctx.globalCompositeOperation = "source-over";
+
+  if(bastatnahaBoardChannel){
+    bastatnahaBoardChannel.send(JSON.stringify({
+      type: "board-color",
+      color: this.value
+    })).catch(error => {
+      console.error("تعذر تحديث اللون:", error);
+    });
+  }
+
+});
 
   let drawing = false;
   let points = [];
