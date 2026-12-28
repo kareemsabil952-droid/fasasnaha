@@ -5361,7 +5361,7 @@ colorPicker.addEventListener("input", function(){
       const x = e.clientX - r.left;
       const y = e.clientY - r.top;
 
-      const color = ctx.strokeStyle || "#000000";
+      const color = document.getElementById("teacherBoardColor").value;
 
       const message = {
         type: "board-text",
