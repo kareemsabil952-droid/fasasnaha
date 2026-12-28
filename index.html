@@ -4918,8 +4918,8 @@ if(
     "board-color",
     "board-eraser",
     "board-close",
-    "board-undo",
-    "board-redo"
+        "board-undo",
+    "board-redo",
     "board-text"
   ].includes(data.type)
 ) return;
@@ -5543,8 +5543,7 @@ function setupTeacherBoard(){
       continue;
     }
 
-    if(action.type !== "stroke") continue;
-    }
+    
 
     if(action.type !== "stroke") continue;
 
