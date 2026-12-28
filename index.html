@@ -6101,6 +6101,8 @@ function toggleFullscreenMicRequests(){
 
   if(document.fullscreenElement === stage){
 
+    panel.hidden = true;
+
     stage.appendChild(panel);
 
     panel.style.position = "absolute";
