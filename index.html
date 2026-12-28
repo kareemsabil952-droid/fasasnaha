@@ -4720,6 +4720,8 @@ let bastatnahaStudentBoardHistory = [];
 
 let bastatnahaTeacherBoardActions = [];
 let bastatnahaStudentBoardActions = [];
+  let bastatnahaTeacherBoardRedo = [];
+let bastatnahaStudentBoardRedo = [];
   
 async function joinZoomClass(classId){
   const message = document.getElementById("zoomRoomMessage");
@@ -4900,9 +4902,16 @@ bastatnahaZoomClient.on("command-channel-message", (payload) => {
     const data = JSON.parse(payload.text);
 
 if(
-  !["board-clear", "board-stroke", "board-color", "board-eraser", "board-close", "board-undo"].includes(data.type)
+  ![
+    "board-clear",
+    "board-stroke",
+    "board-color",
+    "board-eraser",
+    "board-close",
+    "board-undo",
+    "board-redo"
+  ].includes(data.type)
 ) return;
-
     // استقبال الرسم عند الطالب فقط
     if(zoomData.roleType !== 0) return;
     if(data.type === "board-undo"){
@@ -4914,7 +4923,9 @@ if(
     bastatnahaStudentBoardActions.length > 0
   ){
 
-    bastatnahaStudentBoardActions.pop();
+    const undoneAction = bastatnahaStudentBoardActions.pop();
+
+bastatnahaStudentBoardRedo.push(undoneAction);
 
     redrawBoardFromActions(
       canvas,
@@ -4925,7 +4936,28 @@ if(
 
   return;
 }
-    
+    if(data.type === "board-redo"){
+
+  const canvas = document.getElementById("studentBoardCanvas");
+
+  if(
+    canvas &&
+    bastatnahaStudentBoardRedo.length > 0
+  ){
+
+    const action = bastatnahaStudentBoardRedo.pop();
+
+    bastatnahaStudentBoardActions.push(action);
+
+    redrawBoardFromActions(
+      canvas,
+      bastatnahaStudentBoardActions
+    );
+
+  }
+
+  return;
+    }
     
 if(data.type === "board-close"){
 
@@ -4974,7 +5006,8 @@ if(data.type === "board-close"){
       }
 
             if(data.type === "board-clear"){
-
+              
+bastatnahaStudentBoardRedo = [];
         bastatnahaStudentBoardActions.push({
           type: "clear"
         });
@@ -4993,6 +5026,7 @@ if(data.type === "board-close"){
       }
 
       if(data.type === "board-stroke" && Array.isArray(data.points)){
+        bastatnahaStudentBoardRedo = [];
                 bastatnahaStudentBoardActions.push({
           type: "stroke",
           mode: data.mode,
@@ -5336,6 +5370,7 @@ function setupTeacherBoard(){
       console.warn("خط السبورة أكبر من الحد المسموح.");
       return;
     }
+    bastatnahaTeacherBoardRedo = [];
         bastatnahaTeacherBoardActions.push({
       type: "stroke",
       mode: message.mode,
@@ -5431,7 +5466,9 @@ function undoTeacherBoard(){
     return;
   }
 
-  bastatnahaTeacherBoardActions.pop();
+  const undoneAction = bastatnahaTeacherBoardActions.pop();
+
+bastatnahaTeacherBoardRedo.push(undoneAction);
 
   redrawBoardFromActions(
     canvas,
@@ -5449,6 +5486,36 @@ function undoTeacherBoard(){
   }
 
 }
+  function redoTeacherBoard(){
+
+  const canvas = document.getElementById("teacherBoardCanvas");
+
+  if(!canvas) return;
+
+  if(bastatnahaTeacherBoardRedo.length === 0){
+    return;
+  }
+
+  const action = bastatnahaTeacherBoardRedo.pop();
+
+  bastatnahaTeacherBoardActions.push(action);
+
+  redrawBoardFromActions(
+    canvas,
+    bastatnahaTeacherBoardActions
+  );
+
+  if(bastatnahaBoardChannel){
+
+    bastatnahaBoardChannel.send(JSON.stringify({
+      type: "board-redo"
+    })).catch(error => {
+      console.error("تعذر إرسال الإعادة:", error);
+    });
+
+  }
+
+  }
 
 
 
@@ -5505,7 +5572,8 @@ function clearTeacherBoard(){
   if(!canvas) return;
 
   const ctx = canvas.getContext("2d");
-
+  
+bastatnahaTeacherBoardRedo = [];
   bastatnahaTeacherBoardActions.push({
     type: "clear"
   });
@@ -6079,6 +6147,9 @@ function toggleFullscreenMicRequests(){
   </button>
     <button type="button" onclick="undoTeacherBoard()">
   ↩️ تراجع
+    </button>
+    <button type="button" onclick="redoTeacherBoard()">
+  ↪️ إعادة
     </button>
 
   <button type="button" onclick="clearTeacherBoard()">
