@@ -4894,12 +4894,22 @@ bastatnahaZoomClient.on("command-channel-message", (payload) => {
     const data = JSON.parse(payload.text);
 
     if(
-      !["board-clear", "board-stroke", "board-color", "board-eraser"].includes(data.type)
-    ) return;
+  !["board-clear", "board-stroke", "board-color", "board-eraser", "board-close"].includes(data.type)
+) return;
 
     // استقبال الرسم عند الطالب فقط
     if(zoomData.roleType !== 0) return;
+    
+if(data.type === "board-close"){
 
+  const board = document.getElementById("studentBoardDisplay");
+
+  if(board){
+    board.hidden = true;
+  }
+
+  return;
+}
     const board = document.getElementById("studentBoardDisplay");
     const canvas = document.getElementById("studentBoardCanvas");
 
@@ -5139,7 +5149,21 @@ function toggleTeacherBoard(){
   board.hidden = !board.hidden;
 
   if(!board.hidden){
+
     requestAnimationFrame(setupTeacherBoard);
+
+  } else {
+
+    if(bastatnahaBoardChannel){
+
+      bastatnahaBoardChannel.send(JSON.stringify({
+        type: "board-close"
+      })).catch(error => {
+        console.error("تعذر إرسال أمر إغلاق السبورة:", error);
+      });
+
+    }
+
   }
 
 }
