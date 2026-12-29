@@ -5321,6 +5321,16 @@ function toggleTeacherBoard(){
   }
 
 }
+  function toggleTeacherChat(){
+
+  const panel =
+    document.getElementById("teacherChatPanel");
+
+  if(!panel) return;
+
+  panel.hidden = !panel.hidden;
+
+  }
   function selectBoardText(){
 
   bastatnahaBoardTextMode = true;
@@ -6286,9 +6296,53 @@ function toggleFullscreenMicRequests(){
         onclick="toggleTeacherBoard()">
   📝
 </button>
-  <button type="button" title="المحادثة">💬</button>
+  <button type="button"
+        id="teacherChatButton"
+        title="المحادثة"
+        onclick="toggleTeacherChat()">
+  💬
+</button>
   <button type="button" title="القلم">🖊️</button>
   <button type="button" title="غرفة الانتظار">✋</button>
+
+</div>
+  <div id="teacherChatPanel"
+     hidden
+     style="position:absolute;
+     top:65px;
+     right:10px;
+     z-index:100003;
+     width:280px;
+     max-width:90%;
+     height:350px;
+     background:white;
+     color:#222;
+     border-radius:12px;
+     padding:10px;
+     box-sizing:border-box;">
+
+  <div style="display:flex;
+       justify-content:space-between;
+       align-items:center;">
+
+    <strong>💬 محادثة الحصة</strong>
+
+    <button type="button"
+            onclick="toggleTeacherChat()">
+      ✖
+    </button>
+
+  </div>
+
+  <div id="teacherChatMessages"
+       style="height:270px;
+       overflow-y:auto;
+       margin-top:10px;
+       border:1px solid #ddd;
+       border-radius:8px;
+       padding:8px;">
+    <p>مرحبًا بكم في محادثة الحصة.</p>
+  </div>
 
 </div>
   <div id="teacherBoard"
