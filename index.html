@@ -4819,6 +4819,27 @@ if(teacherMicPanel){
       ""
     );
 bastatnahaZoomStream = bastatnahaZoomClient.getMediaStream();
+    function updateFullscreenStudentCount(){
+
+  if(!bastatnahaZoomClient) return;
+
+  const currentUserId =
+    bastatnahaZoomClient.getCurrentUserInfo().userId;
+
+  const users = bastatnahaZoomClient.getAllUser();
+
+  const count = users.filter(user =>
+    user.userId !== currentUserId
+  ).length;
+
+  const counter =
+    document.getElementById("fullscreenStudentCount");
+
+  if(counter){
+    counter.textContent = "👥 " + count;
+  }
+
+}
     bastatnahaBoardChannel = bastatnahaZoomClient.getCommandClient();
     console.log(
   "Zoom User Info:",
@@ -5110,6 +5131,14 @@ bastatnahaStudentBoardRedo = [];
 });
 
     const currentUserId = bastatnahaZoomClient.getCurrentUserInfo().userId;
+    updateFullscreenStudentCount();
+    bastatnahaZoomClient.on("user-added", () => {
+  updateFullscreenStudentCount();
+});
+
+bastatnahaZoomClient.on("user-removed", () => {
+  updateFullscreenStudentCount();
+});
 
 for (const user of bastatnahaZoomClient.getAllUser()) {
   if (user.userId !== currentUserId && user.bVideoOn) {
