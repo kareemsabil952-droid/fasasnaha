@@ -4931,6 +4931,38 @@ bastatnahaZoomClient.on("command-channel-message", (payload) => {
   try {
 
     const data = JSON.parse(payload.text);
+    if(data.type === "chat-message"){
+
+  const currentUserId =
+    bastatnahaZoomClient.getCurrentUserInfo().userId;
+
+  if(data.senderId === currentUserId) return;
+
+  const isTeacher = zoomData.roleType === 1;
+
+  const messages = document.getElementById(
+    isTeacher
+      ? "teacherChatMessages"
+      : "studentChatMessages"
+  );
+
+  if(messages){
+
+    const item = document.createElement("div");
+
+    item.style.cssText =
+      "padding:7px;margin:5px 0;background:#eef3f7;border-radius:8px;";
+
+    item.textContent =
+      (data.senderName || "مشارك") + ": " + data.text;
+
+    messages.appendChild(item);
+    messages.scrollTop = messages.scrollHeight;
+
+  }
+
+  return;
+}
 
 if(
   ![
@@ -5342,7 +5374,106 @@ function toggleTeacherBoard(){
   }
 
 }
+  function toggleStudentChat(){
 
+  const panel =
+    document.getElementById("studentChatPanel");
+
+  if(!panel) return;
+
+  panel.hidden = !panel.hidden;
+
+  }
+  function sendStudentChatMessage(){
+
+  const input =
+    document.getElementById("studentChatInput");
+
+  const messages =
+    document.getElementById("studentChatMessages");
+
+  if(!input || !messages || !bastatnahaBoardChannel){
+    return;
+  }
+
+  const text = input.value.trim();
+
+  if(!text) return;
+
+  const user =
+    bastatnahaZoomClient.getCurrentUserInfo();
+
+  const data = {
+    type: "chat-message",
+    senderId: user.userId,
+    senderName: user.displayName || "طالب",
+    text: text
+  };
+
+  bastatnahaBoardChannel.send(
+    JSON.stringify(data)
+  ).catch(error => {
+    console.error("تعذر إرسال رسالة الطالب:", error);
+  });
+
+  const item = document.createElement("div");
+
+  item.style.cssText =
+    "padding:7px;margin:5px 0;background:#dff3e8;border-radius:8px;";
+
+  item.textContent = "أنت: " + text;
+
+  messages.appendChild(item);
+  messages.scrollTop = messages.scrollHeight;
+
+  input.value = "";
+
+  }
+function sendTeacherChatMessage(){
+
+  const input =
+    document.getElementById("teacherChatInput");
+
+  const messages =
+    document.getElementById("teacherChatMessages");
+
+  if(!input || !messages || !bastatnahaBoardChannel){
+    return;
+  }
+
+  const text = input.value.trim();
+
+  if(!text) return;
+
+  const user =
+    bastatnahaZoomClient.getCurrentUserInfo();
+
+  const data = {
+    type: "chat-message",
+    senderId: user.userId,
+    senderName: user.displayName || "المدرس",
+    text: text
+  };
+
+  bastatnahaBoardChannel.send(
+    JSON.stringify(data)
+  ).catch(error => {
+    console.error("تعذر إرسال الرسالة:", error);
+  });
+
+  const item = document.createElement("div");
+
+  item.style.cssText =
+    "padding:7px;margin:5px 0;background:#dff3e8;border-radius:8px;";
+
+  item.textContent = "أنت: " + text;
+
+  messages.appendChild(item);
+  messages.scrollTop = messages.scrollHeight;
+
+  input.value = "";
+
+}
 
 function setupTeacherBoard(){
 
@@ -6227,8 +6358,66 @@ function toggleFullscreenMicRequests(){
     onclick="muteStudentMic()">
     🔇 كتم ميكروفوني
   </button>
+    <button type="button"
+        id="studentChatButton"
+        title="المحادثة"
+        onclick="toggleStudentChat()">
+  💬
+    </button>
 
 </div>
+  <div id="studentChatPanel"
+     hidden
+     style="position:absolute;
+     top:65px;
+     right:10px;
+     z-index:100003;
+     width:280px;
+     max-width:90%;
+     height:350px;
+     background:white;
+     color:#222;
+     border-radius:12px;
+     padding:10px;
+     box-sizing:border-box;">
+
+  <div style="display:flex;
+       justify-content:space-between;
+       align-items:center;">
+
+    <strong>💬 محادثة الحصة</strong>
+
+    <button type="button"
+            onclick="toggleStudentChat()">
+      ✖
+    </button>
+
+  </div>
+
+  <div id="studentChatMessages"
+       style="height:270px;
+       overflow-y:auto;
+       margin-top:10px;
+       border:1px solid #ddd;
+       border-radius:8px;
+       padding:8px;">
+  </div>
+
+  <div style="display:flex;gap:5px;margin-top:8px;">
+
+    <input type="text"
+           id="studentChatInput"
+           placeholder="اكتب رسالتك..."
+           style="flex:1;min-width:0;padding:8px;">
+
+    <button type="button"
+            onclick="sendStudentChatMessage()">
+      إرسال
+    </button>
+
+  </div>
+
+  </div>
   
     
 <!-- أدوات المدرس داخل ملء الشاشة -->
@@ -6333,7 +6522,23 @@ function toggleFullscreenMicRequests(){
     </button>
 
   </div>
+    
+<div style="display:flex;gap:5px;margin-top:8px;">
 
+  <input
+    type="text"
+    id="teacherChatInput"
+    placeholder="اكتب رسالتك..."
+    style="flex:1;min-width:0;padding:8px;">
+
+  <button
+    type="button"
+    id="teacherChatSendButton"
+    onclick="sendTeacherChatMessage()">
+    إرسال
+  </button>
+
+</div>
   <div id="teacherChatMessages"
        style="height:270px;
        overflow-y:auto;
