@@ -4309,11 +4309,25 @@ async function createLiveClass(){
   const endValue =
     document.getElementById("liveClassEnd").value;
 
+  const paymentType =
+    document.getElementById("liveClassPaymentType").value;
+
+  const priceValue =
+    document.getElementById("liveClassPrice").value;
+
+  const price =
+    paymentType === "free" ? 0 : Number(priceValue);
+
   const message =
     document.getElementById("liveClassMessage");
 
   if(!title || !subjectId || !teacherId || !startValue || !endValue){
     message.textContent = "من فضلك أكمل جميع البيانات المطلوبة.";
+    return;
+  }
+
+  if(paymentType === "paid" && (!priceValue || !Number.isFinite(price) || price <= 0)){
+    message.textContent = "أدخل سعرًا صحيحًا للحصة المدفوعة.";
     return;
   }
 
@@ -4338,7 +4352,9 @@ async function createLiveClass(){
     p_teacher_id: teacherId,
     p_title: title,
     p_scheduled_at: startDate.toISOString(),
-    p_ends_at: endDate.toISOString()
+    p_ends_at: endDate.toISOString(),
+    p_payment_type: paymentType,
+    p_price: price
   });
 
   if(error){
@@ -4353,6 +4369,8 @@ async function createLiveClass(){
   document.getElementById("liveClassTitle").value = "";
   document.getElementById("liveClassStart").value = "";
   document.getElementById("liveClassEnd").value = "";
+  document.getElementById("liveClassPrice").value = "";
+
 }
 
 async function loadAdminLiveClasses(){
