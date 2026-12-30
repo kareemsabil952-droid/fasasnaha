@@ -6541,6 +6541,69 @@ function toggleFullscreenMicRequests(){
 
   message.textContent = "تم تحميل المراحل بنجاح.";
   }
+  async function loadLiveClassGrades(){
+
+  const country =
+    document.getElementById("liveClassCountry").value;
+
+  const stage =
+    document.getElementById("liveClassStage").value;
+
+  const gradeSelect =
+    document.getElementById("liveClassGrade");
+
+  const trackSelect =
+    document.getElementById("liveClassTrack");
+
+  const subjectSelect =
+    document.getElementById("liveClassSubject");
+
+  const message =
+    document.getElementById("liveClassMessage");
+
+  gradeSelect.innerHTML =
+    '<option value="">اختر الصف</option>';
+
+  trackSelect.innerHTML =
+    '<option value="">اختر المسار</option>';
+
+  subjectSelect.innerHTML =
+    '<option value="">اختر المادة</option>';
+
+  gradeSelect.disabled = true;
+  subjectSelect.disabled = true;
+
+  if(!country || !stage) return;
+
+  message.textContent = "جاري تحميل الصفوف الدراسية...";
+
+  const { data, error } = await db
+    .from("subjects")
+    .select("grade")
+    .eq("country", country)
+    .eq("stage", stage);
+
+  if(error){
+    message.textContent =
+      "تعذر تحميل الصفوف: " + error.message;
+    return;
+  }
+
+  const grades = [
+    ...new Set((data || []).map(item => item.grade))
+  ].sort();
+
+  grades.forEach(grade => {
+    const option = document.createElement("option");
+    option.value = grade;
+    option.textContent = grade;
+    gradeSelect.appendChild(option);
+  });
+
+  gradeSelect.disabled = false;
+
+  message.textContent = "تم تحميل الصفوف بنجاح.";
+  }
 
 </script>
 <script src="https://source.zoom.us/videosdk/zoom-video-2.6.10.min.js"></script>
