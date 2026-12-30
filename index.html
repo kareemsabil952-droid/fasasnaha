@@ -6831,7 +6831,11 @@ function toggleFullscreenMicRequests(){
   const message =
     document.getElementById("liveClassMessage");
 
-  message.textContent = "اختبار: تحميل المدرسين فقط...";
+  message.textContent = "جاري تحميل الدول...";
+
+  await loadLiveClassCountries();
+
+  message.textContent = "جاري تحميل الدروس والمدرسين...";
 
   await loadLiveClassOptions();
 
