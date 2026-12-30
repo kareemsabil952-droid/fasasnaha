@@ -525,6 +525,10 @@ footer{
 <select id="liveClassSubject" disabled>
   <option value="">اختر المادة</option>
 </select>
+  <label>الدرس</label>
+<select id="liveClassLesson" disabled>
+  <option value="">اختر الدرس</option>
+</select>
   <select id="liveClassTeacher">
     <option value="">اختر المدرس</option>
   </select>
@@ -6661,10 +6665,10 @@ function toggleFullscreenMicRequests(){
   ].sort();
 
   if(tracks.length === 0){
-    trackBox.hidden = true;
-    message.textContent = "لا توجد مسارات لهذا الصف.";
-    return;
-  }
+  trackBox.hidden = true;
+  await loadLiveClassSubjects();
+  return;
+}
 
   trackBox.hidden = false;
 
@@ -6676,6 +6680,77 @@ function toggleFullscreenMicRequests(){
   });
 
   message.textContent = "تم تحميل المسارات بنجاح.";
+    trackSelect.onchange = loadLiveClassSubjects;
+  }
+  async function loadLiveClassSubjects(){
+
+  const country =
+    document.getElementById("liveClassCountry").value;
+
+  const stage =
+    document.getElementById("liveClassStage").value;
+
+  const grade =
+    document.getElementById("liveClassGrade").value;
+
+  const trackBox =
+    document.getElementById("liveClassTrackBox");
+
+  const trackSelect =
+    document.getElementById("liveClassTrack");
+
+  const subjectSelect =
+    document.getElementById("liveClassSubject");
+
+  const lessonSelect =
+    document.getElementById("liveClassLesson");
+
+  const message =
+    document.getElementById("liveClassMessage");
+
+  subjectSelect.innerHTML =
+    '<option value="">اختر المادة</option>';
+
+  lessonSelect.innerHTML =
+    '<option value="">اختر الدرس</option>';
+
+  lessonSelect.disabled = true;
+
+  if(!country || !stage || !grade) return;
+
+  message.textContent = "جاري تحميل المواد...";
+
+  let query = db
+    .from("subjects")
+    .select("id, subject_name, track")
+    .eq("country", country)
+    .eq("stage", stage)
+    .eq("grade", grade);
+
+  if(!trackBox.hidden && trackSelect.value){
+    query = query.or(
+      `track.eq.${trackSelect.value},track.is.null`
+    );
+  }
+
+  const { data, error } = await query;
+
+  if(error){
+    message.textContent =
+      "تعذر تحميل المواد: " + error.message;
+    return;
+  }
+
+  (data || []).forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.id;
+    option.textContent = item.subject_name;
+    subjectSelect.appendChild(option);
+  });
+
+  subjectSelect.disabled = false;
+
+  message.textContent = "تم تحميل المواد بنجاح.";
   }
 
 </script>
