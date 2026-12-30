@@ -6824,12 +6824,11 @@ function toggleFullscreenMicRequests(){
   }
   async function loadLiveClassSetup(){
 
-  await Promise.all([
-    loadLiveClassCountries(),
-    loadLiveClassOptions()
-  ]);
+  await loadLiveClassCountries();
 
-  }
+  await loadLiveClassOptions();
+
+}
 
 </script>
 <script src="https://source.zoom.us/videosdk/zoom-video-2.6.10.min.js"></script>
