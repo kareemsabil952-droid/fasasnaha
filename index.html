@@ -5290,6 +5290,18 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
   try {
 
     if(button.dataset.sharing === "true"){
+      const annotationButton =
+  document.getElementById("teacherAnnotationButton");
+
+if(annotationButton.dataset.annotating === "true"){
+
+  await bastatnahaZoomStream.stopAnnotation();
+
+  annotationButton.dataset.annotating = "false";
+  annotationButton.textContent = "🖊️";
+  annotationButton.title = "تشغيل القلم";
+
+}
 
       await bastatnahaZoomStream.stopShareScreen();
 
@@ -5323,6 +5335,64 @@ for (const user of bastatnahaZoomClient.getAllUser()) {
       (error?.reason || error?.message || error?.type || String(error)));
 
   }
+    async function toggleTeacherAnnotation(){
+
+  const button =
+    document.getElementById("teacherAnnotationButton");
+
+  if(!bastatnahaZoomStream) return;
+
+  const shareButton =
+    document.getElementById("teacherShareScreenButton");
+
+  if(button.dataset.annotating === "true"){
+
+    try{
+
+      await bastatnahaZoomStream.stopAnnotation();
+
+      button.dataset.annotating = "false";
+      button.textContent = "🖊️";
+      button.title = "تشغيل القلم";
+
+    }catch(error){
+      alert("تعذر إيقاف القلم: " + error.message);
+    }
+
+    return;
+  }
+
+  if(shareButton.dataset.sharing !== "true"){
+    alert("ابدأ مشاركة الشاشة أولاً.");
+    return;
+  }
+
+  try{
+
+    if(!bastatnahaZoomStream.canDoAnnotation()){
+      alert("القلم غير متاح حاليًا.");
+      return;
+    }
+
+    await bastatnahaZoomStream.startAnnotation();
+
+    const controller =
+      bastatnahaZoomStream.getAnnotationController();
+
+    await controller.setToolType(1);
+
+    button.dataset.annotating = "true";
+    button.textContent = "✏️";
+    button.title = "إيقاف القلم";
+
+  }catch(error){
+
+    alert("تعذر تشغيل القلم: " +
+      (error.reason || error.message || String(error)));
+
+  }
+
+    }
 
 }
 
@@ -6327,7 +6397,7 @@ function toggleFullscreenMicRequests(){
        style="display:block;width:100%;min-height:300px;background:#111;border-radius:12px;margin:15px 0;">
   </div>
   <div id="teacherScreenShareArea"
-     style="display:none;width:100%;background:#111;margin:10px 0;">
+     style="display:none;position:relative;width:100%;background:#111;margin:10px 0;">
 
   <video id="teacherScreenShareVideo"
          autoplay
@@ -6491,7 +6561,12 @@ function toggleFullscreenMicRequests(){
         onclick="toggleTeacherChat()">
   💬
 </button>
-  <button type="button" title="القلم">🖊️</button>
+  <button type="button"
+        id="teacherAnnotationButton"
+        title="تشغيل القلم"
+        onclick="toggleTeacherAnnotation()">
+  🖊️
+</button>
   <button type="button" title="غرفة الانتظار">✋</button>
 
 </div>
