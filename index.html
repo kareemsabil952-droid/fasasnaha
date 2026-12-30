@@ -6604,6 +6604,79 @@ function toggleFullscreenMicRequests(){
 
   message.textContent = "تم تحميل الصفوف بنجاح.";
   }
+  async function loadLiveClassTracks(){
+
+  const country =
+    document.getElementById("liveClassCountry").value;
+
+  const stage =
+    document.getElementById("liveClassStage").value;
+
+  const grade =
+    document.getElementById("liveClassGrade").value;
+
+  const trackBox =
+    document.getElementById("liveClassTrackBox");
+
+  const trackSelect =
+    document.getElementById("liveClassTrack");
+
+  const subjectSelect =
+    document.getElementById("liveClassSubject");
+
+  const message =
+    document.getElementById("liveClassMessage");
+
+  trackSelect.innerHTML =
+    '<option value="">اختر المسار</option>';
+
+  subjectSelect.innerHTML =
+    '<option value="">اختر المادة</option>';
+
+  subjectSelect.disabled = true;
+
+  if(!country || !stage || !grade) return;
+
+  message.textContent = "جاري تحميل المسارات الدراسية...";
+
+  const { data, error } = await db
+    .from("subjects")
+    .select("track")
+    .eq("country", country)
+    .eq("stage", stage)
+    .eq("grade", grade);
+
+  if(error){
+    message.textContent =
+      "تعذر تحميل المسارات: " + error.message;
+    return;
+  }
+
+  const tracks = [
+    ...new Set(
+      (data || [])
+        .map(item => item.track)
+        .filter(track => track)
+    )
+  ].sort();
+
+  if(tracks.length === 0){
+    trackBox.hidden = true;
+    message.textContent = "لا توجد مسارات لهذا الصف.";
+    return;
+  }
+
+  trackBox.hidden = false;
+
+  tracks.forEach(track => {
+    const option = document.createElement("option");
+    option.value = track;
+    option.textContent = track;
+    trackSelect.appendChild(option);
+  });
+
+  message.textContent = "تم تحميل المسارات بنجاح.";
+  }
 
 </script>
 <script src="https://source.zoom.us/videosdk/zoom-video-2.6.10.min.js"></script>
