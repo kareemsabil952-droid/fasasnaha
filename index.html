@@ -483,7 +483,7 @@ footer{
   <h3>🎥 إدارة الحصص المباشرة</h3>
 
   <h4>إنشاء حصة مباشرة جديدة</h4>
-<button type="button" onclick="loadLiveClassCountries()">
+<button type="button" onclick="loadLiveClassSetup()">
   تحميل الدروس والمدرسين
 </button>
 
@@ -4250,47 +4250,66 @@ async function loadParentLinkRequests(){
 }
   
 async function loadLiveClassOptions(){
-  const lessonSelect = document.getElementById("liveClassLesson");
-  const teacherSelect = document.getElementById("liveClassTeacher");
-  const message = document.getElementById("liveClassMessage");
 
-  message.textContent = "جاري تحميل الدروس والمدرسين...";
+  const teacherSelect =
+    document.getElementById("liveClassTeacher");
 
-  const { data, error } = await db.rpc("admin_get_live_class_options");
+  const message =
+    document.getElementById("liveClassMessage");
+
+  message.textContent = "جاري تحميل المدرسين...";
+
+  const { data, error } =
+    await db.rpc("admin_get_live_class_options");
 
   if(error){
-    message.textContent = error.message;
+    message.textContent = "تعذر تحميل المدرسين: " + error.message;
     return;
   }
 
-  lessonSelect.innerHTML = '<option value="">اختر الدرس</option>';
-  teacherSelect.innerHTML = '<option value="">اختر المدرس</option>';
+  teacherSelect.innerHTML =
+    '<option value="">اختر المدرس</option>';
 
   (data || []).forEach(item => {
+
+    if(item.option_type !== "teacher") return;
+
     const option = document.createElement("option");
     option.value = item.item_id;
     option.textContent = item.item_name;
 
-    if(item.option_type === "lesson"){
-      lessonSelect.appendChild(option);
-    } else if(item.option_type === "teacher"){
-      teacherSelect.appendChild(option);
-    }
+    teacherSelect.appendChild(option);
+
   });
 
-  message.textContent = "تم تحميل الدروس والمدرسين بنجاح.";
+  message.textContent = "تم تحميل المدرسين بنجاح.";
 }
 
 async function createLiveClass(){
-  const title = document.getElementById("liveClassTitle").value.trim();
-  const lessonId = document.getElementById("liveClassLesson").value;
-  const teacherId = document.getElementById("liveClassTeacher").value;
-  const startValue = document.getElementById("liveClassStart").value;
-  const endValue = document.getElementById("liveClassEnd").value;
-  const message = document.getElementById("liveClassMessage");
 
-  if(!title || !lessonId || !teacherId || !startValue || !endValue){
-    message.textContent = "من فضلك أكمل جميع البيانات.";
+  const title =
+    document.getElementById("liveClassTitle").value.trim();
+
+  const subjectId =
+    document.getElementById("liveClassSubject").value;
+
+  const lessonId =
+    document.getElementById("liveClassLesson").value || null;
+
+  const teacherId =
+    document.getElementById("liveClassTeacher").value;
+
+  const startValue =
+    document.getElementById("liveClassStart").value;
+
+  const endValue =
+    document.getElementById("liveClassEnd").value;
+
+  const message =
+    document.getElementById("liveClassMessage");
+
+  if(!title || !subjectId || !teacherId || !startValue || !endValue){
+    message.textContent = "من فضلك أكمل جميع البيانات المطلوبة.";
     return;
   }
 
@@ -4302,13 +4321,15 @@ async function createLiveClass(){
     isNaN(endDate.getTime()) ||
     endDate <= startDate
   ){
-    message.textContent = "موعد نهاية الحصة يجب أن يكون بعد بدايتها.";
+    message.textContent =
+      "موعد نهاية الحصة يجب أن يكون بعد بدايتها.";
     return;
   }
 
   message.textContent = "جاري إنشاء الحصة...";
 
   const { data, error } = await db.rpc("admin_create_live_class", {
+    p_subject_id: Number(subjectId),
     p_lesson_id: lessonId,
     p_teacher_id: teacherId,
     p_title: title,
@@ -4317,11 +4338,13 @@ async function createLiveClass(){
   });
 
   if(error){
-    message.textContent = "تعذر إنشاء الحصة: " + error.message;
+    message.textContent =
+      "تعذر إنشاء الحصة: " + error.message;
     return;
   }
 
-  message.textContent = "تم إنشاء الحصة بنجاح. رقم الحصة: " + data;
+  message.textContent =
+    "تم إنشاء الحصة بنجاح. رقم الحصة: " + data;
 
   document.getElementById("liveClassTitle").value = "";
   document.getElementById("liveClassStart").value = "";
@@ -6798,6 +6821,14 @@ function toggleFullscreenMicRequests(){
   message.textContent = data.length
     ? "تم تحميل الدروس بنجاح."
     : "لا توجد دروس لهذه المادة.";
+  }
+  async function loadLiveClassSetup(){
+
+  await Promise.all([
+    loadLiveClassCountries(),
+    loadLiveClassOptions()
+  ]);
+
   }
 
 </script>
