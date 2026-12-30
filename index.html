@@ -522,7 +522,9 @@ footer{
 </div>
 
 <label>المادة</label>
-<select id="liveClassSubject" disabled>
+<select id="liveClassSubject"
+        onchange="loadLiveClassLessons()"
+        disabled>
   <option value="">اختر المادة</option>
 </select>
   <label>الدرس</label>
@@ -6751,6 +6753,51 @@ function toggleFullscreenMicRequests(){
   subjectSelect.disabled = false;
 
   message.textContent = "تم تحميل المواد بنجاح.";
+  }
+  async function loadLiveClassLessons(){
+
+  const subjectId =
+    document.getElementById("liveClassSubject").value;
+
+  const lessonSelect =
+    document.getElementById("liveClassLesson");
+
+  const message =
+    document.getElementById("liveClassMessage");
+
+  lessonSelect.innerHTML =
+    '<option value="">اختر الدرس</option>';
+
+  lessonSelect.disabled = true;
+
+  if(!subjectId) return;
+
+  message.textContent = "جاري تحميل الدروس...";
+
+  const { data, error } = await db
+    .from("lessons")
+    .select("id, title")
+    .eq("subject_id", subjectId)
+    .order("sort_order", { ascending: true });
+
+  if(error){
+    message.textContent =
+      "تعذر تحميل الدروس: " + error.message;
+    return;
+  }
+
+  (data || []).forEach(item => {
+    const option = document.createElement("option");
+    option.value = item.id;
+    option.textContent = item.title;
+    lessonSelect.appendChild(option);
+  });
+
+  lessonSelect.disabled = false;
+
+  message.textContent = data.length
+    ? "تم تحميل الدروس بنجاح."
+    : "لا توجد دروس لهذه المادة.";
   }
 
 </script>
