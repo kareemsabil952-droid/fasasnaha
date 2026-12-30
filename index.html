@@ -499,7 +499,32 @@ footer{
     <option value="">اختر الدرس</option>
   </select>
 
-  <label>اختر المدرس</label>
+  <label>الدولة</label>
+<select id="liveClassCountry" onchange="loadLiveClassStages()">
+  <option value="">اختر الدولة</option>
+</select>
+
+<label>المرحلة الدراسية</label>
+<select id="liveClassStage" onchange="loadLiveClassGrades()" disabled>
+  <option value="">اختر المرحلة</option>
+</select>
+
+<label>الصف الدراسي</label>
+<select id="liveClassGrade" onchange="loadLiveClassTracks()" disabled>
+  <option value="">اختر الصف</option>
+</select>
+
+<div id="liveClassTrackBox" hidden>
+  <label>المسار الدراسي</label>
+  <select id="liveClassTrack" onchange="loadLiveClassSubjects()">
+    <option value="">اختر المسار</option>
+  </select>
+</div>
+
+<label>المادة</label>
+<select id="liveClassSubject" disabled>
+  <option value="">اختر المادة</option>
+</select>
   <select id="liveClassTeacher">
     <option value="">اختر المدرس</option>
   </select>
@@ -6413,6 +6438,41 @@ function toggleFullscreenMicRequests(){
     priceInput.required = false;
     priceInput.value = "";
   }
+
+  }
+  async function loadLiveClassCountries(){
+
+  const countrySelect =
+    document.getElementById("liveClassCountry");
+
+  const message =
+    document.getElementById("liveClassMessage");
+
+  countrySelect.innerHTML =
+    '<option value="">اختر الدولة</option>';
+
+  const { data, error } = await db
+    .from("subjects")
+    .select("country");
+
+  if(error){
+    message.textContent =
+      "تعذر تحميل الدول: " + error.message;
+    return;
+  }
+
+  const countries = [
+    ...new Set((data || []).map(item => item.country))
+  ].sort();
+
+  countries.forEach(country => {
+    const option = document.createElement("option");
+    option.value = country;
+    option.textContent = country;
+    countrySelect.appendChild(option);
+  });
+
+  message.textContent = "تم تحميل الدول بنجاح.";
 
   }
 
