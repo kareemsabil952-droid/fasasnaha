@@ -6824,9 +6824,18 @@ function toggleFullscreenMicRequests(){
   }
   async function loadLiveClassSetup(){
 
+  const message =
+    document.getElementById("liveClassMessage");
+
+  message.textContent = "1- جاري تحميل الدول...";
+
   await loadLiveClassCountries();
 
+  message.textContent = "2- جاري تحميل المدرسين...";
+
   await loadLiveClassOptions();
+
+  message.textContent = "3- انتهى تحميل الدول والمدرسين.";
 
 }
 
