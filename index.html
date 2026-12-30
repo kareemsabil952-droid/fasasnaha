@@ -6475,6 +6475,72 @@ function toggleFullscreenMicRequests(){
   message.textContent = "تم تحميل الدول بنجاح.";
 
   }
+  async function loadLiveClassStages(){
+
+  const country =
+    document.getElementById("liveClassCountry").value;
+
+  const stageSelect =
+    document.getElementById("liveClassStage");
+
+  const gradeSelect =
+    document.getElementById("liveClassGrade");
+
+  const trackSelect =
+    document.getElementById("liveClassTrack");
+
+  const subjectSelect =
+    document.getElementById("liveClassSubject");
+
+  const message =
+    document.getElementById("liveClassMessage");
+
+  stageSelect.innerHTML =
+    '<option value="">اختر المرحلة</option>';
+
+  gradeSelect.innerHTML =
+    '<option value="">اختر الصف</option>';
+
+  trackSelect.innerHTML =
+    '<option value="">اختر المسار</option>';
+
+  subjectSelect.innerHTML =
+    '<option value="">اختر المادة</option>';
+
+  stageSelect.disabled = true;
+  gradeSelect.disabled = true;
+  subjectSelect.disabled = true;
+
+  if(!country) return;
+
+  message.textContent = "جاري تحميل المراحل الدراسية...";
+
+  const { data, error } = await db
+    .from("subjects")
+    .select("stage")
+    .eq("country", country);
+
+  if(error){
+    message.textContent =
+      "تعذر تحميل المراحل: " + error.message;
+    return;
+  }
+
+  const stages = [
+    ...new Set((data || []).map(item => item.stage))
+  ].sort();
+
+  stages.forEach(stage => {
+    const option = document.createElement("option");
+    option.value = stage;
+    option.textContent = stage;
+    stageSelect.appendChild(option);
+  });
+
+  stageSelect.disabled = false;
+
+  message.textContent = "تم تحميل المراحل بنجاح.";
+  }
 
 </script>
 <script src="https://source.zoom.us/videosdk/zoom-video-2.6.10.min.js"></script>
