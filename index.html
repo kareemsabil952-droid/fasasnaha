@@ -4493,6 +4493,7 @@ list.appendChild(card);
   });
   }
   async function loadStudentLiveClasses(){
+
   const message = document.getElementById("studentLiveClassesMessage");
   const list = document.getElementById("studentLiveClassesList");
 
@@ -4500,6 +4501,7 @@ list.appendChild(card);
   list.innerHTML = "";
 
   try {
+
     const { data, error } = await db.rpc(
       "student_get_available_live_classes"
     );
@@ -4514,6 +4516,7 @@ list.appendChild(card);
     message.textContent = "";
 
     data.forEach(item => {
+
       const card = document.createElement("div");
       card.className = "admin-card";
 
@@ -4529,37 +4532,124 @@ list.appendChild(card);
 
       const status = document.createElement("p");
       status.textContent =
-        item.status === "live" ? "الحصة مباشرة الآن" : "الحصة مجدولة";
+        item.status === "live"
+          ? "الحصة مباشرة الآن"
+          : "الحصة مجدولة";
 
       card.appendChild(title);
       card.appendChild(lesson);
       card.appendChild(date);
       card.appendChild(status);
 
-      if(item.status === "live"){
-        const joinButton = document.createElement("button");
-        joinButton.type = "button";
-        joinButton.textContent = "دخول الحصة المباشرة";
+      // الحصص المدفوعة
+      if(item.payment_type === "paid"){
 
-        joinButton.onclick = async () => {
-          try {
-            await joinZoomClass(item.id);
-          } catch(error) {
-            message.textContent = "تعذر دخول الحصة: " + error.message;
+        const price = document.createElement("p");
+        price.textContent =
+          "سعر الحصة: " +
+          Number(item.price).toLocaleString("ar-EG") +
+          " " + item.currency_code;
+
+        card.appendChild(price);
+
+        if(item.already_paid){
+
+          const paidMessage = document.createElement("p");
+          paidMessage.textContent = "تم شراء هذه الحصة مسبقًا.";
+          card.appendChild(paidMessage);
+
+          if(item.status === "live"){
+            const joinButton = document.createElement("button");
+            joinButton.type = "button";
+            joinButton.textContent = "دخول الحصة المباشرة";
+
+            joinButton.onclick = async () => {
+              await joinZoomClass(item.id);
+            };
+
+            card.appendChild(joinButton);
           }
-        };
 
-        card.appendChild(joinButton);
+        } else {
+
+          const buyButton = document.createElement("button");
+          buyButton.type = "button";
+          buyButton.textContent = "شراء الحصة";
+
+          buyButton.onclick = async () => {
+
+            const accepted = confirm(
+              "هل تريد شراء هذه الحصة مقابل " +
+              Number(item.price).toLocaleString("ar-EG") +
+              " " + item.currency_code + "؟"
+            );
+
+            if(!accepted) return;
+
+            buyButton.disabled = true;
+            buyButton.textContent = "جاري الشراء...";
+
+            try {
+
+              const { data: paymentResult, error: paymentError } =
+                await db.rpc("pay_for_live_class", {
+                  p_live_class_id: item.id
+                });
+
+              if(paymentError) throw paymentError;
+
+              if(!paymentResult){
+                throw new Error("لم يتم تأكيد عملية الشراء.");
+              }
+
+              alert("تم شراء الحصة بنجاح.");
+
+              await loadStudentLiveClasses();
+
+            } catch(error) {
+
+              alert(
+                "تعذر شراء الحصة: " +
+                (error.message || String(error))
+              );
+
+              buyButton.disabled = false;
+              buyButton.textContent = "شراء الحصة";
+            }
+          };
+
+          card.appendChild(buyButton);
+        }
+
+      } else {
+
+        // الحصص المجانية
+        if(item.status === "live"){
+
+          const joinButton = document.createElement("button");
+          joinButton.type = "button";
+          joinButton.textContent = "دخول الحصة المباشرة";
+
+          joinButton.onclick = async () => {
+            await joinZoomClass(item.id);
+          };
+
+          card.appendChild(joinButton);
+        }
       }
 
       list.appendChild(card);
+
     });
 
   } catch(error) {
-    message.textContent = "حدث خطأ أثناء تحميل الحصص: " +
+
+    message.textContent =
+      "حدث خطأ أثناء تحميل الحصص: " +
       (error.message || String(error));
+
   }
-  }
+}
 async function startTeacherLiveClass(classId){
   const message = document.getElementById("teacherLiveClassesMessage");
 
