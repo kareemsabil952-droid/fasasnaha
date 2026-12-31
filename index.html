@@ -411,6 +411,39 @@ footer{
 <section id="account">
   <div id="authBox">
     <h2>تسجيل الدخول</h2>
+    <label>الاسم بالكامل</label>
+<input
+  id="signupFullName"
+  type="text"
+  placeholder="اكتب اسمك بالكامل">
+
+<label>اسم الأب</label>
+<input
+  id="signupFatherName"
+  type="text"
+  placeholder="اكتب اسم الأب">
+
+<label>رقم الهاتف</label>
+<input
+  id="signupPhone"
+  type="tel"
+  placeholder="أدخل رقم الهاتف">
+
+<label>الصورة الشخصية</label>
+<input
+  id="signupAvatar"
+  type="file"
+  accept="image/*">
+
+<label>البريد الإلكتروني</label>
+<input id="email" type="email" placeholder="أدخل بريدك الإلكتروني">
+
+<label>نوع الحساب</label>
+<select id="signupRole">
+  <option value="">اختر نوع الحساب</option>
+  <option value="student">طالب</option>
+  <option value="parent">ولي أمر</option>
+</select>
 
     <label>البريد الإلكتروني</label>
     <input id="email" type="email" placeholder="أدخل بريدك الإلكتروني">
@@ -1213,24 +1246,31 @@ const IMPORT_COUNTRIES = [
 let curriculumImportRows = [];
 let curriculumImportBatchId = null;
 
+
 async function signup(){
+
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const country = document.getElementById("signupCountry").value;
   const role = document.getElementById("signupRole").value;
+
+  const fullName = document.getElementById("signupFullName").value.trim();
+  const fatherName = document.getElementById("signupFatherName").value.trim();
+  const phone = document.getElementById("signupPhone").value.trim();
+  const avatarFile = document.getElementById("signupAvatar").files[0];
+
+  if(!fullName || !fatherName || !phone){
+    showMessage("authMessage","اكتب الاسم واسم الأب ورقم الهاتف.",true);
+    return;
+  }
 
   if(!email || !password){
     showMessage("authMessage","اكتب البريد الإلكتروني وكلمة المرور.",true);
     return;
   }
 
-  if(!role){
-    showMessage("authMessage","اختار نوع الحساب أولاً.",true);
-    return;
-  }
-
-  if(!["student","parent"].includes(role)){
-    showMessage("authMessage","نوع الحساب غير صحيح.",true);
+  if(!role || !["student","parent"].includes(role)){
+    showMessage("authMessage","اختار نوع الحساب الصحيح.",true);
     return;
   }
 
@@ -1239,11 +1279,26 @@ async function signup(){
     return;
   }
 
+  if(avatarFile){
+    if(!avatarFile.type.startsWith("image/")){
+      showMessage("authMessage","اختار ملف صورة صحيح.",true);
+      return;
+    }
+
+    if(avatarFile.size > 5 * 1024 * 1024){
+      showMessage("authMessage","حجم الصورة يجب ألا يتجاوز 5 ميجابايت.",true);
+      return;
+    }
+  }
+
   const {data,error} = await db.auth.signUp({
     email,
     password,
     options:{
       data:{
+        full_name: fullName,
+        father_name: fatherName,
+        phone: phone,
         country: country,
         role: role
       },
@@ -1252,16 +1307,45 @@ async function signup(){
   });
 
   if(error){
-    alert("خطأ التسجيل: " + error.message);
     showMessage("authMessage",error.message,true);
     return;
   }
 
+  if(avatarFile && data.session && data.user){
+
+    const extension = avatarFile.name.split(".").pop();
+    const filePath = data.user.id + "/avatar-" + Date.now() + "." + extension;
+
+    const {error: uploadError} = await db.storage
+      .from("profile-photos")
+      .upload(filePath,avatarFile);
+
+    if(uploadError){
+      showMessage("authMessage",
+        "تم إنشاء الحساب، لكن تعذر رفع الصورة: " + uploadError.message,true);
+      return;
+    }
+
+    const {error: profileError} = await db
+      .from("profiles")
+      .update({avatar_url:filePath})
+      .eq("id",data.user.id);
+
+    if(profileError){
+      showMessage("authMessage",
+        "تم رفع الصورة لكن تعذر حفظ بياناتها: " + profileError.message,true);
+      return;
+    }
+  }
+
   showMessage(
     "authMessage",
-    "تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيد الحساب إذا طُلب منك ذلك."
+    data.session
+      ? "تم إنشاء الحساب بنجاح."
+      : "تم إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول لإكمال رفع الصورة."
   );
 }
+
 
 
 async function readCurriculumFile(file) {
