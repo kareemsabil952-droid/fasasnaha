@@ -2148,6 +2148,95 @@ window.cancelEditProfile = function(){
   document.getElementById("editProfileMessage").classList.add("hidden");
 
 };
+  async function saveMyProfile(){
+
+  const message = document.getElementById("editProfileMessage");
+
+  message.classList.remove("hidden");
+  message.textContent = "جاري حفظ التعديلات...";
+
+  const { data: { user }, error } = await db.auth.getUser();
+
+  if(error || !user){
+    message.textContent = "يجب تسجيل الدخول أولًا.";
+    return;
+  }
+      const fullName = document.getElementById("editFullName").value.trim();
+  const username = document.getElementById("editUsername").value.trim().toLowerCase();
+  const fatherName = document.getElementById("editFatherName").value.trim();
+  const phone = document.getElementById("editPhone").value.trim();
+  const country = document.getElementById("editCountry").value.trim();
+
+  if(!/^[a-zA-Z0-9_]{3,30}$/.test(username)){
+    message.textContent = "اسم المستخدم يجب أن يكون من 3 إلى 30 حرفًا أو رقمًا أو شرطة سفلية.";
+    return;
+  
+
+  }
+        const avatarFile = document.getElementById("editAvatar").files[0];
+
+  let avatarPath = null;
+
+  if(avatarFile){
+
+    if(!avatarFile.type.startsWith("image/")){
+      message.textContent = "من فضلك اختر ملف صورة صحيح.";
+      return;
+    }
+
+    if(avatarFile.size > 5 * 1024 * 1024){
+      message.textContent = "حجم الصورة يجب ألا يتجاوز 5 ميجابايت.";
+      return;
+    }
+
+    const extension = avatarFile.name.split(".").pop();
+
+    avatarPath = user.id + "/avatar-" + Date.now() + "." + extension;
+
+    const { error: uploadError } = await db.storage
+      .from("profile-photos")
+      .upload(avatarPath, avatarFile);
+
+    if(uploadError){
+      message.textContent = "تعذر رفع الصورة: " + uploadError.message;
+      return;
+    }
+
+  }
+      const updateData = {
+    full_name: fullName,
+    username: username,
+    father_name: fatherName,
+    phone: phone,
+    country: country
+  };
+
+  if(avatarPath){
+    updateData.avatar_url = avatarPath;
+  }
+
+  const { error: updateError } = await db
+    .from("profiles")
+    .update(updateData)
+    .eq("id", user.id);
+
+  if(updateError){
+
+    message.textContent = updateError.message.includes("unique")
+      ? "اسم المستخدم مستخدم بالفعل، اختر اسمًا آخر."
+      : "تعذر حفظ البيانات: " + updateError.message;
+
+    return;
+  }
+      document.getElementById("editProfileForm").classList.add("hidden");
+
+  document.getElementById("editAvatar").value = "";
+
+  await refreshUser();
+
+  alert("تم حفظ بيانات حسابك بنجاح.");
+
+  }
 
 
 async function loadStages(country){
