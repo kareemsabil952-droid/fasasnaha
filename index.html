@@ -548,6 +548,27 @@ footer{
   <div id="editProfileMessage" class="message hidden"></div>
 
     </div>
+    <button onclick="openPasswordForm()">تغيير كلمة المرور</button>
+
+<div id="changePasswordForm" class="hidden">
+
+  <h3>تغيير كلمة المرور</h3>
+
+  <label>كلمة المرور الحالية</label>
+  <input id="currentPassword" type="password">
+
+  <label>كلمة المرور الجديدة</label>
+  <input id="newPassword" type="password">
+
+  <label>تأكيد كلمة المرور الجديدة</label>
+  <input id="confirmNewPassword" type="password">
+
+  <button onclick="saveNewPassword()">حفظ كلمة المرور</button>
+  <button onclick="cancelPasswordForm()">إلغاء</button>
+
+  <div id="passwordMessage" class="message hidden"></div>
+
+</div>
 
   <button onclick="closeMyProfile()">العودة للرئيسية</button>
 </section>
