@@ -2316,11 +2316,34 @@ function cancelPasswordForm(){
     message.textContent = notification.message;
 
     const status = document.createElement("small");
-    status.textContent = notification.is_read ? "مقروء" : "جديد";
+status.textContent = notification.is_read ? "مقروء" : "جديد";
 
-    item.append(title, message, status);
-    list.appendChild(item);
+item.append(title, message, status);
 
+if(!notification.is_read){
+
+  const readButton = document.createElement("button");
+  readButton.textContent = "تحديد كمقروء";
+
+  readButton.onclick = async function(){
+
+    const { error } = await db
+      .from("notifications")
+      .update({ is_read: true })
+      .eq("id", notification.id);
+
+    if(error){
+      alert("تعذر تحديث الإشعار.");
+      return;
+    }
+
+    showMyNotifications();
+  };
+
+  item.appendChild(readButton);
+}
+
+list.appendChild(item);
   });
 
   }
