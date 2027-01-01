@@ -878,6 +878,34 @@ footer{
     اضغط تحديث التقارير لعرض النتائج.
   </div>
 </section>
+  <section id="adminNotificationsManagement" class="admin-card">
+  <h3>📢 إرسال إعلان وإشعار</h3>
+
+  <label>عنوان الإشعار</label>
+  <input
+    id="adminNotificationTitle"
+    type="text"
+    placeholder="اكتب عنوان الإعلان">
+
+  <label>نص الإعلان</label>
+  <textarea
+    id="adminNotificationMessage"
+    placeholder="اكتب تفاصيل الإعلان"></textarea>
+
+  <label>إرسال إلى</label>
+  <select id="adminNotificationTarget">
+    <option value="all">جميع المستخدمين</option>
+    <option value="student">الطلاب</option>
+    <option value="parent">أولياء الأمور</option>
+    <option value="teacher">المدرسين</option>
+  </select>
+
+  <button type="button" onclick="adminSendNotification()">
+    إرسال الإشعار
+  </button>
+
+  <div id="adminNotificationResult"></div>
+  </section>
 <section id="examCreationManagement" class="admin-card">
   <h3>📝 إنشاء امتحان جديد</h3>
 
@@ -2345,6 +2373,37 @@ if(!notification.is_read){
 
 list.appendChild(item);
   });
+
+  }
+  async function adminSendNotification(){
+
+  const title = document.getElementById("adminNotificationTitle").value.trim();
+  const message = document.getElementById("adminNotificationMessage").value.trim();
+  const target = document.getElementById("adminNotificationTarget").value;
+  const result = document.getElementById("adminNotificationResult");
+
+  if(!title || !message){
+    result.textContent = "اكتب عنوان الإعلان ونصه أولاً.";
+    return;
+  }
+
+  result.textContent = "جاري إرسال الإشعار...";
+
+  const { data, error } = await db.rpc("admin_send_notification", {
+    p_title: title,
+    p_message: message,
+    p_target: target
+  });
+
+  if(error){
+    result.textContent = "تعذر الإرسال: " + error.message;
+    return;
+  }
+
+  result.textContent = "تم إرسال الإشعار بنجاح إلى " + data + " مستخدم.";
+
+  document.getElementById("adminNotificationTitle").value = "";
+  document.getElementById("adminNotificationMessage").value = "";
 
   }
   async function saveMyProfile(){
