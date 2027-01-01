@@ -362,6 +362,7 @@ footer{
   <a href="#countries">الدول</a>
   <a href="#profilePage" onclick="openMyProfile()">حسابي</a>
 </nav>
+  
 
 <section id="welcomeDesign" class="welcome-design">
   <div class="welcome-content">
@@ -483,6 +484,17 @@ footer{
     <h2>مرحبًا بك في حسابك ❤️</h2>
     <p id="userEmail"></p>
     <button onclick="openMyProfile()">حسابي</button>
+    <button onclick="showMyNotifications()">
+  🔔 الإشعارات
+  <span id="notificationCount">0</span>
+</button>
+
+<div id="myNotifications" class="hidden">
+  <h3>إشعاراتي</h3>
+  <div id="notificationsList">
+    لا توجد إشعارات معروضة.
+  </div>
+</div>
 
     <div id="accountRequestSection">
       <h3>طلب نوع الحساب</h3>
@@ -2246,6 +2258,70 @@ function cancelPasswordForm(){
   document.getElementById("changePasswordForm").classList.add("hidden");
 
   alert("تم تغيير كلمة المرور بنجاح.");
+
+  }
+  async function loadMyNotifications(){
+
+  const { data: { user }, error } = await db.auth.getUser();
+
+  if(error || !user){
+    return [];
+  }
+
+  const { data, error: notificationsError } = await db
+    .from("notifications")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  if(notificationsError){
+    console.error("Notifications error:", notificationsError.message);
+    return [];
+  }
+
+  return data || [];
+
+}
+  async function showMyNotifications(){
+
+  const box = document.getElementById("myNotifications");
+  const list = document.getElementById("notificationsList");
+  const count = document.getElementById("notificationCount");
+
+  box.classList.remove("hidden");
+  list.textContent = "جاري تحميل الإشعارات...";
+
+  const notifications = await loadMyNotifications();
+
+  const unreadCount = notifications.filter(n => !n.is_read).length;
+  count.textContent = unreadCount;
+
+  list.replaceChildren();
+
+  if(notifications.length === 0){
+    list.textContent = "لا توجد إشعارات حتى الآن.";
+    return;
+  }
+
+  notifications.forEach(notification => {
+
+    const item = document.createElement("div");
+    item.style.cssText =
+      "padding:12px;margin:10px 0;border:1px solid #dceaf0;border-radius:12px;background:white;";
+
+    const title = document.createElement("h3");
+    title.textContent = notification.title;
+
+    const message = document.createElement("p");
+    message.textContent = notification.message;
+
+    const status = document.createElement("small");
+    status.textContent = notification.is_read ? "مقروء" : "جديد";
+
+    item.append(title, message, status);
+    list.appendChild(item);
+
+  });
 
   }
   async function saveMyProfile(){
