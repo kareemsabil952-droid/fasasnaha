@@ -2169,6 +2169,85 @@ window.cancelEditProfile = function(){
   document.getElementById("editProfileMessage").classList.add("hidden");
 
 };
+  function openPasswordForm(){
+
+  document.getElementById("changePasswordForm").classList.remove("hidden");
+
+  document.getElementById("currentPassword").value = "";
+  document.getElementById("newPassword").value = "";
+  document.getElementById("confirmNewPassword").value = "";
+
+  document.getElementById("passwordMessage").classList.add("hidden");
+
+}
+
+function cancelPasswordForm(){
+
+  document.getElementById("changePasswordForm").classList.add("hidden");
+
+  document.getElementById("passwordMessage").classList.add("hidden");
+
+}
+  async function saveNewPassword(){
+
+  const message = document.getElementById("passwordMessage");
+
+  const currentPassword =
+    document.getElementById("currentPassword").value;
+
+  const newPassword =
+    document.getElementById("newPassword").value;
+
+  const confirmPassword =
+    document.getElementById("confirmNewPassword").value;
+
+  message.classList.remove("hidden");
+
+  if(!currentPassword || !newPassword || !confirmPassword){
+    message.textContent = "من فضلك املأ جميع الحقول.";
+    return;
+  }
+
+  if(newPassword.length < 8){
+    message.textContent = "كلمة المرور الجديدة يجب ألا تقل عن 8 أحرف.";
+    return;
+  }
+
+  if(newPassword !== confirmPassword){
+    message.textContent = "تأكيد كلمة المرور غير مطابق.";
+    return;
+  }
+      const { data: { user }, error: userError } = await db.auth.getUser();
+
+  if(userError || !user){
+    message.textContent = "تعذر التحقق من الحساب.";
+    return;
+  }
+
+  const { error: loginError } = await db.auth.signInWithPassword({
+    email: user.email,
+    password: currentPassword
+  });
+
+  if(loginError){
+    message.textContent = "كلمة المرور الحالية غير صحيحة.";
+    return;
+  }
+
+  const { error: updateError } = await db.auth.updateUser({
+    password: newPassword
+  });
+
+  if(updateError){
+    message.textContent = "تعذر تغيير كلمة المرور: " + updateError.message;
+    return;
+  }
+
+  document.getElementById("changePasswordForm").classList.add("hidden");
+
+  alert("تم تغيير كلمة المرور بنجاح.");
+
+  }
   async function saveMyProfile(){
 
   const message = document.getElementById("editProfileMessage");
