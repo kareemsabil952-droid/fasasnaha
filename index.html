@@ -519,6 +519,35 @@ footer{
     <p id="myProfilePhone"></p>
     <p id="myProfileCountry"></p>
   </div>
+    <button onclick="editMyProfile()">تعديل بياناتي</button>
+    <div id="editProfileForm" class="hidden">
+
+  <h3>تعديل بيانات الحساب</h3>
+
+  <label>الاسم بالكامل</label>
+  <input id="editFullName" type="text">
+
+  <label>اسم المستخدم</label>
+  <input id="editUsername" type="text">
+
+  <label>اسم الأب</label>
+  <input id="editFatherName" type="text">
+
+  <label>رقم الهاتف</label>
+  <input id="editPhone" type="tel">
+
+  <label>الدولة</label>
+  <input id="editCountry" type="text">
+
+  <label>الصورة الشخصية الجديدة</label>
+  <input id="editAvatar" type="file" accept="image/*">
+
+  <button onclick="saveMyProfile()">حفظ التعديلات</button>
+  <button onclick="cancelEditProfile()">إلغاء</button>
+
+  <div id="editProfileMessage" class="message hidden"></div>
+
+    </div>
 
   <button onclick="closeMyProfile()">العودة للرئيسية</button>
 </section>
@@ -2083,6 +2112,34 @@ function closeMyProfile(){
   document.getElementById("profilePage").classList.add("hidden");
   document.getElementById("account").classList.remove("hidden");
 }
+  async function editMyProfile(){
+
+  const { data: { user }, error } = await db.auth.getUser();
+
+  if(error || !user){
+    alert("يجب تسجيل الدخول أولًا.");
+    return;
+  }
+
+  const { data: profile, error: profileError } = await db
+    .from("profiles")
+    .select("full_name, username, father_name, phone, country")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if(profileError || !profile){
+    alert("تعذر تحميل بيانات الحساب.");
+    return;
+  }
+
+  document.getElementById("editFullName").value = profile.full_name || "";
+  document.getElementById("editUsername").value = profile.username || "";
+  document.getElementById("editFatherName").value = profile.father_name || "";
+  document.getElementById("editPhone").value = profile.phone || "";
+  document.getElementById("editCountry").value = profile.country || "";
+
+  document.getElementById("editProfileForm").classList.remove("hidden");
+  }
 
 
 async function loadStages(country){
