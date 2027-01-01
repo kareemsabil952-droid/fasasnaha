@@ -2131,22 +2131,13 @@ function closeMyProfile(){
     alert("تعذر تحميل بيانات الحساب.");
     return;
   }
-    function cancelEditProfile(){
+    window.cancelEditProfile = function(){
 
   document.getElementById("editProfileForm").classList.add("hidden");
 
   document.getElementById("editProfileMessage").classList.add("hidden");
 
-}
-
-  document.getElementById("editFullName").value = profile.full_name || "";
-  document.getElementById("editUsername").value = profile.username || "";
-  document.getElementById("editFatherName").value = profile.father_name || "";
-  document.getElementById("editPhone").value = profile.phone || "";
-  document.getElementById("editCountry").value = profile.country || "";
-
-  document.getElementById("editProfileForm").classList.remove("hidden");
-  }
+};
 
 
 async function loadStages(country){
