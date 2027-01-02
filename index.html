@@ -774,6 +774,26 @@ footer{
     <div id="myExamResultsList"></div>
   </div>
   <div class="admin-card">
+  <h3>📈 تقرير أدائي الدراسي</h3>
+
+  <button type="button" onclick="loadMyStudentPerformance()">
+    عرض تقرير أدائي
+  </button>
+
+  <button type="button" onclick="loadMyStudentProgress()">
+    📊 عرض تطور درجاتي
+  </button>
+
+  <div id="myStudentPerformanceMessage" class="message"></div>
+
+  <div id="myStudentPerformanceList"></div>
+
+  <div
+    id="myStudentProgressChart"
+    style="width:100%; min-height:300px; margin-top:20px;">
+  </div>
+</div>
+  <div class="admin-card">
   <h3>🎥 الحصص المباشرة</h3>
   <p>اعرض الحصص المباشرة المتاحة لك وادخل حصتك.</p>
 
@@ -8001,6 +8021,109 @@ function toggleFullscreenMicRequests(){
 
   await loadLiveClassOptions();
 
+}
+  async function loadMyStudentPerformance(){
+
+  const message = document.getElementById("myStudentPerformanceMessage");
+  const list = document.getElementById("myStudentPerformanceList");
+
+  list.innerHTML = "";
+  message.textContent = "جاري تحميل تقرير الأداء...";
+
+  const { data, error } = await db.rpc("get_my_student_performance");
+
+  if(error){
+    message.textContent = error.message;
+    return;
+  }
+
+  if(!data || !data.length){
+    message.textContent = "لا توجد بيانات أداء.";
+    return;
+  }
+
+  const report = data[0];
+
+  const items = [
+    ["إجمالي المحاولات", report.total_exams],
+    ["الاختبارات المصححة", report.graded_exams],
+    ["في انتظار التصحيح", report.pending_exams],
+    ["متوسط الدرجات", report.average_percentage == null ? "لا توجد بيانات" : report.average_percentage + "%"],
+    ["مرات النجاح", report.passed_count],
+    ["لم يحقق درجة النجاح", report.failed_count],
+    ["نسبة النجاح", report.success_rate == null ? "لا توجد بيانات" : report.success_rate + "%"]
+  ];
+
+  items.forEach(item => {
+    const p = document.createElement("p");
+    p.textContent = item[0] + ": " + item[1];
+    list.appendChild(p);
+  });
+
+  message.textContent = "تم تحميل تقرير الأداء بنجاح.";
+}
+
+async function loadMyStudentProgress(){
+
+  const message = document.getElementById("myStudentPerformanceMessage");
+  const chartArea = document.getElementById("myStudentProgressChart");
+
+  message.textContent = "جاري تحميل تطور الدرجات...";
+
+  const { data, error } = await db.rpc("get_my_student_progress");
+
+  if(error){
+    message.textContent = error.message;
+    return;
+  }
+
+  if(window.myStudentProgressChartInstance){
+    window.myStudentProgressChartInstance.destroy();
+    window.myStudentProgressChartInstance = null;
+  }
+
+  if(!data || !data.length){
+    chartArea.innerHTML = "لا توجد اختبارات مصححة لعرض الرسم البياني.";
+    message.textContent = "لا توجد بيانات كافية للرسم.";
+    return;
+  }
+
+  chartArea.innerHTML = '<canvas id="myStudentProgressCanvas"></canvas>';
+  chartArea.style.height = "300px";
+
+  const ctx = document.getElementById("myStudentProgressCanvas");
+
+  window.myStudentProgressChartInstance = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: data.map(item =>
+        new Date(item.submitted_at).toLocaleDateString("ar-EG") +
+        " - " + item.exam_title
+      ),
+      datasets: [{
+        label: "نسبة الدرجة",
+        data: data.map(item => Number(item.percentage)),
+        tension: 0.3,
+        fill: false
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          min: 0,
+          max: 100,
+          title: {
+            display: true,
+            text: "النسبة المئوية"
+          }
+        }
+      }
+    }
+  });
+
+  message.textContent = "تم تحميل تطور درجاتك بنجاح.";
 }
 
 </script>
