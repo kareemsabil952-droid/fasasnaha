@@ -836,6 +836,14 @@ footer{
 
   <div id="linkedStudentResultsList"></div>
 </div>
+    <div class="admin-card">
+  <h3>📈 تقرير أداء الطالب</h3>
+  <button type="button" onclick="loadLinkedStudentPerformance()">
+    عرض تقرير الأداء
+  </button>
+  <div id="linkedStudentPerformanceMessage" class="message"></div>
+  <div id="linkedStudentPerformanceList"></div>
+    </div>
   </section>
   <section id="teacherPanel" class="hidden">
 
@@ -5730,6 +5738,55 @@ async function rejectParentLink(id){
 
 message.textContent = "تم تحميل نتائج الطالب بنجاح.";
 }
+  async function loadLinkedStudentPerformance(){
+  const studentId = document.getElementById("linkedStudentSelect").value;
+  const message = document.getElementById("linkedStudentPerformanceMessage");
+  const list = document.getElementById("linkedStudentPerformanceList");
+
+  list.innerHTML = "";
+
+  if(!studentId){
+    message.textContent = "اختر الطالب أولاً.";
+    return;
+  }
+
+  message.textContent = "جاري تحميل تقرير الأداء...";
+
+  const { data, error } = await db.rpc(
+    "get_linked_student_performance",
+    { p_student_id: studentId }
+  );
+
+  if(error){
+    message.textContent = error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    message.textContent = "لا توجد بيانات أداء متاحة.";
+    return;
+  }
+
+  const report = data[0];
+
+  const items = [
+    ["إجمالي المحاولات", report.total_exams],
+    ["الاختبارات المصححة", report.graded_exams],
+    ["في انتظار التصحيح", report.pending_exams],
+    ["متوسط الدرجات", report.average_percentage == null ? "لا توجد بيانات" : report.average_percentage + "%"],
+    ["مرات النجاح", report.passed_count],
+    ["لم يحقق درجة النجاح", report.failed_count],
+    ["نسبة النجاح", report.success_rate == null ? "لا توجد بيانات" : report.success_rate + "%"]
+  ];
+
+  items.forEach(item => {
+    const p = document.createElement("p");
+    p.textContent = item[0] + ": " + item[1];
+    list.appendChild(p);
+  });
+
+  message.textContent = "تم تحميل تقرير الأداء بنجاح.";
+  }
   async function loadLinkedAttemptDetails(attemptId) {
   const details = document.getElementById(`attemptDetails-${attemptId}`);
 
