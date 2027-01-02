@@ -2698,6 +2698,18 @@ list.appendChild(item);
     message.textContent = "يجب تسجيل الدخول أولًا.";
     return;
   }
+    const { data: roleData, error: roleError } = await db
+  .from("user_roles")
+  .select("role")
+  .eq("user_id", user.id)
+  .maybeSingle();
+
+if(roleError || !roleData){
+  message.textContent = "تعذر تحديد نوع الحساب.";
+  return;
+}
+
+const isStudent = roleData.role === "student";
       const fullName = document.getElementById("editFullName").value.trim();
   const username = document.getElementById("editUsername").value.trim().toLowerCase();
   const fatherName = document.getElementById("editFatherName").value.trim();
@@ -2707,12 +2719,12 @@ list.appendChild(item);
 const grade = document.getElementById("editGrade").value;
 const track = document.getElementById("editTrack").value;
 
-if(!stage || !grade){
+if(isStudent && (!stage || !grade)){
   message.textContent = "من فضلك اختر المرحلة والصف الدراسي.";
   return;
 }
 
-if(document.getElementById("editTrack").options.length > 1 && !track){
+if(isStudent && document.getElementById("editTrack").options.length > 1 && !track){
   message.textContent = "من فضلك اختر المسار الدراسي.";
   return;
 }
@@ -2758,11 +2770,14 @@ if(document.getElementById("editTrack").options.length > 1 && !track){
   username: username,
   father_name: fatherName,
   phone: phone,
-  country: country,
-  stage: stage,
-  grade: grade,
-  track: track || null
+  country: country
 };
+
+if(isStudent){
+  updateData.stage = stage;
+  updateData.grade = grade;
+  updateData.track = track || null;
+}
 
   if(avatarPath){
     updateData.avatar_url = avatarPath;
