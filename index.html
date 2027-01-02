@@ -2453,7 +2453,7 @@ function closeMyProfile(){
 
   const { data: profile, error: profileError } = await db
     .from("profiles")
-    ..select("full_name, username, father_name, phone, country, stage, grade, track")
+    .select("full_name, username, father_name, phone, country, stage, grade, track")
     .eq("id", user.id)
     .maybeSingle();
 
