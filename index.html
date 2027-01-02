@@ -562,8 +562,30 @@ footer{
   <label>رقم الهاتف</label>
   <input id="editPhone" type="tel">
 
-  <label>الدولة</label>
-  <input id="editCountry" type="text">
+<label>الدولة</label>
+<select id="editCountry" onchange="loadEditStages()">
+  <option value="">اختر دولتك</option>
+  <option value="مصر">مصر</option>
+  <option value="السعودية">السعودية</option>
+  <option value="الإمارات">الإمارات</option>
+  <option value="قطر">قطر</option>
+  <option value="الكويت">الكويت</option>
+</select>
+
+<label>المرحلة الدراسية</label>
+<select id="editStage" onchange="loadEditGrades()">
+  <option value="">اختر المرحلة</option>
+</select>
+
+<label>الصف الدراسي</label>
+<select id="editGrade" onchange="loadEditTracks()">
+  <option value="">اختر الصف</option>
+</select>
+
+<label>المسار الدراسي</label>
+<select id="editTrack">
+  <option value="">اختر المسار</option>
+</select>
 
   <label>الصورة الشخصية الجديدة</label>
   <input id="editAvatar" type="file" accept="image/*">
@@ -1535,7 +1557,97 @@ async function loadSignupStages(){
   stageSelect.onchange = loadSignupGrades;
   gradeSelect.onchange = loadSignupTracks;
 }
+  async function loadEditStages(){
 
+  const country = document.getElementById("editCountry").value;
+  const stageSelect = document.getElementById("editStage");
+  const gradeSelect = document.getElementById("editGrade");
+  const trackSelect = document.getElementById("editTrack");
+
+  stageSelect.innerHTML = '<option value="">اختر المرحلة</option>';
+  gradeSelect.innerHTML = '<option value="">اختر الصف</option>';
+  trackSelect.innerHTML = '<option value="">اختر المسار</option>';
+
+  if(!country) return;
+
+  const {data, error} = await db
+    .from("subjects")
+    .select("stage, grade, track")
+    .eq("country", country);
+
+  if(error){
+    alert("تعذر تحميل المراحل: " + error.message);
+    return;
+  }
+
+  window.editCurriculumRows = data || [];
+
+  const stages = [...new Set(
+    window.editCurriculumRows
+      .map(item => item.stage)
+      .filter(Boolean)
+  )].sort((a,b) => a.localeCompare(b,"ar"));
+
+    stages.forEach(stage => {
+    const option = document.createElement("option");
+    option.value = stage;
+    option.textContent = stage;
+    stageSelect.appendChild(option);
+  });
+
+  stageSelect.onchange = loadEditGrades;
+  gradeSelect.onchange = loadEditTracks;
+}
+function loadEditGrades(){
+
+  const stage = document.getElementById("editStage").value;
+  const gradeSelect = document.getElementById("editGrade");
+  const trackSelect = document.getElementById("editTrack");
+
+  gradeSelect.innerHTML = '<option value="">اختر الصف</option>';
+  trackSelect.innerHTML = '<option value="">اختر المسار</option>';
+
+  const grades = [...new Set(
+    (window.editCurriculumRows || [])
+      .filter(item => item.stage === stage)
+      .map(item => item.grade)
+      .filter(Boolean)
+  )].sort((a,b) => a.localeCompare(b,"ar"));
+
+  grades.forEach(grade => {
+    const option = document.createElement("option");
+    option.value = grade;
+    option.textContent = grade;
+    gradeSelect.appendChild(option);
+  });
+}
+  function loadEditTracks(){
+
+  const stage = document.getElementById("editStage").value;
+  const grade = document.getElementById("editGrade").value;
+  const trackSelect = document.getElementById("editTrack");
+
+  trackSelect.innerHTML = '<option value="">اختر المسار</option>';
+
+  const tracks = [...new Set(
+    (window.editCurriculumRows || [])
+      .filter(item => item.stage === stage && item.grade === grade)
+      .map(item => item.track)
+      .filter(Boolean)
+  )].sort((a,b) => a.localeCompare(b,"ar"));
+
+  if(tracks.length === 0){
+    trackSelect.innerHTML = '<option value="">لا يوجد مسار دراسي</option>';
+    return;
+  }
+
+  tracks.forEach(track => {
+    const option = document.createElement("option");
+    option.value = track;
+    option.textContent = track;
+    trackSelect.appendChild(option);
+  });
+  }
 function loadSignupGrades(){
 
   const stage = document.getElementById("signupStage").value;
@@ -2341,7 +2453,7 @@ function closeMyProfile(){
 
   const { data: profile, error: profileError } = await db
     .from("profiles")
-    .select("full_name, username, father_name, phone, country")
+    ..select("full_name, username, father_name, phone, country, stage, grade, track")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -2355,6 +2467,16 @@ function closeMyProfile(){
   document.getElementById("editFatherName").value = profile.father_name || "";
   document.getElementById("editPhone").value = profile.phone || "";
   document.getElementById("editCountry").value = profile.country || "";
+
+await loadEditStages();
+
+document.getElementById("editStage").value = profile.stage || "";
+loadEditGrades();
+
+document.getElementById("editGrade").value = profile.grade || "";
+loadEditTracks();
+
+document.getElementById("editTrack").value = profile.track || "";
 
   document.getElementById("editProfileForm").classList.remove("hidden");
 }
@@ -2581,6 +2703,19 @@ list.appendChild(item);
   const fatherName = document.getElementById("editFatherName").value.trim();
   const phone = document.getElementById("editPhone").value.trim();
   const country = document.getElementById("editCountry").value.trim();
+    const stage = document.getElementById("editStage").value;
+const grade = document.getElementById("editGrade").value;
+const track = document.getElementById("editTrack").value;
+
+if(!stage || !grade){
+  message.textContent = "من فضلك اختر المرحلة والصف الدراسي.";
+  return;
+}
+
+if(document.getElementById("editTrack").options.length > 1 && !track){
+  message.textContent = "من فضلك اختر المسار الدراسي.";
+  return;
+}
 
   if(!/^[a-zA-Z0-9_]{3,30}$/.test(username)){
     message.textContent = "اسم المستخدم يجب أن يكون من 3 إلى 30 حرفًا أو رقمًا أو شرطة سفلية.";
@@ -2619,12 +2754,15 @@ list.appendChild(item);
 
   }
       const updateData = {
-    full_name: fullName,
-    username: username,
-    father_name: fatherName,
-    phone: phone,
-    country: country
-  };
+  full_name: fullName,
+  username: username,
+  father_name: fatherName,
+  phone: phone,
+  country: country,
+  stage: stage,
+  grade: grade,
+  track: track || null
+};
 
   if(avatarPath){
     updateData.avatar_url = avatarPath;
