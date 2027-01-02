@@ -455,20 +455,34 @@ footer{
   <input id="signupEmail" type="email" placeholder="أدخل بريدك الإلكتروني">
 
   <label>نوع الحساب</label>
-  <select id="signupRole">
+  <select id="signupRole" onchange="toggleSignupEducation()">
     <option value="">اختر نوع الحساب</option>
     <option value="student">طالب</option>
     <option value="parent">ولي أمر</option>
   </select>
 
-  <label>الدولة</label>
-  <select id="signupCountry">
-    <option value="">اختر دولتك</option>
-    <option value="مصر">🇪🇬 مصر</option>
-    <option value="السعودية">🇸🇦 السعودية</option>
-    <option value="الإمارات">🇦🇪 الإمارات</option>
-    <option value="قطر">🇶🇦 قطر</option>
-    <option value="الكويت">🇰🇼 الكويت</option>
+<label>الدولة</label>
+<select id="signupCountry" onchange="loadSignupStages()">
+  <option value="">اختر دولتك</option>
+  <option value="مصر">🇪🇬 مصر</option>
+  <option value="السعودية">🇸🇦 السعودية</option>
+  <option value="الإمارات">🇦🇪 الإمارات</option>
+  <option value="قطر">🇶🇦 قطر</option>
+  <option value="الكويت">🇰🇼 الكويت</option>
+</select>
+    <label>المرحلة الدراسية</label>
+  <select id="signupStage" required>
+    <option value="">اختر المرحلة الدراسية</option>
+  </select>
+
+  <label>الصف الدراسي</label>
+  <select id="signupGrade" required>
+    <option value="">اختر الصف الدراسي</option>
+  </select>
+
+  <label>المسار الدراسي</label>
+  <select id="signupTrack">
+    <option value="">اختر المسار الدراسي</option>
   </select>
 
   <label>كلمة المرور</label>
@@ -1388,10 +1402,26 @@ async function signup(){
   const phone = document.getElementById("signupPhone").value.trim();
   const avatarFile = document.getElementById("signupAvatar").files[0];
 
+  const stage = document.getElementById("signupStage").value;
+  const grade = document.getElementById("signupGrade").value;
+  const track = document.getElementById("signupTrack").value;
+
   if(!fullName || !username || !fatherName || !phone || !email || !password || !role || !country){
     showMessage("signupMessage","من فضلك أكمل جميع البيانات.",true);
     return;
   }
+
+  if(role === "student" && (!stage || !grade)){
+  showMessage("signupMessage","من فضلك اختر المرحلة والصف الدراسي.",true);
+  return;
+}
+
+const trackSelect = document.getElementById("signupTrack");
+
+if(role === "student" && trackSelect.required && !track){
+  showMessage("signupMessage","من فضلك اختر المسار الدراسي.",true);
+  return;
+}
 
   if(!/^[a-zA-Z0-9_]{3,30}$/.test(username)){
     showMessage("signupMessage","اسم المستخدم يجب أن يكون 3 أحرف على الأقل، وبالإنجليزية أو الأرقام أو _ فقط.",true);
@@ -1415,7 +1445,10 @@ async function signup(){
         father_name:fatherName,
         phone:phone,
         country:country,
-        role:role
+role:role,
+stage: role === "student" ? stage : null,
+grade: role === "student" ? grade : null,
+track: role === "student" ? (track || null) : null
       },
       emailRedirectTo:"https://kareemsabil952-droid.github.io/fasasnaha/"
     }
@@ -1459,8 +1492,131 @@ async function signup(){
   );
 }
 
+async function loadSignupStages(){
 
+  const country = document.getElementById("signupCountry").value;
+  const stageSelect = document.getElementById("signupStage");
+  const gradeSelect = document.getElementById("signupGrade");
+  const trackSelect = document.getElementById("signupTrack");
 
+  stageSelect.innerHTML = '<option value="">اختر المرحلة الدراسية</option>';
+  gradeSelect.innerHTML = '<option value="">اختر الصف الدراسي</option>';
+  trackSelect.innerHTML = '<option value="">اختر المسار الدراسي</option>';
+
+  trackSelect.required = false;
+
+  if(!country) return;
+
+  const {data, error} = await db
+    .from("subjects")
+    .select("stage, grade, track")
+    .eq("country", country);
+
+  if(error){
+    showMessage("signupMessage","تعذر تحميل المراحل الدراسية: " + error.message,true);
+    return;
+  }
+
+  window.signupCurriculumRows = data || [];
+
+  const stages = [...new Set(
+    window.signupCurriculumRows
+      .map(item => item.stage)
+      .filter(Boolean)
+  )].sort((a,b) => a.localeCompare(b,"ar"));
+
+  stages.forEach(stage => {
+    const option = document.createElement("option");
+    option.value = stage;
+    option.textContent = stage;
+    stageSelect.appendChild(option);
+  });
+
+  stageSelect.onchange = loadSignupGrades;
+  gradeSelect.onchange = loadSignupTracks;
+}
+
+function loadSignupGrades(){
+
+  const stage = document.getElementById("signupStage").value;
+  const gradeSelect = document.getElementById("signupGrade");
+  const trackSelect = document.getElementById("signupTrack");
+
+  gradeSelect.innerHTML = '<option value="">اختر الصف الدراسي</option>';
+  trackSelect.innerHTML = '<option value="">اختر المسار الدراسي</option>';
+  trackSelect.required = false;
+
+  const grades = [...new Set(
+    (window.signupCurriculumRows || [])
+      .filter(item => item.stage === stage)
+      .map(item => item.grade)
+      .filter(Boolean)
+  )].sort((a,b) => a.localeCompare(b,"ar"));
+
+  grades.forEach(grade => {
+    const option = document.createElement("option");
+    option.value = grade;
+    option.textContent = grade;
+    gradeSelect.appendChild(option);
+  });
+}
+
+function loadSignupTracks(){
+
+  const stage = document.getElementById("signupStage").value;
+  const grade = document.getElementById("signupGrade").value;
+  const trackSelect = document.getElementById("signupTrack");
+
+  trackSelect.innerHTML = '<option value="">اختر المسار الدراسي</option>';
+
+  const tracks = [...new Set(
+    (window.signupCurriculumRows || [])
+      .filter(item => item.stage === stage && item.grade === grade)
+      .map(item => item.track)
+      .filter(Boolean)
+  )].sort((a,b) => a.localeCompare(b,"ar"));
+
+  trackSelect.required = tracks.length > 1;
+
+  if(tracks.length === 0){
+    trackSelect.innerHTML = '<option value="">لا يوجد مسار دراسي</option>';
+    return;
+  }
+
+  tracks.forEach(track => {
+    const option = document.createElement("option");
+    option.value = track;
+    option.textContent = track;
+    trackSelect.appendChild(option);
+  });
+}
+  function toggleSignupEducation(){
+
+  const role = document.getElementById("signupRole").value;
+
+  const stage = document.getElementById("signupStage");
+  const grade = document.getElementById("signupGrade");
+  const track = document.getElementById("signupTrack");
+
+  const showEducation = role === "student";
+
+  [stage, grade, track].forEach(select => {
+    select.style.display = showEducation ? "" : "none";
+    select.previousElementSibling.style.display =
+      showEducation ? "" : "none";
+  });
+
+  stage.required = showEducation;
+  grade.required = showEducation;
+
+  if(!showEducation){
+    stage.value = "";
+    grade.value = "";
+    track.value = "";
+    track.required = false;
+  }
+}
+  toggleSignupEducation();
 async function readCurriculumFile(file) {
   const extension = file.name.split(".").pop().toLowerCase();
 
